@@ -10,6 +10,7 @@ const ALLOWED = [
   /^me$/,
   /^me\/photo$/,
   /^apply$/,
+  /^agreement$/,
   /^sessions$/,
   /^classes$/,
   /^sessions\/\d+$/,
