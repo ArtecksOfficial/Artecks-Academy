@@ -16,6 +16,7 @@ import CoachCalendar from "./CoachCalendar";
 import HomeworkPanel from "./HomeworkPanel";
 import ProfilePanel from "./ProfilePanel";
 import CreateClassForm from "./CreateClassForm";
+import { AgreementGate } from "./CoachAgreement";
 import { PRICE_REVIEWED_KEY } from "./PriceCard";
 import PackageTracker, { TrackerPackage } from "@/app/components/PackageTracker";
 import { parseWords } from "@/lib/lingo";
@@ -119,13 +120,16 @@ export default function CoachDashboard() {
   const [approval, setApproval] = useState<"approved" | "pending" | "rejected">("approved");
   // Setup still missing: LINE booking alerts and/or the payout bank account.
   const [setup, setSetup] = useState<{ line: boolean; payout: boolean; price: boolean }>({ line: true, payout: true, price: true });
+  // Coach agreement (non-circumvention): existing coaches accept the current version here once.
+  const [needsAgreement, setNeedsAgreement] = useState(false);
 
   const load = useCallback(async () => {
-    const me = await api<{ name: string; approval_status?: "approved" | "pending" | "rejected"; line_alerts_on?: boolean; payout_ready?: boolean; price_private_twd?: number | null }>("me");
+    const me = await api<{ name: string; approval_status?: "approved" | "pending" | "rejected"; line_alerts_on?: boolean; payout_ready?: boolean; price_private_twd?: number | null; agreement_accepted?: boolean }>("me");
     if (me.status === 401) return setStatus("anon");
     if (!me.ok) return setStatus("not_coach");
     setCoachName(me.data?.name ?? "");
     setApproval(me.data?.approval_status ?? "approved");
+    setNeedsAgreement(me.data?.agreement_accepted === false);
     let reviewed = false;
     try { reviewed = localStorage.getItem(PRICE_REVIEWED_KEY) === "1"; } catch { /* private mode */ }
     // Price is "done" once the coach set one, or saved/kept the standard price once.
@@ -233,6 +237,10 @@ export default function CoachDashboard() {
               {locale === "zh" ? "申請成為老師" : "Sign up as a teacher"}
             </Link>
           </div>
+        )}
+
+        {status === "ready" && needsAgreement && (
+          <AgreementGate zh={locale === "zh"} onAccepted={() => setNeedsAgreement(false)} />
         )}
 
         {status === "ready" && (

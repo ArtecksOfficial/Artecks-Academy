@@ -14,6 +14,7 @@ import { authHeaders } from "@/lib/auth-client";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import ProfileFields, { EMPTY_PROFILE, bankComplete, type CoachProfile } from "@/app/coach/ProfileFields";
 import LineAlertsCard from "@/app/coach/LineAlertsCard";
+import { AgreementPoints, useAgreement } from "@/app/coach/CoachAgreement";
 
 interface ApplyStatus { applied: boolean; status: "approved" | "pending" | "rejected" | null; is_active: boolean }
 
@@ -30,6 +31,8 @@ export default function TeachClient() {
   const [err, setErr] = useState<string | null>(null);
   const [lineOn, setLineOn] = useState(false);
   const [agree, setAgree] = useState(false);
+  const [agreeTerms, setAgreeTerms] = useState(false);
+  const { agreement } = useAgreement();
   const onLine = useCallback((on: boolean) => setLineOn(on), []);
   // Keep what they typed across the LINE round-trip.
   useEffect(() => {
@@ -50,13 +53,14 @@ export default function TeachClient() {
     e.preventDefault();
     setBusy(true); setErr(null);
     const r = await fetch("/api/coach/apply", {
-      method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() }, body: JSON.stringify(profile),
+      method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() }, body: JSON.stringify({ ...profile, agree_terms: agreeTerms }),
     }).catch(() => null);
     setBusy(false);
     if (r && r.status === 201) { try { sessionStorage.removeItem("teach_draft"); } catch { /* ignore */ } router.push("/coach"); return; }
     const body = r ? await r.json().catch(() => ({})) : {};
     if (body.line) { setErr(zh ? "請先連結 LINE 並加 Artecks Academy 為好友。" : "Connect LINE and add Artecks Academy as a friend first."); return; }
     if (body.bank || body.bank_code || body.bank_account) { setErr(zh ? "請填寫完整的收款帳戶（銀行代碼 3 碼、完整帳號）。" : "Fill in your payout account (3-digit bank code, full account number)."); return; }
+    if (body.agree_terms) { setErr(zh ? "請閱讀並同意老師合約。" : "Please read and accept the coach agreement."); return; }
     if (r && r.status === 409) { router.push("/coach"); return; }
     setErr(zh ? "無法送出，請確認姓名與教授科目都已填寫。" : "Couldn't send that. Please check your name and what you teach are filled in.");
   }
@@ -125,8 +129,16 @@ export default function TeachClient() {
               <span>{zh ? "我同意透過 LINE 接收預約通知，並會留意家長的預約。"
                         : "I agree to receive booking alerts on LINE and to keep an eye on parents' bookings."}</span>
             </label>
+            <h3 className="mt-2 text-sm font-black text-[#13223F]">{zh ? "老師合約（必填）" : "Coach agreement (required)"}</h3>
+            <div className="rounded-2xl bg-[#F6F4EF] border border-[#E2DDD2] p-4">
+              <AgreementPoints agreement={agreement} zh={zh} />
+            </div>
+            <label className="flex items-start gap-3 text-xs text-gray-700 leading-relaxed">
+              <input type="checkbox" checked={agreeTerms} onChange={(e) => setAgreeTerms(e.target.checked)} required className="mt-0.5 w-4 h-4 accent-[#13223F]" />
+              <span>{zh ? "我已閱讀並同意老師合約。" : "I've read and accept the coach agreement."}</span>
+            </label>
             {err && <p role="alert" className="text-sm text-red-600">{err}</p>}
-            <button type="submit" disabled={busy || !profile.name.trim() || !profile.subjects.trim() || !bankComplete(profile) || !lineOn || !agree}
+            <button type="submit" disabled={busy || !profile.name.trim() || !profile.subjects.trim() || !bankComplete(profile) || !lineOn || !agree || !agreeTerms}
               className="self-start rounded-xl bg-[#C49A4A] px-6 py-3 text-sm font-black text-[#0E1E3A] disabled:opacity-50">
               {busy ? "…" : zh ? "送出申請" : "Apply"}
             </button>
