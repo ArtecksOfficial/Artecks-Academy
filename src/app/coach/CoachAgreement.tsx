@@ -1,5 +1,5 @@
 "use client";
-// ─── Coach agreement (non-circumvention) ─────────────────────────────────────
+// ─── Coach rules (non-circumvention) ─────────────────────────────────────
 // The text comes from the backend (GET /api/academy/coach/agreement/) so it is
 // the same everywhere and its version is what the coach accepts.
 // - <AgreementPoints>: the points, used on the sign-up form.
@@ -50,7 +50,7 @@ export function AgreementGate({ zh, onAccepted }: { zh: boolean; onAccepted: () 
     if (r?.status === 409 && body.agreement) {
       // The wording changed while the page was open: show the new text and ask again.
       setAgreement(body.agreement); setAgree(false);
-      setErr(zh ? "合約內容剛更新，請再閱讀一次。" : "The agreement was just updated. Please read it again.");
+      setErr(zh ? "規範剛更新，請再閱讀一次。" : "The rules were just updated. Please read them again.");
       return;
     }
     setErr(zh ? "無法送出，請再試一次。" : "Couldn't save that. Please try again.");
@@ -61,20 +61,20 @@ export function AgreementGate({ zh, onAccepted }: { zh: boolean; onAccepted: () 
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
       <div className="w-full max-w-lg rounded-3xl bg-white p-6 sm:p-8 shadow-xl flex flex-col gap-4">
         <h2 id="coach-agreement-title" className="text-lg font-black text-[#13223F]">
-          {zh ? "老師合約" : "Coach agreement"}
+          {zh ? "Artecks Academy 老師規範" : "Artecks Academy coach rules"}
         </h2>
         <p className="text-sm text-gray-600">
-          {zh ? "繼續使用教練專區前，請閱讀並同意以下內容。" : "Please read and accept this before you continue to the coach dashboard."}
+          {zh ? "所有老師都必須遵守以下規範，同意後才能繼續使用教練專區。" : "All coaches must follow these rules. Agree to them to continue to the coach dashboard."}
         </p>
         <AgreementPoints agreement={agreement} zh={zh} />
         <label className="flex items-start gap-3 text-sm text-gray-800">
           <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 w-4 h-4 accent-[#13223F]" />
-          <span>{zh ? "我已閱讀並同意老師合約。" : "I've read and accept the coach agreement."}</span>
+          <span>{zh ? "我同意遵守 Artecks Academy 老師規範。" : "I agree to follow the Artecks Academy coach rules."}</span>
         </label>
         {err && <p role="alert" className="text-sm text-red-600">{err}</p>}
         <button type="button" onClick={accept} disabled={!agree || busy || !agreement}
           className="self-start rounded-xl bg-[#C49A4A] px-6 py-3 text-sm font-black text-[#0E1E3A] disabled:opacity-50">
-          {busy ? "…" : zh ? "同意並繼續" : "Accept and continue"}
+          {busy ? "…" : zh ? "同意並繼續" : "Agree and continue"}
         </button>
       </div>
     </div>
