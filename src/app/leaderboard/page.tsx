@@ -3,7 +3,7 @@ import LeaderboardClient from "./LeaderboardClient";
 
 export const metadata: Metadata = {
   title: "Leaderboard — Artecks Academy",
-  description: "Artecks Academy students in Linkou, ranked by XP: one board for every age.",
+  description: "Artecks Academy students in Linkou, ranked by XP.",
 };
 
 export default function Page() {
