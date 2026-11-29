@@ -9,7 +9,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { authHeaders } from "@/lib/auth-client";
 
-export interface Agreement { version: string; months: number; points_en: string[]; points_zh: string[] }
+export interface Agreement {
+  version: string; months: number; points_en: string[]; points_zh: string[];
+  consequences_en?: string[]; consequences_zh?: string[];
+}
 
 export function useAgreement() {
   const [agreement, setAgreement] = useState<Agreement | null>(null);
@@ -24,10 +27,21 @@ export function useAgreement() {
 export function AgreementPoints({ agreement, zh }: { agreement: Agreement | null; zh: boolean }) {
   if (!agreement) return <p className="text-xs text-gray-400">…</p>;
   const points = zh ? agreement.points_zh : agreement.points_en;
+  const consequences = (zh ? agreement.consequences_zh : agreement.consequences_en) ?? [];
   return (
-    <ol className="list-decimal pl-5 flex flex-col gap-1.5 text-xs text-gray-700 leading-relaxed">
-      {points.map((p) => <li key={p}>{p}</li>)}
-    </ol>
+    <div className="flex flex-col gap-3">
+      <ol className="list-decimal pl-5 flex flex-col gap-1.5 text-xs text-gray-700 leading-relaxed">
+        {points.map((p) => <li key={p}>{p}</li>)}
+      </ol>
+      {consequences.length > 0 && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+          <p className="text-xs font-black text-red-800">{zh ? "違反規範的後果：" : "If a coach breaks these rules:"}</p>
+          <ul className="mt-1.5 list-disc pl-5 flex flex-col gap-1 text-xs text-red-900 leading-relaxed">
+            {consequences.map((c) => <li key={c}>{c}</li>)}
+          </ul>
+        </div>
+      )}
+    </div>
   );
 }
 
