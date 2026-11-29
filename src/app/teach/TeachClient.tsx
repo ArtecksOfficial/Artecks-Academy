@@ -14,7 +14,7 @@ import { authHeaders } from "@/lib/auth-client";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import ProfileFields, { EMPTY_PROFILE, bankComplete, type CoachProfile } from "@/app/coach/ProfileFields";
 import LineAlertsCard from "@/app/coach/LineAlertsCard";
-import { AgreementPoints, useAgreement } from "@/app/coach/CoachAgreement";
+import { AgreementConsequences, AgreementPoints, useAgreement } from "@/app/coach/CoachAgreement";
 
 interface ApplyStatus { applied: boolean; status: "approved" | "pending" | "rejected" | null; is_active: boolean }
 
@@ -133,6 +133,8 @@ export default function TeachClient() {
             <div className="rounded-2xl bg-[#F6F4EF] border border-[#E2DDD2] p-4">
               <AgreementPoints agreement={agreement} zh={zh} />
             </div>
+            <h3 className="mt-2 text-sm font-black text-[#13223F]">{zh ? "違反規範的後果" : "If a coach breaks these rules"}</h3>
+            <AgreementConsequences agreement={agreement} zh={zh} />
             <label className="flex items-start gap-3 text-xs text-gray-700 leading-relaxed">
               <input type="checkbox" checked={agreeTerms} onChange={(e) => setAgreeTerms(e.target.checked)} required className="mt-0.5 w-4 h-4 accent-[#13223F]" />
               <span>{zh ? "我同意遵守 Artecks Academy 老師規範。" : "I agree to follow the Artecks Academy coach rules."}</span>
