@@ -111,13 +111,9 @@ export default function XpRulesClient() {
               </h2>
               <ul className="mt-3 flex flex-col gap-2 text-sm text-gray-700 list-disc pl-5">
                 <li>{zh ? "每月 1 日（台北時間）重新開始，所有孩子從零起跑。" : "The board starts over on the 1st of every month (Taipei time), so everyone gets a fresh start."}</li>
-                <li>
-                  {zh ? "依年齡分組比較：" : "Kids compete within their age group: "}
-                  <b>{rules.groups.map((g) => g.label).join(zh ? "、" : ", ")}</b>
-                  {zh ? " 歲。" : " years."}
-                </li>
+                <li>{zh ? "所有年齡一起排名，不分組。" : "Everyone is on one board: no age groups."}</li>
                 <li>{zh ? "累積總 XP 會一直保留，不會因每月重新開始而消失。" : "Total XP is kept forever. The monthly restart only affects the monthly board."}</li>
-                <li>{zh ? "每位學生都會出現在排行榜上，只顯示名字，不會顯示照片或姓氏。" : "Every student is on the leaderboard by first name only: no photo, no surname."}</li>
+                <li>{zh ? "每位學生都會以全名出現在排行榜上，不會顯示照片。" : "Every student is on the leaderboard by full name: no photo."}</li>
               </ul>
               <p className="mt-4 inline-block rounded-full bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1.5">
                 🎁 {zh ? "每累積 1,000 XP，家長可獲得 Artecks 商店 9 折優惠券" : "Every 1,000 XP earns your family a 10% Artecks Store coupon"}
