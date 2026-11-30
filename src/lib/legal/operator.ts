@@ -8,11 +8,11 @@ export const LEGAL_PUBLISHED = true;
 export const OPERATOR = {
   brand: "Artecks Academy",
   /** Registered business or personal name that parents contract with. */
-  legalName: "",
+  legalName: "亞特克斯數位商行",
   /** 統一編號, if the business has one. */
-  taxId: "",
+  taxId: "62577485",
   /** Registered or correspondence address. */
-  address: "",
+  address: "新北市新店區安興路125之15號7樓",
   /** Customer-service email parents can write to. */
   email: "service@artecks.com",
   /** LINE Official Account ID. */
