@@ -12,6 +12,7 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import type { Coach } from "@/lib/types";
 import CoachAvatar from "../components/CoachAvatar";
 import { routes } from "@/lib/platform";
+import { PACKAGES_ENABLED } from "@/lib/features";
 
 const LINE_URL = "https://line.me/R/ti/p/@843yqhoa";
 
@@ -72,13 +73,15 @@ export default function CoachesClient({ coaches }: { coaches: Omit<Coach, "line_
 
         <section className="rounded-3xl border border-[#E2DDD2] bg-white p-6 sm:p-8 shadow-sm">
           <h2 className="font-serif-tc text-2xl font-black text-[#13223F]">{zh ? "下一步" : "Next steps"}</h2>
-          <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className={`mt-5 grid grid-cols-1 gap-3 ${PACKAGES_ENABLED ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
             <Link href="/book" className="flex items-center justify-center gap-2 rounded-2xl bg-[#C49A4A] px-4 py-3.5 text-sm font-black text-[#0E1E3A] hover:bg-[#D4AE63]">
               <CalendarPlus size={17} aria-hidden /> {zh ? "預約課程" : "Book a lesson"}
             </Link>
-            <Link href="/packages" className="flex items-center justify-center gap-2 rounded-2xl bg-[#13223F] px-4 py-3.5 text-sm font-black text-white hover:bg-[#1c2f55]">
-              <Package size={17} aria-hidden /> {zh ? "課程套票" : "Lesson packages"}
-            </Link>
+            {PACKAGES_ENABLED && (
+              <Link href="/packages" className="flex items-center justify-center gap-2 rounded-2xl bg-[#13223F] px-4 py-3.5 text-sm font-black text-white hover:bg-[#1c2f55]">
+                <Package size={17} aria-hidden /> {zh ? "課程套票" : "Lesson packages"}
+              </Link>
+            )}
             <a href={LINE_URL} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 rounded-2xl bg-[#06C755] px-4 py-3.5 text-sm font-black text-white hover:opacity-90">
               <MessageCircle size={17} aria-hidden /> {zh ? "LINE 詢問" : "Ask us on LINE"}
             </a>

@@ -19,6 +19,7 @@ import { routes } from "@/lib/platform";
 import { type LingoCounts } from "@/lib/lingo";
 import { ReferralShare } from "@/app/components/Referral";
 import { myReferral, type MyReferral } from "@/lib/referral";
+import { PACKAGES_ENABLED } from "@/lib/features";
 
 interface Lesson { booking_id: number; start: string; coach: string; title: string }
 interface Kid {
@@ -107,10 +108,10 @@ export default function DashboardClient() {
         ) : (
           <>
             {/* Family at a glance */}
-            <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <Tile icon={<Package size={15} />} label={zh ? "剩餘堂數" : "Classes left"} value={data.family.classes_left}
+            <section className={`grid grid-cols-2 gap-3 ${PACKAGES_ENABLED ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+              {PACKAGES_ENABLED && <Tile icon={<Package size={15} />} label={zh ? "剩餘堂數" : "Classes left"} value={data.family.classes_left}
                 hint={data.family.active_packages ? (zh ? `${data.family.active_packages} 組套票` : `${data.family.active_packages} active package${data.family.active_packages === 1 ? "" : "s"}`) : (zh ? "尚無套票" : "No package yet")}
-                href={data.family.active_packages ? "#tracker" : "/packages"} />
+                href={data.family.active_packages ? "#tracker" : "/packages"} />}
               <Tile icon={<BookOpen size={15} />} label={zh ? "本月上課" : "Lessons this month"} value={data.kids.reduce((n, k) => n + k.lessons_this_month, 0)} hint={zh ? "所有孩子" : "All kids"} />
               <Tile icon={<Sparkles size={15} />} label={zh ? "本月 XP" : "XP this month"} value={data.kids.reduce((n, k) => n + k.xp_month, 0)} hint={zh ? "所有孩子" : "All kids"} href="/leaderboard" />
               <Tile icon={<Ticket size={15} />} label={zh ? "商店折扣券" : "Store coupons"} value={data.family.active_coupons ?? 0}

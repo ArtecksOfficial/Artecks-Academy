@@ -19,6 +19,7 @@ import { OPERATOR } from "@/lib/legal/operator";
 import { STORE_URL } from "@/lib/store";
 import { TEACH_URL } from "@/lib/teach";
 import { CHESS_URL, getKidSession } from "@/lib/kid-mode";
+import { PACKAGES_ENABLED } from "@/lib/features";
 
 export const CLUB_FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61574222435834";
 export const CLUB_INSTAGRAM_URL = "https://www.instagram.com/linkoucoffeechessclub/";
@@ -32,7 +33,7 @@ interface FooterLink { href: string; en: string; zh: string; external?: boolean 
 const LESSONS: FooterLink[] = [
   { href: "/coaches", en: "Coaches & programs", zh: "教練與課程" },
   { href: "/book", en: "Book a lesson", zh: "預約課程" },
-  { href: "/packages", en: "Lesson packages", zh: "課程套票" },
+  ...(PACKAGES_ENABLED ? [{ href: "/packages", en: "Lesson packages", zh: "課程套票" }] : []),
   { href: "/leaderboard", en: "Leaderboard", zh: "排行榜" },
   { href: "/#faq", en: "FAQ", zh: "常見問題" },
 ];

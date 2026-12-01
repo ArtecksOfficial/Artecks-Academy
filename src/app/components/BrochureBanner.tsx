@@ -5,6 +5,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { PACKAGES_ENABLED } from "@/lib/features";
 
 const GOLD = "#C9A35F";
 
@@ -83,7 +84,9 @@ export default function BrochureBanner({ locale }: { locale: string }) {
             ))}
           </div>
           <p className="text-center text-xs font-bold uppercase tracking-wider" style={{ color: GOLD }}>
-            {l === "zh" ? "5 堂與 10 堂套票（買 10 送 1）" : "5 & 10-lesson packages (buy 10, get 1 free)"}
+            {PACKAGES_ENABLED
+              ? (l === "zh" ? "5 堂與 10 堂套票（買 10 送 1）" : "5 & 10-lesson packages (buy 10, get 1 free)")
+              : (l === "zh" ? "每堂課個別付款，不需預付" : "Pay per lesson — nothing upfront")}
           </p>
         </div>
       ),
@@ -169,9 +172,11 @@ export default function BrochureBanner({ locale }: { locale: string }) {
           <Link href="/book" className="rounded-2xl px-6 py-3 text-center text-sm font-black text-[#0b1a33] hover:opacity-90 transition-opacity" style={{ background: GOLD }}>
             {l === "zh" ? "預約一堂課" : "Book a lesson"}
           </Link>
-          <Link href="/packages" className="rounded-2xl px-6 py-3 text-center text-sm font-bold border hover:bg-white/10 transition-colors" style={{ borderColor: `${GOLD}99`, color: GOLD }}>
-            {l === "zh" ? "購買套票" : "Lesson packages"}
-          </Link>
+          {PACKAGES_ENABLED && (
+            <Link href="/packages" className="rounded-2xl px-6 py-3 text-center text-sm font-bold border hover:bg-white/10 transition-colors" style={{ borderColor: `${GOLD}99`, color: GOLD }}>
+              {l === "zh" ? "購買套票" : "Lesson packages"}
+            </Link>
+          )}
           <a href="https://line.me/R/ti/p/@843yqhoa" target="_blank" rel="noopener noreferrer" className="rounded-2xl px-6 py-3 text-center text-sm font-bold bg-[#06C755] hover:bg-[#05b34c] transition-colors">
             {l === "zh" ? "LINE 詢問 @843yqhoa" : "Ask on LINE @843yqhoa"}
           </a>

@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "./AuthContext";
 import { getAccessToken } from "@/lib/auth-client";
+import { PACKAGES_ENABLED } from "@/lib/features";
 
 interface WalletData {
   xp: number;
@@ -131,7 +132,7 @@ export default function AuthButton({ variant = "light", locale = "en" }: Props) 
             {[
               ["/dashboard", zh ? "學習總覽" : "Dashboard"],
               ["/bookings/mine", zh ? "我的預約" : "My bookings"],
-              ["/packages", zh ? "我的套票" : "My packages"],
+              ...(PACKAGES_ENABLED ? [["/packages", zh ? "我的套票" : "My packages"]] : []),
               ["/leaderboard", zh ? "我的孩子 · 排行榜" : "My kids · Leaderboard"],
             ].map(([href, label]) => (
               <a key={href} href={href} onClick={() => setMenuOpen(false)}

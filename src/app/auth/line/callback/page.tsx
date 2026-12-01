@@ -8,6 +8,7 @@ import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { saveAuth } from "@/lib/auth-client";
 import { safeNext } from "@/lib/line-login";
+import { PACKAGES_ENABLED } from "@/lib/features";
 
 export default function LineCallbackPage() {
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +35,7 @@ export default function LineCallbackPage() {
           window.location.replace(safeNext(d.next, "/dashboard"));
         } else if (ok && d.access && d.refresh && d.user) {
           saveAuth(d.access, d.refresh, d.user);
-          window.location.replace(safeNext(d.next, "/packages"));
+          window.location.replace(safeNext(d.next, PACKAGES_ENABLED ? "/packages" : "/dashboard"));
         } else {
           setError(d.detail || "line_failed");
         }

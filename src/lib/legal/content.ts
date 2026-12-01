@@ -100,7 +100,7 @@ const terms: LegalDoc = {
     {
       heading: { zh: "三、價格與付款", en: "3. Prices and payment" },
       body: [
-        { zh: "課程與套票的價格以網站上付款前顯示的新臺幣金額為準。您可以透過綠界 ECPay 線上付款，或以銀行轉帳至網站上顯示的 Artecks Academy 帳戶。", en: "The price of a lesson or package is the New Taiwan dollar amount shown on the site before you pay. You can pay online through ECPay, or by bank transfer to the Artecks Academy account shown on the site." },
+        { zh: "課程以單堂計費，價格以付款前顯示的新臺幣金額為準。每堂課個別付款，我們不販售預付課程套票或儲值。您可以透過綠界 ECPay 線上付款，或以銀行轉帳至付款頁面上顯示的 Artecks Academy 帳戶。", en: "Lessons are charged one at a time, at the New Taiwan dollar amount shown before you pay. Each lesson is paid for separately; we do not sell prepaid lesson packages or stored value. You can pay online through ECPay, or by bank transfer to the Artecks Academy account shown on the payment page." },
         { zh: "請勿將學費直接交付給個別教練。", en: "Please do not pay tuition directly to an individual coach." },
       ],
     },
@@ -108,7 +108,7 @@ const terms: LegalDoc = {
       heading: { zh: "四、XP 與寶石", en: "4. XP and gems" },
       body: [
         { zh: "XP 用於排行榜與學習進度，沒有金錢價值。", en: "XP is used for the leaderboard and progress tracking and has no monetary value." },
-        { zh: "寶石是折扣點數，可依網站上顯示的規則折抵課程套票的部分金額。寶石不具現金價值，不得兌換現金、轉讓或買賣。", en: "Gems are discount points that can reduce part of the price of a lesson package, under the rules shown on the site. Gems have no cash value and cannot be exchanged for cash, transferred or traded." },
+        { zh: "寶石是折扣點數，可依網站上顯示的規則折抵課程的部分金額。寶石不具現金價值，不得兌換現金、轉讓或買賣。", en: "Gems are discount points that can reduce part of the price of a lesson, under the rules shown on the site. Gems have no cash value and cannot be exchanged for cash, transferred or traded." },
         { zh: "我們可能調整 XP 與寶石的取得與使用規則，調整前會在網站上公告。以不正當方式（例如利用程式或漏洞）取得的 XP 或寶石，我們得予以扣除。", en: "We may adjust how XP and gems are earned and used, and will post a notice on the site before we do. XP or gems obtained improperly, for example with scripts or by exploiting a bug, may be removed." },
       ],
     },
@@ -142,8 +142,8 @@ const terms: LegalDoc = {
 const refund: LegalDoc = {
   title: { zh: "退款政策", en: "Refund Policy" },
   intro: {
-    zh: "本政策適用於在 Artecks Academy 預約或購買的課程與課程套票。您依《消費者保護法》所享有的權利，不因本政策而受限制。",
-    en: "This policy covers lessons and lesson packages booked or bought from Artecks Academy. It does not limit the rights you have under the Consumer Protection Act.",
+    zh: "本政策適用於在 Artecks Academy 預約的課程。您依《消費者保護法》所享有的權利，不因本政策而受限制。",
+    en: "This policy covers lessons booked with Artecks Academy. It does not limit the rights you have under the Consumer Protection Act.",
   },
   sections: [
     {
@@ -156,10 +156,9 @@ const refund: LegalDoc = {
       ],
     },
     {
-      heading: { zh: "二、課程套票", en: "2. Lesson packages" },
+      heading: { zh: "二、已付款的課程", en: "2. Lessons you have already paid for" },
       body: [
-        { zh: "套票尚未使用任何一堂課的，可申請全額退款。", en: "A package with no lessons used can be refunded in full." },
-        { zh: "已開始使用的套票，我們會依已上課的堂數按套票的每堂價格扣除後，退還其餘未使用堂數的費用。", en: "For a package that has been started, we deduct the lessons already taken at the package's per-lesson price and refund the rest." },
+        { zh: "每堂課個別付款，不需預付。已付款但符合上述取消規定的課程，可申請全額退款。", en: "Each lesson is paid for on its own; nothing is paid in advance. A paid lesson cancelled in line with the rules above can be refunded in full." },
         // Decided 2026-11-16: gems from lessons actually attended are kept; only gems tied to refunded lessons are removed.
         { zh: "已上課所獲得的寶石不受退款影響；僅與退款課程相關的寶石將一併扣回。", en: "Gems you earned from lessons you attended are not affected by a refund. Only gems tied to the refunded lessons are removed." },
       ],
@@ -180,7 +179,7 @@ const refund: LegalDoc = {
     {
       heading: { zh: "五、如何申請", en: "5. How to ask for a refund" },
       body: [
-        { zh: "請透過本頁下方的聯絡方式告訴我們，並提供家長姓名、學生姓名與要退款的課程或套票。", en: "Contact us using the details at the bottom of this page with the parent's name, the student's name, and the lesson or package you want refunded." },
+        { zh: "請透過本頁下方的聯絡方式告訴我們，並提供家長姓名、學生姓名與要退款的課程（日期）。", en: "Contact us using the details at the bottom of this page with the parent's name, the student's name, and the lesson (date) you want refunded." },
       ],
     },
     {
