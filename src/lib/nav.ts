@@ -7,6 +7,7 @@ import {
 import { STORE_URL } from "@/lib/store";
 import { TEACH_URL } from "@/lib/teach";
 import { ACHIEVEMENTS_ENABLED } from "@/lib/achievements-flag";
+import { PACKAGES_ENABLED } from "@/lib/features";
 
 export interface Item { tab?: string; href: string; en: string; zh: string; icon: LucideIcon; external?: boolean; newTab?: boolean; guardianOnly?: boolean; guestOnly?: boolean }
 /** hideTitle: no heading is shown; the group is separated by spacing only. `en` stays as the React key. */
@@ -28,7 +29,7 @@ export const GROUPS: Group[] = [
       { href: "/", en: "Home", zh: "首頁", icon: Home, guestOnly: true },
       { href: "/coaches", en: "Coaches & programs", zh: "教練與課程", icon: Users, guestOnly: true },
       { href: "/book", en: "Book a lesson", zh: "預約課程", icon: CalendarPlus, guardianOnly: true },
-      { href: "/packages", en: "Lesson packages", zh: "課程套票", icon: Package, guardianOnly: true },
+      ...(PACKAGES_ENABLED ? [{ href: "/packages", en: "Lesson packages", zh: "課程套票", icon: Package, guardianOnly: true }] : []),
       { href: "/leaderboard", en: "Leaderboard", zh: "排行榜", icon: Trophy },
       ...(ACHIEVEMENTS_ENABLED ? [] : [{ href: "/achievements", en: "How XP works", zh: "XP 怎麼賺", icon: Sparkles }]),
     ],
@@ -69,7 +70,7 @@ export const COACH_GROUPS: Group[] = [
   {
     en: "Students", zh: "學生",
     items: [
-      { href: "/coach?tab=packages", tab: "packages", en: "Packages left", zh: "套票剩餘", icon: Package },
+      ...(PACKAGES_ENABLED ? [{ href: "/coach?tab=packages", tab: "packages", en: "Packages left", zh: "套票剩餘", icon: Package }] : []),
       { href: "/coach?tab=feedback", tab: "feedback", en: "Parent feedback", zh: "家長回饋", icon: MessageSquareHeart },
       { href: "/coach?tab=arena", tab: "arena", en: "Academy Arena", zh: "Academy Arena", icon: Trophy },
     ],

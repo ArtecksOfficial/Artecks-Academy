@@ -16,6 +16,7 @@ import { authHeaders } from "@/lib/auth-client";
 import { ReferralWelcome } from "@/app/components/Referral";
 import { captureRef, myReferral, type MyReferral } from "@/lib/referral";
 import { IS_NATIVE_BUILD, webUrl } from "@/lib/platform";
+import { PACKAGES_ENABLED } from "@/lib/features";
 
 interface SlotResp {
   price_twd: number;
@@ -431,7 +432,7 @@ export default function BookPage() {
                 <Link href="/request" className="block mt-3 text-xs font-semibold text-gray-500 hover:text-[#8A6A2C]">
                   {t("bookCantFind")}
                 </Link>
-                {subject === "chess" && credits === 0 && (
+                {PACKAGES_ENABLED && subject === "chess" && credits === 0 && (
                   <Link href="/packages" className="block mt-2 text-xs font-bold text-[#A07C34] hover:text-[#8A6A2C]">
                     {t("bookPackagesLink")}
                   </Link>

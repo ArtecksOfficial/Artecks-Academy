@@ -20,6 +20,7 @@ import { AgreementGate } from "./CoachAgreement";
 import { PRICE_REVIEWED_KEY } from "./PriceCard";
 import PackageTracker, { TrackerPackage } from "@/app/components/PackageTracker";
 import { parseWords } from "@/lib/lingo";
+import { PACKAGES_ENABLED } from "@/lib/features";
 
 interface Student {
   id: number;
@@ -101,7 +102,7 @@ export default function CoachDashboard() {
   const pathname = usePathname();
   useEffect(() => {
     const q = search.get("tab") as CoachTab | null;
-    const next = q && COACH_TABS.includes(q) ? q : "sessions";
+    const next = q && COACH_TABS.includes(q) && (PACKAGES_ENABLED || q !== "packages") ? q : "sessions";
     setTabState(next);
     announceCoachTab(next);
   }, [search]);
@@ -257,7 +258,7 @@ export default function CoachDashboard() {
               </div>
             )}
             <div className="flex flex-wrap gap-2 mb-5" role="tablist">
-              {COACH_TABS.map((k) => (
+              {COACH_TABS.filter((k) => PACKAGES_ENABLED || k !== "packages").map((k) => (
                 <button
                   key={k}
                   role="tab"

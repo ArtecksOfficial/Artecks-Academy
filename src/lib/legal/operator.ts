@@ -18,5 +18,5 @@ export const OPERATOR = {
   /** LINE Official Account ID. */
   line: "@843yqhoa",
   /** Date these policies take effect, e.g. "2026-12-01". */
-  effectiveDate: "2026-12-01",
+  effectiveDate: "2026-12-02",
 };
