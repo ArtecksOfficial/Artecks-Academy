@@ -100,7 +100,7 @@ const terms: LegalDoc = {
     {
       heading: { zh: "三、價格與付款", en: "3. Prices and payment" },
       body: [
-        { zh: "課程以單堂計費，價格以付款前顯示的新臺幣金額為準。每堂課個別付款，我們不販售預付課程套票或儲值。您可以透過綠界 ECPay 線上付款，或以銀行轉帳至付款頁面上顯示的 Artecks Academy 帳戶。", en: "Lessons are charged one at a time, at the New Taiwan dollar amount shown before you pay. Each lesson is paid for separately; we do not sell prepaid lesson packages or stored value. You can pay online through ECPay, or by bank transfer to the Artecks Academy account shown on the payment page." },
+        { zh: "課程以單堂計費，價格以付款前顯示的新臺幣金額為準。每堂課個別付款，請於上課前完成付款；有未付款的課程時，無法預約新的課程。我們不販售預付課程套票或儲值。您可以透過綠界 ECPay 線上付款，或以銀行轉帳至付款頁面上顯示的 Artecks Academy 帳戶。", en: "Lessons are charged one at a time, at the New Taiwan dollar amount shown before you pay. Each lesson is paid for separately, before it starts; while a lesson is unpaid, new lessons can't be booked. We do not sell prepaid lesson packages or stored value. You can pay online through ECPay, or by bank transfer to the Artecks Academy account shown on the payment page." },
         { zh: "請勿將學費直接交付給個別教練。", en: "Please do not pay tuition directly to an individual coach." },
       ],
     },
@@ -149,16 +149,16 @@ const refund: LegalDoc = {
     {
       heading: { zh: "一、上課前取消或改期", en: "1. Cancelling or rescheduling before a lesson" },
       body: [
-        // Decided 2026-11-16: 24-hour notice.
-        { zh: "在課程開始前 24 小時以前取消的，您可以選擇全額退款或免費改期，不收取手續費。", en: "If you cancel at least 24 hours before a lesson starts, you can choose a full refund or a free reschedule. There is no fee." },
+        // Decided 2026-12-02: 12-hour notice (was 24 hours since 2026-11-16).
+        { zh: "在課程開始前 12 小時以前請假或取消（在 LINE 點「請假」按鈕，或傳訊息給我們），該堂課不收費；已付款的可選擇全額退款或免費改期，不收取手續費。", en: "If you cancel at least 12 hours before a lesson starts (tap the 'absent' button on LINE, or message us), that lesson isn't charged; if you already paid, you can choose a full refund or a free reschedule. There is no fee." },
         // Decided 2026-11-16: late cancellations and no-shows count as used (the coach has kept the slot).
-        { zh: "距離上課不到 24 小時才取消，或未事先通知而缺席的課程，視為已使用，因為教練已為您保留該時段。", en: "A lesson cancelled less than 24 hours before it starts, or missed without telling us, counts as used, because the coach has kept that time for you." },
+        { zh: "距離上課不到 12 小時才取消，或未事先通知而缺席的課程，視為已使用，仍須付費，因為教練已為您保留該時段。", en: "A lesson cancelled less than 12 hours before it starts, or missed without telling us, counts as used and is still charged, because the coach has kept that time for you." },
       ],
     },
     {
       heading: { zh: "二、已付款的課程", en: "2. Lessons you have already paid for" },
       body: [
-        { zh: "每堂課個別付款，不需預付。已付款但符合上述取消規定的課程，可申請全額退款。", en: "Each lesson is paid for on its own; nothing is paid in advance. A paid lesson cancelled in line with the rules above can be refunded in full." },
+        { zh: "每堂課個別付款，不販售多堂預付套票。上課前會收到該堂課的付款連結。已付款但符合上述取消規定的課程，可申請全額退款。", en: "Each lesson is paid for on its own; we don't sell prepaid packages. You get a payment link for each lesson before it starts. A paid lesson cancelled in line with the rules above can be refunded in full." },
         // Decided 2026-11-16: gems from lessons actually attended are kept; only gems tied to refunded lessons are removed.
         { zh: "已上課所獲得的寶石不受退款影響；僅與退款課程相關的寶石將一併扣回。", en: "Gems you earned from lessons you attended are not affected by a refund. Only gems tied to the refunded lessons are removed." },
       ],
