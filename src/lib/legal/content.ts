@@ -152,7 +152,9 @@ const refund: LegalDoc = {
         // Decided 2026-12-02: 12-hour notice (was 24 hours since 2026-11-16).
         { zh: "在課程開始前 12 小時以前請假或取消（在 LINE 點「請假」按鈕，或傳訊息給我們），該堂課不收費；已付款的可選擇全額退款或免費改期，不收取手續費。", en: "If you cancel at least 12 hours before a lesson starts (tap the 'absent' button on LINE, or message us), that lesson isn't charged; if you already paid, you can choose a full refund or a free reschedule. There is no fee." },
         // Decided 2026-11-16: late cancellations and no-shows count as used (the coach has kept the slot).
-        { zh: "距離上課不到 12 小時才取消，或未事先通知而缺席的課程，視為已使用，仍須付費，因為教練已為您保留該時段。", en: "A lesson cancelled less than 12 hours before it starts, or missed without telling us, counts as used and is still charged, because the coach has kept that time for you." },
+        // Decided 2026-12-02: under 12 hours' notice = 50% charge; no notice at all = full charge.
+        { zh: "距離上課不到 12 小時才請假（課程開始前），收取該堂課 50% 的費用；已付全額的，退還另外 50%。同一堂課的其他學生價格不受影響。", en: "If you cancel less than 12 hours before a lesson (but before it starts), 50% of that lesson's price is charged; if you already paid in full, the other 50% is refunded. Other students' prices for that lesson don't change." },
+        { zh: "未事先通知而缺席的課程，視為已使用，收取全額，因為教練已為您保留該時段。", en: "A lesson missed without telling us counts as used and is charged in full, because the coach has kept that time for you." },
       ],
     },
     {
