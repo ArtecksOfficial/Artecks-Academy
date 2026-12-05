@@ -138,7 +138,7 @@ export default function VerifyEmailPage() {
           <NextStep
             icon={<CalendarPlus size={16} />}
             title={zh ? "預約第一堂課" : "Book a first lesson"}
-            text={zh ? "第一次來？先預約一堂體驗課。" : "New here? Start with a trial lesson in Linkou."}
+            text={zh ? "第一次來？線上選時間即可預約。" : "New here? Pick a time and book a lesson in Linkou."}
           />
           <NextStep
             icon={<GraduationCap size={16} />}
