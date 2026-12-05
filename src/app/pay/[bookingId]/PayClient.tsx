@@ -1,7 +1,7 @@
 "use client";
 
 import SiteHeader from "@/app/components/SiteHeader";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { CheckCircle, Clock, Copy, MapPin } from "lucide-react";
 import { LanguageToggle, useLanguage } from "@/lib/i18n/LanguageContext";
@@ -56,6 +56,17 @@ export default function PayClient({ info, token }: { info: PayInfo | null; token
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  // LINE Pay: one tap only (each new attempt uses a LINE Pay API call), and
+  // show the reason when the server sends the parent back here.
+  const [openingLinePay, setOpeningLinePay] = useState(false);
+  const [linePayError, setLinePayError] = useState<string | null>(null);
+  useEffect(() => {
+    setLinePayError(new URLSearchParams(window.location.search).get("lp_error"));
+    // Coming back with the browser's Back button: make the button usable again.
+    const reset = () => setOpeningLinePay(false);
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
 
   const shell = (children: React.ReactNode) => (
     <div className="min-h-screen" style={{ backgroundColor: "#F6F4EF" }}>
@@ -169,12 +180,24 @@ export default function PayClient({ info, token }: { info: PayInfo | null; token
               <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400">{t("payOnline")}</h2>
               {info.methods.linepay && (
                 <a
-                  href={`/api/pay/linepay/${info.booking_id}`}
-                  className="flex items-center justify-center gap-2 w-full rounded-2xl py-3.5 text-sm font-bold text-white shadow-sm"
+                  href={`/api/pay/linepay/${info.booking_id}?t=${encodeURIComponent(token)}`}
+                  onClick={(e) => {
+                    if (openingLinePay) {
+                      e.preventDefault();
+                      return;
+                    }
+                    setOpeningLinePay(true);
+                    setLinePayError(null);
+                  }}
+                  aria-disabled={openingLinePay}
+                  className={`flex items-center justify-center gap-2 w-full rounded-2xl py-3.5 text-sm font-bold text-white shadow-sm ${openingLinePay ? "opacity-70 cursor-wait" : ""}`}
                   style={{ backgroundColor: "#06C755" }}
                 >
-                  LINE Pay
+                  {openingLinePay ? t("payLinePayOpening") : "LINE Pay"}
                 </a>
+              )}
+              {info.methods.linepay && linePayError && (
+                <p className="text-xs text-red-600 text-center" role="alert">{linePayError}</p>
               )}
               {info.methods.ecpay && (
                 <a

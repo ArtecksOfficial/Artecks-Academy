@@ -41,10 +41,16 @@ export async function GET(
   if (!djangoRes.ok) {
     let body: { error?: string } = {};
     try { body = await djangoRes.json(); } catch { /* ignore */ }
-    return NextResponse.json(
-      { error: body.error ?? "Could not create LINE Pay session." },
-      { status: djangoRes.status }
-    );
+    const message = body.error ?? "Could not create LINE Pay session.";
+    // From the pay page (has the pay-link token): go back there and show why.
+    const token = request.nextUrl.searchParams.get("t");
+    if (token) {
+      const back = new URL(`/pay/${bookingId}`, origin);
+      back.searchParams.set("t", token);
+      back.searchParams.set("lp_error", message);
+      return NextResponse.redirect(back, { status: 303 });
+    }
+    return NextResponse.json({ error: message }, { status: djangoRes.status });
   }
 
   const data: {
