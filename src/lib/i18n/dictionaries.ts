@@ -13,8 +13,8 @@ const zh = {
   heroTitle1: "全英語西洋棋課",
   heroTitle2: "孩子真正愛上學習。",
   heroCta: "瀏覽課程",
-  heroTrialCta: "預約體驗課 NT$800",
-  heroTrialNote: "線上選時間即可預約。新家庭的第一堂一對一體驗課 NT$800（原價 NT$1,200）。",
+  heroTrialCta: "預約課程",
+  heroTrialNote: "線上選時間即可預約，或加入 LINE @843yqhoa 詢問小班課。",
   heroSubscribe: "訂閱會員",
 
   // Location pill
@@ -563,8 +563,8 @@ const en: typeof zh = {
   heroTitle1: "English-Immersion Chess",
   heroTitle2: "Kids Actually Love.",
   heroCta: "Browse Classes",
-  heroTrialCta: "Book a Trial Lesson – NT$800",
-  heroTrialNote: "Pick a time online. A new family's first 1-on-1 lesson is a trial: NT$800 (normally NT$1,200).",
+  heroTrialCta: "Book a Lesson",
+  heroTrialNote: "Pick a time online, or message us on LINE @843yqhoa about small-group classes.",
   heroSubscribe: "Subscribe",
 
   // Location pill

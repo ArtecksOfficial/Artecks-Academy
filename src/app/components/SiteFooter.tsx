@@ -1,7 +1,7 @@
 "use client";
 // ─── Site-wide footer ─────────────────────────────────────────────────────────
 // Rendered once from layout.tsx. Dark navy band in the sidebar's colours:
-//   1. a "book a trial" call-to-action strip
+//   1. a "book a lesson" call-to-action strip
 //   2. brand + LINE button + the club's social accounts
 //   3. link columns: Lessons / Artecks / Contact
 //   4. bottom bar: © + business details, Privacy·Terms·Refunds, language
@@ -105,14 +105,14 @@ export default function SiteFooter() {
               {zh ? "讓孩子用英文學西洋棋" : "Chess, taught in English, right here in Linkou"}
             </p>
             <p className="mt-1 text-sm text-white/60">
-              {zh ? "第一次上課？先預約一堂體驗課。" : "New to the academy? Start with a trial lesson."}
+              {zh ? "第一次上課？線上預約，或加入 LINE @843yqhoa 詢問。" : "New to the academy? Book online or message us on LINE @843yqhoa."}
             </p>
           </div>
           <Link
             href="/book"
             className="inline-flex w-fit items-center gap-2 rounded-full bg-[#E7C98A] px-6 py-3 text-sm font-bold text-[#0E1E3A] hover:bg-[#f0d9a5] transition-colors"
           >
-            {zh ? "預約體驗課" : "Book a trial lesson"} <ArrowRight size={16} />
+            {zh ? "預約課程" : "Book a lesson"} <ArrowRight size={16} />
           </Link>
         </div>
       </div>
