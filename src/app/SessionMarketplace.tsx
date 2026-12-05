@@ -365,10 +365,6 @@ function SuccessScreen({
   appliedDiscount?: number;
   isMember?: boolean;
 }) {
-  function handlePay() {
-    window.location.href = webUrl(`/api/pay/${bookingId}`);
-  }
-
   const basePrice = session.price_twd ?? 0;
   const finalPrice = Math.max(0, basePrice - appliedDiscount);
   const hasDiscount = appliedDiscount > 0;
@@ -398,13 +394,15 @@ function SuccessScreen({
           <span className="text-sm font-bold text-gray-700">NT${finalPrice.toLocaleString()}</span>
           <span className="text-xs text-gray-500">· {session.title}</span>
         </div>
-        <p className="text-xs text-gray-400"><L en="Pay securely via Stripe — credit or debit card accepted." zh="透過 Stripe 安全付款，接受信用卡與金融卡。" /></p>
+        <p className="text-xs text-gray-400"><L en="Pay by card or ATM transfer. Payment goes to Artecks Academy, not the coach." zh="可用信用卡或 ATM 轉帳付款，款項由 Artecks Academy 收取，請勿直接付款給老師。" /></p>
       </div>
-      {/* ── Primary: Stripe ─────────────────────────────────────────── */}
-      <button onClick={handlePay}
-        className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#13223F] hover:bg-[#1C3157] py-4 text-sm font-bold text-white shadow-lg shadow-[#13223F]/10 active:scale-[0.98] transition-all">
-        <L en="Pay Now (Card / PayPal)" zh="立即付款（信用卡／PayPal）" />
-      </button>
+      {/* ── Primary: ECPay (card / ATM). Stripe is no longer used for lessons (Dec 2026). ── */}
+      <a
+        href={webUrl(`/api/pay/ecpay/${bookingId}`)}
+        className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#13223F] hover:bg-[#1C3157] py-4 text-sm font-bold text-white shadow-lg shadow-[#13223F]/10 active:scale-[0.98] transition-all"
+      >
+        <L en="Pay Now (card / ATM)" zh="立即付款（信用卡／ATM）" />
+      </a>
 
       {/* ── Alternative: LINE Pay (hidden until NEXT_PUBLIC_LINEPAY_ENABLED=true) ── */}
       {process.env.NEXT_PUBLIC_LINEPAY_ENABLED === "true" && (
@@ -419,15 +417,6 @@ function SuccessScreen({
         LINE Pay
       </a>
       )}
-      {/* ── Alternative: ECPay 台灣在地支付 ─────────────────────────── */}
-      <a
-        href={`/api/pay/ecpay/${bookingId}`}
-        className="w-full flex items-center justify-center gap-2 rounded-2xl py-4 text-sm font-bold text-white shadow-sm active:scale-[0.98] transition-all"
-        style={{ backgroundColor: "#0066CC" }}
-      >
-        <L en="Pay in Taiwan (card / ATM / mobile wallet)" zh="台灣在地支付（信用卡／ATM／行動支付）" />
-      </a>
-
       <a href={routes.report(bookingId)} className="text-xs text-[#A07C34] hover:underline"><L en="View booking details" zh="查看預約詳情" /></a>
     </div>
   );
