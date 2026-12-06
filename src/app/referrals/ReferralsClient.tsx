@@ -68,7 +68,7 @@ function Content({ data }: { data: ReferralBonus }) {
         <ul className="mt-2 space-y-1 text-sm text-gray-700 leading-relaxed">
           {data.welcome_twd > 0 && <li>🎁 {t("rbWelcome").replace("{amount}", money(data.welcome_twd))}</li>}
           <li>🙏 {t("rbThanks").replace("{bonus}", bonus)}</li>
-          <li className="text-xs text-gray-500">{t("rbNoLimit")}</li>
+          <li className="text-xs text-gray-500">{t("rbEachFamily")}</li>
         </ul>
         {data.share_url ? <ShareLink url={data.share_url} code={data.code} line={Boolean(data.line_url)} welcome={data.welcome_twd} /> : (
           <p className="mt-3 text-sm text-gray-600">{t("rbNoLink")}</p>
