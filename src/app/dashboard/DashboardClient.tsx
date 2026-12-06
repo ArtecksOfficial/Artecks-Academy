@@ -6,7 +6,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BookOpen, CalendarClock, Loader2, Package, Sparkles, Swords, Ticket, Trophy } from "lucide-react";
+import { BookOpen, CalendarClock, Gift, Loader2, Package, Sparkles, Swords, Ticket, Trophy } from "lucide-react";
 import SiteHeader from "@/app/components/SiteHeader";
 import LineLoginButton from "@/app/components/LineLoginButton";
 import PackageTracker, { TrackerPackage } from "@/app/components/PackageTracker";
@@ -40,7 +40,7 @@ const TZ = "Asia/Taipei";
 const card = "rounded-3xl bg-white border border-[#E2DDD2] p-5 sm:p-6 shadow-sm";
 
 export default function DashboardClient() {
-  const { locale } = useLanguage();
+  const { locale, t } = useLanguage();
   const zh = locale === "zh";
   const { user, isLoading } = useAuth();
   const [data, setData] = useState<Dashboard | null | "error">(null);
@@ -117,6 +117,13 @@ export default function DashboardClient() {
               <Tile icon={<Ticket size={15} />} label={zh ? "商店折扣券" : "Store coupons"} value={data.family.active_coupons ?? 0}
                 hint={zh ? "在 Artecks 商店使用" : "Use them at the Artecks Store"} href="https://store.artecks.com/coupons" />
             </section>
+
+            {/* Referrals page (Dec 2026): share link + one progress bar per friend */}
+            <Link href="/referrals"
+              className="flex items-center gap-2 rounded-2xl bg-[#FBF5E8] border border-[#E7C98A] px-4 py-3 text-sm font-bold text-[#13223F] hover:border-[#C49A4A] transition-colors">
+              <Gift size={17} className="text-[#A07C34] flex-shrink-0" aria-hidden />
+              {t("rbDashboardLink")}
+            </Link>
 
             {data.kids.length === 0 ? (
               <section className={card}>

@@ -56,3 +56,27 @@ export async function myReferral(headers: Record<string, string>, code = ""): Pr
     return null;
   }
 }
+
+// ─── Referral bonus (Dec 2026): one progress bar per friend, NT$1,500 at 100% ──
+// Signed-in only. The backend never sends friends' names, prices or dates: just "Friend N" + %.
+export type BonusStatus = "in_progress" | "due" | "paid";
+export interface ReferralBonusFriend { n: number; percent: number; status: BonusStatus }
+export interface ReferralBonus {
+  enabled: boolean;
+  share_url: string | null;
+  line_url: string | null;
+  web_url: string | null;
+  code: string | null;
+  welcome_twd: number;
+  bonus_twd: number;
+  friends: ReferralBonusFriend[];
+}
+
+export async function referralBonus(headers: Record<string, string>): Promise<ReferralBonus | null> {
+  try {
+    const r = await fetch("/api/referrals/bonus", { headers, cache: "no-store" });
+    return r.ok ? await r.json() : null;
+  } catch {
+    return null;
+  }
+}
