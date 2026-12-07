@@ -400,6 +400,7 @@ const zh = {
   refNoLinkYet: "預約第一堂課後，就會拿到您專屬的邀請連結。",
   refDiscountWelcome: "新家庭半價優惠",
   refDiscountReward: "推薦獎勵",
+  refDiscountTrial: "首次體驗價",
   // ── Slot booking (/book) ───────────────────────────────────────────────────
   heroBookCta: "預約上課時間",
   bookTitle: "預約課程",
@@ -973,6 +974,7 @@ const en: typeof zh = {
   refNoLinkYet: "Book your first lesson to get your own invite link.",
   refDiscountWelcome: "New family half price",
   refDiscountReward: "Referral reward",
+  refDiscountTrial: "First-lesson trial price",
   // ── Slot booking (/book) ───────────────────────────────────────────────────
   heroBookCta: "Book a lesson time",
   bookTitle: "Book a lesson",

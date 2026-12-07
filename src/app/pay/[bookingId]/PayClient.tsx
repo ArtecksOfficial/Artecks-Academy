@@ -29,7 +29,9 @@ export interface PayInfo {
   referral_url?: string | null;
   referral_coach_name?: string;
   referral_discount_twd?: number;
-  referral_discount_kind?: "" | "welcome" | "reward";
+  referral_discount_kind?: "" | "welcome" | "reward" | "trial";
+  // LINE welcome / thank-you credit, worded as on the LINE pay link ("" when none), e.g. "🎁 Welcome gift −NT$200"
+  discount_label?: { zh: string; en: string };
   feedback?: "ok" | "not_attended" | "too_late" | "done";
 }
 
@@ -87,6 +89,17 @@ export default function PayClient({ info, token }: { info: PayInfo | null; token
   const paid = info.payment_status === "paid";
   const cancelled = info.status === "cancelled";
   const anyOnline = info.methods.ecpay || info.methods.linepay;
+  // LINE bookings: the credit line from the backend (welcome gift / thank-you). Otherwise the website
+  // referral discount by kind. A "trial" (stopped Dec 5 2026) is never called "half price".
+  const lineCredit = info.discount_label?.[locale === "en" ? "en" : "zh"] || "";
+  const discountKey =
+    info.referral_discount_kind === "reward"
+      ? "refDiscountReward"
+      : info.referral_discount_kind === "welcome"
+        ? "refDiscountWelcome"
+        : info.referral_discount_kind === "trial"
+          ? "refDiscountTrial"
+          : null;
 
   async function report(e: FormEvent) {
     e.preventDefault();
@@ -137,11 +150,16 @@ export default function PayClient({ info, token }: { info: PayInfo | null; token
         {paid && info.private_access_notes && (
           <p className="text-xs text-gray-600 mt-2 bg-gray-50 rounded-xl px-3 py-2">{info.private_access_notes}</p>
         )}
-        {!!info.referral_discount_twd && (
-          <p className="mt-4 flex items-center justify-between rounded-xl bg-[#FBF5E8] px-3 py-2 text-xs font-semibold text-[#13223F]">
-            <span>🎁 {t(info.referral_discount_kind === "reward" ? "refDiscountReward" : "refDiscountWelcome")}</span>
-            <span>− NT$ {info.referral_discount_twd.toLocaleString()}</span>
-          </p>
+        {lineCredit ? (
+          <p className="mt-4 rounded-xl bg-[#FBF5E8] px-3 py-2 text-xs font-semibold text-[#13223F]">{lineCredit}</p>
+        ) : (
+          !!info.referral_discount_twd &&
+          discountKey && (
+            <p className="mt-4 flex items-center justify-between rounded-xl bg-[#FBF5E8] px-3 py-2 text-xs font-semibold text-[#13223F]">
+              <span>🎁 {t(discountKey)}</span>
+              <span>− NT$ {info.referral_discount_twd.toLocaleString()}</span>
+            </p>
+          )
         )}
         <div className="mt-4 pt-4 border-t border-gray-100 flex items-baseline justify-between">
           <span className="text-xs font-bold uppercase tracking-widest text-gray-400">{t("payAmount")}</span>
