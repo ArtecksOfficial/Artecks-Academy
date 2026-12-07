@@ -27,14 +27,15 @@ export function captureRef(): string {
   }
 }
 
-export interface RefCheck { valid: boolean; code?: string; from_name?: string; half_lesson_twd?: number }
+export interface RefCheck { valid: boolean; code?: string; from_name?: string; half_lesson_twd?: number; welcome_twd?: number }
 export interface MyReferral {
   url: string | null;
   code: string | null;
   rewards_available: number;
   free_lessons_available: number;
   families_joined: number;
-  half_lesson_twd: number;
+  half_lesson_twd: number; // the family's own reward credits: half a lesson
+  welcome_twd?: number; // off a new family's first order via an invite link (NT$200, Dec 7 2026)
   welcome_available: boolean;
 }
 

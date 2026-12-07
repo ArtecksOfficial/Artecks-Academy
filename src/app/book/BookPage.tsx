@@ -114,7 +114,7 @@ export default function BookPage() {
   const gemsToUse = !payWithCredit && useGems ? gemsAvailable : 0;
   const gemDiscount = gemsToUse * (data?.gem_value_twd ?? 3);
 
-  // Referral half-off (the server decides; this only previews it for signed-in parents):
+  // Referral discount (the server decides; this only previews it for signed-in parents):
   // a new family through an invite link, or a sharing family with a reward waiting.
   const [mineRef, setMineRef] = useState<MyReferral | null>(null);
   useEffect(() => {
@@ -122,7 +122,11 @@ export default function BookPage() {
     myReferral(authHeaders(), ref).then(setMineRef);
   }, [user, ref]);
   const refKind = mineRef?.welcome_available ? "welcome" : (mineRef?.rewards_available ?? 0) > 0 ? "reward" : "";
-  const refDiscount = !payWithCredit && refKind ? Math.floor((data?.price_twd ?? 0) / 2) : 0;
+  // Invited new family: NT$200 off (Dec 7 2026, no longer half price). Own reward credit: half a lesson.
+  const lessonPrice = data?.price_twd ?? 0;
+  const refDiscount = payWithCredit || !refKind ? 0
+    : refKind === "welcome" ? Math.min(mineRef?.welcome_twd ?? 200, lessonPrice)
+    : Math.floor(lessonPrice / 2);
   // Trial: shown unless we know this family isn't new, or a referral/package already applies.
   const trialPrice = data?.trial_price_twd ?? null;
   const showTrial = !!trialPrice && data?.first_time !== false && !payWithCredit && !refDiscount && !ref;
