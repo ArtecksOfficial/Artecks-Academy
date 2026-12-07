@@ -28,6 +28,7 @@ interface Pkg {
   valid_days: number;
   max_gems: number;
   half_lesson_twd: number;
+  welcome_twd?: number;
 }
 interface Bank { bank_name: string; bank_code: string; account: string; holder: string; contact_line_id: string }
 interface Purchase {
@@ -95,9 +96,12 @@ export default function PackagesClient() {
   const maxGems = pkg ? Math.min(pkg.max_gems, mine?.gems ?? 0) : 0;
   useEffect(() => { setGems(maxGems); }, [selected, maxGems]);
 
-  // Referral half-off preview (the server decides when the order is placed).
+  // Referral discount preview (the server decides when the order is placed): an invited new family
+  // gets NT$200 off (Dec 7 2026); a sharing family's own reward credit is half a lesson.
   const refKind = mineRef?.welcome_available ? "welcome" : (mineRef?.rewards_available ?? 0) > 0 ? "reward" : "";
-  const refDiscount = pkg && refKind ? pkg.half_lesson_twd ?? 0 : 0;
+  const refDiscount = !pkg || !refKind ? 0
+    : refKind === "welcome" ? pkg.welcome_twd ?? Math.min(200, pkg.price_twd)
+    : pkg.half_lesson_twd ?? 0;
 
   const pending = (mine?.purchases ?? []).filter((p) => p.status === "pending");
   const active = (mine?.purchases ?? []).filter((p) => p.status === "paid");

@@ -98,7 +98,7 @@ function ShareLink({ url, code, line, welcome }: { url: string; code: string | n
       setTimeout(() => setCopied(false), 2000);
     }).catch(() => {});
   };
-  // LINE link: NT$ welcome gift (same words as the LINE share card); website link: the half-price first lesson.
+  // LINE link: NT$ welcome gift (same words as the LINE share card); website link: NT$200 off the first lesson (Dec 7 2026).
   const text = line && welcome > 0 ? t("rbShareTextLine").replace("{amount}", money(welcome)) : t("refShareText");
   const share = `https://line.me/R/share?text=${encodeURIComponent(`${text} ${url}`)}`;
   return (
