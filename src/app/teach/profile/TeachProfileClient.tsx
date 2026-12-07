@@ -1,6 +1,8 @@
 "use client";
-// ─── Teach with us: teachers sign themselves up ──────────────────────────────
-// Signed out → log in / sign up first. Signed in → fill in the profile parents
+// ─── /teach/profile: a teacher creates their coach profile ────────────────────
+// Dec 2026: /teach is now the public "Teach with us" recruiting page with an application
+// form; this self-signup moved here for teachers we've hired (and the coach dashboard's
+// "Sign up as a teacher" link). Signed out → log in / sign up first. Signed in → fill in the profile parents
 // will see and apply. They can set their hours and calendar straight away in
 // the coach dashboard; they stay hidden from parents until the owner approves.
 
@@ -11,6 +13,7 @@ import { CheckCircle2, Clock, GraduationCap, Loader2 } from "lucide-react";
 import SiteHeader from "@/app/components/SiteHeader";
 import { useAuth } from "@/app/components/AuthContext";
 import { authHeaders } from "@/lib/auth-client";
+import { TEACH_PROFILE_URL } from "@/lib/teach";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import ProfileFields, { EMPTY_PROFILE, bankComplete, type CoachProfile } from "@/app/coach/ProfileFields";
 import LineAlertsCard from "@/app/coach/LineAlertsCard";
@@ -20,7 +23,7 @@ interface ApplyStatus { applied: boolean; status: "approved" | "pending" | "reje
 
 const card = "rounded-3xl bg-white border border-[#E2DDD2] p-6 sm:p-8 shadow-sm";
 
-export default function TeachClient() {
+export default function TeachProfileClient() {
   const { locale } = useLanguage();
   const zh = locale === "zh";
   const router = useRouter();
@@ -96,8 +99,8 @@ export default function TeachClient() {
           <section className={card}>
             <p className="text-sm text-gray-700">{zh ? "先登入或註冊一個帳號，再建立老師檔案。" : "First log in or create an account, then make your teacher profile."}</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              <Link href="/signup?next=/teach" className="rounded-xl bg-[#C49A4A] px-5 py-2.5 text-sm font-bold text-[#0E1E3A]">{zh ? "註冊" : "Sign up"}</Link>
-              <Link href="/login?next=/teach" className="rounded-xl border border-gray-300 px-5 py-2.5 text-sm font-bold text-gray-700">{zh ? "登入" : "Log in"}</Link>
+              <Link href={`/signup?next=${TEACH_PROFILE_URL}`} className="rounded-xl bg-[#C49A4A] px-5 py-2.5 text-sm font-bold text-[#0E1E3A]">{zh ? "註冊" : "Sign up"}</Link>
+              <Link href={`/login?next=${TEACH_PROFILE_URL}`} className="rounded-xl border border-gray-300 px-5 py-2.5 text-sm font-bold text-gray-700">{zh ? "登入" : "Log in"}</Link>
             </div>
           </section>
         ) : state === null ? (
@@ -123,7 +126,7 @@ export default function TeachClient() {
             <p className="-mt-2 text-xs text-gray-500">{zh ? "審核通過後，家長會在「教練與課程」頁看到這些資料。" : "Parents see this on the Coaches & programs page once you're approved."}</p>
             <ProfileFields value={profile} onChange={setProfile} zh={zh} />
             <h3 className="mt-2 text-sm font-black text-[#13223F]">{zh ? "LINE 預約通知（必填）" : "LINE booking alerts (required)"}</h3>
-            <LineAlertsCard zh={zh} next="/teach" onStatus={onLine} />
+            <LineAlertsCard zh={zh} next={TEACH_PROFILE_URL} onStatus={onLine} />
             <label className="flex items-start gap-3 text-xs text-gray-700 leading-relaxed">
               <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} required className="mt-0.5 w-4 h-4 accent-[#13223F]" />
               <span>{zh ? "我同意透過 LINE 接收預約通知，並會留意家長的預約。"

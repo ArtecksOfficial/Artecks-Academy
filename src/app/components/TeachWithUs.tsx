@@ -1,5 +1,5 @@
 "use client";
-// Homepage band inviting teachers who teach in English (chess or other subjects) to sign up at /teach.
+// Homepage band inviting part-time teachers (chess, Math in English, other subjects) to apply at /teach.
 
 import Link from "next/link";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -18,8 +18,8 @@ export default function TeachWithUs() {
         </h2>
         <p className="mt-2 text-sm text-[#C9D2E3] leading-relaxed max-w-xl">
           {zh
-            ? "我們正在尋找能用英文教孩子的老師，西洋棋或其他科目都歡迎。建立你的老師檔案、設定時間與地點，審核通過後家長就能預約你。"
-            : "We're looking for teachers who can teach kids in English, whether that's chess or another subject. Create your teacher profile and set your hours and places. Once we approve you, parents can book you."}
+            ? "我們在林口招募兼職老師，用英文教小班孩子：西洋棋、英文數學或其他科目都歡迎。招生、教材和家長溝通都由我們負責。"
+            : "We're hiring part-time teachers in Linkou to teach small classes of kids in English: chess, Math in English or another subject. We handle the students, materials and parents."}
         </p>
       </div>
       <Link href={TEACH_URL}
