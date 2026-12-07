@@ -21,6 +21,7 @@ import { PRICE_REVIEWED_KEY } from "./PriceCard";
 import PackageTracker, { TrackerPackage } from "@/app/components/PackageTracker";
 import { parseWords } from "@/lib/lingo";
 import { PACKAGES_ENABLED } from "@/lib/features";
+import { TEACH_PROFILE_URL } from "@/lib/teach";
 
 interface Student {
   id: number;
@@ -234,7 +235,7 @@ export default function CoachDashboard() {
         {status === "not_coach" && (
           <div className="rounded-3xl bg-white border border-amber-200 p-8 text-center">
             <p className="text-sm text-amber-800">{t("coachNotCoach")}</p>
-            <Link href="/teach" className="mt-4 inline-block rounded-xl bg-[#13223F] text-white font-bold px-6 py-3 text-sm">
+            <Link href={TEACH_PROFILE_URL} className="mt-4 inline-block rounded-xl bg-[#13223F] text-white font-bold px-6 py-3 text-sm">
               {locale === "zh" ? "申請成為老師" : "Sign up as a teacher"}
             </Link>
           </div>
