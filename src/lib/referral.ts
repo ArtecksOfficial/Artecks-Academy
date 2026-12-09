@@ -77,7 +77,6 @@ export interface LessonCoupon {
   remaining_twd: number;
   used_twd: number;
   status: "available" | "used" | "expired";
-  issued_at: string | null;
   expires_at: string | null;
   friend_n: number | null;
   number: number | null;
