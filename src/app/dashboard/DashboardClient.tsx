@@ -118,7 +118,7 @@ export default function DashboardClient() {
                 hint={zh ? "在 Artecks 商店使用" : "Use them at the Artecks Store"} href="https://store.artecks.com/coupons" />
             </section>
 
-            {/* Referrals page (Dec 2026): share link + one progress bar per friend */}
+            {/* Referrals page: share link, NT$300 per class coupons (Dec 9 2026), older bars, My coupons */}
             <Link href="/referrals"
               className="flex items-center gap-2 rounded-2xl bg-[#FBF5E8] border border-[#E7C98A] px-4 py-3 text-sm font-bold text-[#13223F] hover:border-[#C49A4A] transition-colors">
               <Gift size={17} className="text-[#A07C34] flex-shrink-0" aria-hidden />

@@ -58,11 +58,38 @@ export async function myReferral(headers: Record<string, string>, code = ""): Pr
   }
 }
 
-// ─── Referral bonus (Dec 2026): one progress bar per friend, NT$1,500 at 100% ──
-// Signed-in only. The backend never sends friends' names, prices or dates: just "Friend N" + %.
-export type BonusStatus = "in_progress" | "due" | "paid";
-export interface ReferralBonusFriend { n: number; percent: number; status: BonusStatus }
+// ─── Referral reward (Dec 2026 bars; Dec 9 2026: NT$300 coupon per class, up to 5 per family) ──
+// Signed-in only. The backend never sends friends' names, prices or dates: just "Friend N" + % or x / 5.
+// Each referral keeps the rule it was recorded under: "bar_1500" (older) or "per_class".
+export type BonusStatus = "in_progress" | "due" | "paid" | "done";
+export interface ReferralBonusFriend {
+  n: number;
+  rule?: "bar_1500" | "per_class";
+  percent: number;
+  status: BonusStatus;
+  coupons?: number;
+  of?: number;
+}
+export interface LessonCoupon {
+  id: number;
+  kind: "welcome" | "thanks" | "class";
+  amount_twd: number;
+  remaining_twd: number;
+  used_twd: number;
+  status: "available" | "used" | "expired";
+  issued_at: string | null;
+  expires_at: string | null;
+  friend_n: number | null;
+  number: number | null;
+  of: number | null;
+}
 export interface ReferralBonus {
+  rule?: "bar_1500" | "per_class";
+  coupon_twd?: number;
+  coupon_max?: number;
+  coupon_months?: number;
+  per_class_since?: string;
+  coupons?: LessonCoupon[];
   enabled: boolean;
   share_url: string | null;
   line_url: string | null;

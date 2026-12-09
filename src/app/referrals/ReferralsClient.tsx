@@ -1,20 +1,35 @@
 "use client";
-// ─── Referrals (Dec 2026) — the parent's share link + one progress bar per friend ──
-// Friends are only ever "Friend 1 / 朋友 1" and a %: never names, prices or dates.
-// At 100% the bar is finished and shows the NT$1,500 thank-you as processing / paid.
+// ─── Referrals — the parent's share link, the reward rules, each referred family and "My coupons" ──
+// Dec 9 2026: new referrals earn a NT$300 coupon per attended + paid class, up to 5 per family
+// ("Friend 1 · 2 / 5"). Referrals recorded before keep their NT$1,500 progress bar (FriendBar).
+// Friends are only ever "Friend 1 / 朋友 1": never names, prices or dates of their lessons.
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Check, Copy, Gift, Loader2 } from "lucide-react";
+import { Check, Copy, Gift, Loader2, Ticket } from "lucide-react";
 import SiteHeader from "@/app/components/SiteHeader";
 import LineLoginButton from "@/app/components/LineLoginButton";
 import { useAuth } from "@/app/components/AuthContext";
 import { authHeaders } from "@/lib/auth-client";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { referralBonus, type ReferralBonus, type ReferralBonusFriend } from "@/lib/referral";
+import { referralBonus, type LessonCoupon, type ReferralBonus, type ReferralBonusFriend } from "@/lib/referral";
 
 const card = "rounded-3xl bg-white border border-[#E2DDD2] p-5 sm:p-6 shadow-sm";
 const money = (n: number) => n.toLocaleString("en-US");
+const fill = (s: string, vars: Record<string, string | number>) =>
+  Object.entries(vars).reduce((out, [k, v]) => out.split(`{${k}}`).join(String(v)), s);
+
+/** 2027/12/12 (zh) or 12 Dec 2027 (en), in Taipei time. */
+function useDay() {
+  const { locale } = useLanguage();
+  return (iso: string) => {
+    const d = new Date(iso);
+    const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit" })
+      .formatToParts(d).reduce<Record<string, string>>((o, p) => ({ ...o, [p.type]: p.value }), {});
+    if (locale === "zh") return `${parts.year}/${parts.month}/${parts.day}`;
+    return d.toLocaleDateString("en-GB", { timeZone: "Asia/Taipei", day: "numeric", month: "short", year: "numeric" });
+  };
+}
 
 export default function ReferralsClient() {
   const { t } = useLanguage();
@@ -57,7 +72,11 @@ export default function ReferralsClient() {
 
 function Content({ data }: { data: ReferralBonus }) {
   const { t } = useLanguage();
+  const day = useDay();
   const bonus = money(data.bonus_twd);
+  const perClass = data.rule === "per_class";
+  const coupon = money(data.coupon_twd ?? 300);
+  const max = data.coupon_max ?? 5;
   return (
     <>
       <section className={`${card} border-[#E7C98A]`}>
@@ -67,7 +86,9 @@ function Content({ data }: { data: ReferralBonus }) {
         {!data.enabled && <p className="mt-2 text-sm text-gray-500">{t("rbOff")}</p>}
         <ul className="mt-2 space-y-1 text-sm text-gray-700 leading-relaxed">
           {data.welcome_twd > 0 && <li>🎁 {t("rbWelcome").replace("{amount}", money(data.welcome_twd))}</li>}
-          <li>🙏 {t("rbThanks").replace("{bonus}", bonus)}</li>
+          {perClass
+            ? <li>🎟 {fill(t("rbRuleClass"), { coupon })}</li>
+            : <li>🙏 {t("rbThanks").replace("{bonus}", bonus)}</li>}
           <li className="text-xs text-gray-500">{t("rbEachFamily")}</li>
         </ul>
         {data.share_url ? <ShareLink url={data.share_url} code={data.code} line={Boolean(data.line_url)} welcome={data.welcome_twd} /> : (
@@ -75,17 +96,109 @@ function Content({ data }: { data: ReferralBonus }) {
         )}
       </section>
 
+      {perClass && (
+        <section className={card} aria-labelledby="rb-rules">
+          <h2 id="rb-rules" className="text-base font-black text-[#13223F]">{t("rbRulesTitle")}</h2>
+          <ul className="mt-3 list-disc pl-5 space-y-1.5 text-sm text-gray-700 leading-relaxed">
+            <li>{fill(t("rbRuleClass"), { coupon })}</li>
+            <li>{fill(t("rbRuleCap"), { max, total: money((data.coupon_twd ?? 300) * max) })}</li>
+            <li>{t("rbRuleSiblings")}</li>
+            <li>{t("rbRuleOnePerLesson")}</li>
+            <li>{fill(t("rbRuleValid"), { months: data.coupon_months ?? 12 })}</li>
+            <li>{t("rbRuleAuto")}</li>
+            {data.per_class_since && <li>{fill(t("rbRuleOld"), { date: day(`${data.per_class_since}T12:00:00+08:00`) })}</li>}
+          </ul>
+          <h3 className="mt-4 text-sm font-black text-[#13223F]">{t("rbHowTitle")}</h3>
+          <ol className="mt-2 list-decimal pl-5 space-y-1.5 text-sm text-gray-700 leading-relaxed">
+            <li>{t("rbHow1")}</li>
+            <li>{t("rbHow2")}</li>
+            <li>{t("rbHow3")}</li>
+          </ol>
+        </section>
+      )}
+
       <section className={card} aria-labelledby="rb-friends">
         <h2 id="rb-friends" className="text-base font-black text-[#13223F]">{t("rbFriendsTitle")}</h2>
         {data.friends.length === 0 ? (
           <p className="mt-2 text-sm text-gray-600">{t("rbNoFriends")}</p>
         ) : (
           <ul className="mt-4 flex flex-col gap-4">
-            {data.friends.map((f) => <FriendBar key={f.n} f={f} bonus={bonus} />)}
+            {data.friends.map((f) => f.rule === "per_class"
+              ? <FriendCoupons key={f.n} f={f} />
+              : <FriendBar key={f.n} f={f} bonus={bonus} />)}
           </ul>
         )}
       </section>
+
+      <MyCoupons coupons={data.coupons ?? []} />
     </>
+  );
+}
+
+function FriendCoupons({ f }: { f: ReferralBonusFriend }) {
+  const { t } = useLanguage();
+  const x = f.coupons ?? 0;
+  const max = f.of ?? 5;
+  const label = fill(t("rbFriendCoupons"), { n: f.n, x, max });
+  return (
+    <li>
+      <div className="flex items-baseline justify-between gap-3 text-sm">
+        <span className="font-bold text-[#13223F]">{label}</span>
+      </div>
+      <div className="mt-1.5 flex gap-1.5" role="img" aria-label={label}>
+        {Array.from({ length: max }, (_, i) => (
+          <span key={i} className={`h-3 flex-1 rounded-full ${i < x ? "bg-[#C49A4A]" : "bg-[#EFEBE3]"}`} />
+        ))}
+      </div>
+      <p className={`mt-1.5 text-xs ${x >= max ? "font-bold text-[#2E7D32]" : "text-gray-500"}`}>
+        {x >= max ? fill(t("rbFriendCouponsDone"), { max }) : fill(t("rbFriendCouponsNote"), { x, max })}
+      </p>
+    </li>
+  );
+}
+
+function MyCoupons({ coupons }: { coupons: LessonCoupon[] }) {
+  const { t } = useLanguage();
+  const day = useDay();
+  const name = (c: LessonCoupon) =>
+    c.kind === "class" ? t("rbCouponClass") : c.kind === "welcome" ? t("rbCouponWelcome") : t("rbCouponThanks");
+  return (
+    <section className={card} aria-labelledby="rb-coupons">
+      <h2 id="rb-coupons" className="text-base font-black text-[#13223F] inline-flex items-center gap-2">
+        <Ticket size={17} className="text-[#A07C34]" aria-hidden /> {t("rbCouponsTitle")}
+      </h2>
+      {coupons.length === 0 ? (
+        <p className="mt-2 text-sm text-gray-600">{t("rbNoCoupons")}</p>
+      ) : (
+        <ul className="mt-3 flex flex-col divide-y divide-[#EFEBE3]">
+          {coupons.map((c) => {
+            const live = c.status === "available";
+            return (
+              <li key={c.id} className={`py-3 flex items-start justify-between gap-3 ${live ? "" : "opacity-60"}`}>
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-[#13223F]">
+                    {name(c)} NT${money(c.amount_twd)}
+                    {c.friend_n != null && c.number != null && (
+                      <span className="ml-2 text-xs font-bold text-[#A07C34]">
+                        {fill(t("rbCouponFrom"), { n: c.friend_n, x: c.number, max: c.of ?? 5 })}
+                      </span>
+                    )}
+                  </p>
+                  {live && c.used_twd > 0 && (
+                    <p className="mt-0.5 text-xs text-gray-700">{fill(t("rbCouponSplit"), { used: money(c.used_twd), left: money(c.remaining_twd) })}</p>
+                  )}
+                  {c.expires_at && live && <p className="mt-0.5 text-xs text-gray-500">{fill(t("rbCouponValid"), { date: day(c.expires_at) })}</p>}
+                </div>
+                <span className={`flex-shrink-0 text-xs font-black ${live ? "text-[#2E7D32]" : "text-gray-500"}`}>
+                  {live ? fill(t("rbCouponLeft"), { left: money(c.remaining_twd) })
+                    : c.status === "used" ? t("rbCouponUsed") : t("rbCouponExpired")}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }
 
