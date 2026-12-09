@@ -33,7 +33,24 @@ export interface PayInfo {
   // LINE welcome / thank-you credit, worded as on the LINE pay link ("" when none), e.g. "🎁 Welcome gift −NT$200"
   discount_label?: { zh: string; en: string };
   feedback?: "ok" | "not_attended" | "too_late" | "done";
+  // Dec 9 2026: the coupon on this lesson (applied automatically): original → coupon line → final,
+  // and 下次再用 / Save for later.
+  coupon?: PayCoupon;
 }
+
+export interface PayCoupon {
+  applied: boolean;
+  saved_for_later: boolean;
+  original_twd: number;
+  off_twd: number;
+  final_twd: number;
+  label: { zh: string; en: string } | null;
+  can_save: boolean;
+  can_use: boolean;
+  locked: boolean;
+}
+
+interface CouponUpdate { amount_twd: number; coupon: PayCoupon; discount_label: { zh: string; en: string }; referral_discount_twd: number }
 
 function fmt(iso: string, locale: string) {
   return new Date(iso).toLocaleString(locale === "en" ? "en-US" : "zh-TW", {
@@ -62,6 +79,10 @@ export default function PayClient({ info, token }: { info: PayInfo | null; token
   // show the reason when the server sends the parent back here.
   const [openingLinePay, setOpeningLinePay] = useState(false);
   const [linePayError, setLinePayError] = useState<string | null>(null);
+  // After 下次再用 / Save for later (or Use it now): the backend's new price and coupon.
+  const [couponUpdate, setCouponUpdate] = useState<CouponUpdate | null>(null);
+  const [couponBusy, setCouponBusy] = useState(false);
+  const [couponError, setCouponError] = useState<string | null>(null);
   useEffect(() => {
     setLinePayError(new URLSearchParams(window.location.search).get("lp_error"));
     // Coming back with the browser's Back button: make the button usable again.
@@ -91,7 +112,29 @@ export default function PayClient({ info, token }: { info: PayInfo | null; token
   const anyOnline = info.methods.ecpay || info.methods.linepay;
   // LINE bookings: the credit line from the backend (welcome gift / thank-you). Otherwise the website
   // referral discount by kind. A "trial" (stopped Dec 5 2026) is never called "half price".
-  const lineCredit = info.discount_label?.[locale === "en" ? "en" : "zh"] || "";
+  const amountDue = couponUpdate?.amount_twd ?? info.amount_twd;
+  const coupon = couponUpdate?.coupon ?? info.coupon;
+  const referralOff = couponUpdate?.referral_discount_twd ?? info.referral_discount_twd;
+  const lineCredit = (couponUpdate?.discount_label ?? info.discount_label)?.[locale === "en" ? "en" : "zh"] || "";
+
+  async function changeCoupon(action: "save" | "use") {
+    setCouponError(null);
+    setCouponBusy(true);
+    try {
+      const res = await fetch(`/api/pay/coupon/${info!.booking_id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ t: token, action }),
+      });
+      if (res.status === 409) throw new Error("locked");
+      if (!res.ok) throw new Error(String(res.status));
+      setCouponUpdate(await res.json());
+    } catch (e) {
+      setCouponError(e instanceof Error && e.message === "locked" ? t("payCouponLocked") : t("coachError"));
+    } finally {
+      setCouponBusy(false);
+    }
+  }
   const discountKey =
     info.referral_discount_kind === "reward"
       ? "refDiscountReward"
@@ -150,21 +193,51 @@ export default function PayClient({ info, token }: { info: PayInfo | null; token
         {paid && info.private_access_notes && (
           <p className="text-xs text-gray-600 mt-2 bg-gray-50 rounded-xl px-3 py-2">{info.private_access_notes}</p>
         )}
-        {lineCredit ? (
+        {coupon?.applied && !paid ? (
+          // Original price → coupon line → final price (Dec 9 2026). Applied automatically.
+          <div className="mt-4 rounded-xl bg-[#FBF5E8] px-3 py-3 text-sm text-[#13223F] flex flex-col gap-1.5">
+            <p className="flex items-center justify-between">
+              <span>{t("payCouponOriginal")}</span>
+              <span className="line-through text-gray-500">NT$ {coupon.original_twd.toLocaleString()}</span>
+            </p>
+            <p className="text-xs font-bold">{lineCredit}</p>
+            <p className="text-xs text-gray-600">{t("payCouponAuto")}</p>
+            {coupon.can_save && (
+              <button type="button" disabled={couponBusy} onClick={() => changeCoupon("save")}
+                className="self-start mt-1 rounded-lg border border-[#C49A4A] px-3 py-1.5 text-xs font-bold text-[#A07C34] disabled:opacity-50">
+                {t("payCouponSave")}
+              </button>
+            )}
+          </div>
+        ) : coupon?.saved_for_later && !paid && !cancelled ? (
+          <div className="mt-4 rounded-xl bg-[#FBF5E8] px-3 py-3 text-xs text-[#13223F] flex flex-col gap-1.5">
+            <p className="font-semibold">{t("payCouponSaved")}</p>
+            {coupon.can_use && (
+              <button type="button" disabled={couponBusy} onClick={() => changeCoupon("use")}
+                className="self-start rounded-lg border border-[#C49A4A] px-3 py-1.5 text-xs font-bold text-[#A07C34] disabled:opacity-50">
+                {t("payCouponUse")}
+              </button>
+            )}
+          </div>
+        ) : lineCredit ? (
           <p className="mt-4 rounded-xl bg-[#FBF5E8] px-3 py-2 text-xs font-semibold text-[#13223F]">{lineCredit}</p>
         ) : (
-          !!info.referral_discount_twd &&
+          !!referralOff &&
           discountKey && (
             <p className="mt-4 flex items-center justify-between rounded-xl bg-[#FBF5E8] px-3 py-2 text-xs font-semibold text-[#13223F]">
               <span>🎁 {t(discountKey)}</span>
-              <span>− NT$ {info.referral_discount_twd.toLocaleString()}</span>
+              <span>− NT$ {(referralOff ?? 0).toLocaleString()}</span>
             </p>
           )
         )}
         <div className="mt-4 pt-4 border-t border-gray-100 flex items-baseline justify-between">
           <span className="text-xs font-bold uppercase tracking-widest text-gray-400">{t("payAmount")}</span>
-          <span className="text-2xl font-black text-gray-900">NT$ {info.amount_twd.toLocaleString()}</span>
+          <span className="text-2xl font-black text-gray-900">NT$ {amountDue.toLocaleString()}</span>
         </div>
+        {couponError && <p role="alert" className="mt-2 text-xs text-red-700">{couponError}</p>}
+        {coupon?.locked && !paid && !cancelled && (coupon.applied || coupon.saved_for_later) && (
+          <p className="mt-2 text-xs text-gray-500">{t("payCouponLocked")}</p>
+        )}
       </section>
 
       {cancelled && (
