@@ -444,6 +444,11 @@ const zh = {
   payNotFoundTitle: "找不到這筆付款",
   payNotFoundBody: "連結可能不完整。請使用我們在 LINE 傳給您的完整連結，或直接聯絡我們。",
   payQuestions: "有問題嗎？",
+  // ── Custom charge page (/charge/[id]) — books etc. ─────────────────────────
+  chargeTitle: "付款",
+  chargePaidBody: "我們已收到款項，謝謝！",
+  chargeReportedBody: "謝謝！我們核對入帳後會將這筆款項標記為已付款。",
+  chargeCancelled: "這筆付款已取消。如有疑問請透過 LINE 聯絡我們。",
   // ── Coach dashboard (/coach) ───────────────────────────────────────────────
   coachTitle: "教練專區",
   coachLoginPrompt: "請先登入您的教練帳號。",
@@ -1018,6 +1023,11 @@ const en: typeof zh = {
   payNotFoundTitle: "Payment not found",
   payNotFoundBody: "The link may be incomplete. Please use the full link we sent you on LINE, or contact us.",
   payQuestions: "Questions?",
+  // ── Custom charge page (/charge/[id]) — books etc. ─────────────────────────
+  chargeTitle: "Payment",
+  chargePaidBody: "We've received your payment. Thank you!",
+  chargeReportedBody: "Thanks! We'll mark this as paid once we see the transfer.",
+  chargeCancelled: "This payment was cancelled. Message us on LINE if you have questions.",
   // ── Coach dashboard (/coach) ───────────────────────────────────────────────
   coachTitle: "Coach dashboard",
   coachLoginPrompt: "Please log in with your coach account.",
