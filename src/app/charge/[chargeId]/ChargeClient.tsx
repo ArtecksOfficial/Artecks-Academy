@@ -13,6 +13,8 @@ export interface ChargeInfo {
   payment_status: "pending" | "paid";
   payment_method: string;
   cancelled: boolean;
+  // Dec 2026: why it can't be paid right now, e.g. a chess-club event that is full or has started.
+  unavailable_reason?: string;
   transfer_reported: boolean;
   methods: { ecpay: boolean; linepay: boolean };
   bank: { bank_name: string; bank_code: string; account: string; holder: string } | null;
@@ -108,7 +110,13 @@ export default function ChargeClient({ info, token }: { info: ChargeInfo | null;
         </div>
       )}
 
-      {!paid && !cancelled && (
+      {!paid && !cancelled && info.unavailable_reason && (
+        <p className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-800">
+          {info.unavailable_reason}
+        </p>
+      )}
+
+      {!paid && !cancelled && !info.unavailable_reason && (
         <>
           {anyOnline && (
             <section className="rounded-3xl bg-white border border-gray-200 p-5 shadow-sm flex flex-col gap-3">
