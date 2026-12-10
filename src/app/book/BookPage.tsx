@@ -556,6 +556,19 @@ export default function BookPage() {
 
                 {error && <p role="alert" className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-3">{error}</p>}
 
+                {/* Cancellation rules shown before booking (Dec 10 2026): same as /refund and the LINE auto-reply. */}
+                <div className="rounded-2xl bg-gray-50 border border-gray-200 px-4 py-3 text-xs text-gray-600 leading-relaxed">
+                  <p className="font-bold text-gray-800 mb-1">{zh ? "請假與取消" : "Cancelling a lesson"}</p>
+                  <ul className="list-disc pl-4 space-y-0.5">
+                    <li>{zh ? "上課前 12 小時以前請假：不收費" : "12+ hours before the lesson: free"}</li>
+                    <li>{zh ? "上課前 12 小時內請假：收 50%" : "Less than 12 hours before: 50% of the price"}</li>
+                    <li>{zh ? "未請假直接缺席：收全額" : "Missed without telling us: full price"}</li>
+                  </ul>
+                  <a href="/refund" target="_blank" rel="noopener noreferrer" className="inline-block mt-1 font-semibold text-[#A07C34]">
+                    {zh ? "完整退款政策" : "Full refund policy"} →
+                  </a>
+                </div>
+
                 <button type="submit" disabled={sending}
                   className="w-full rounded-2xl bg-[#13223F] hover:bg-[#1C3157] disabled:opacity-60 text-white font-black py-4 text-base transition-colors shadow-lg">
                   {sending ? t("bookSending") : payWithCredit ? t("bookSubmitCredit") : `${t("bookSubmit")} · NT$ ${priceToPay.toLocaleString()}`}
