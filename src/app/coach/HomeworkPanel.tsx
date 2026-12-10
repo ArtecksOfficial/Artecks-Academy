@@ -70,13 +70,13 @@ export default function HomeworkPanel({ zh }: { zh: boolean }) {
     return err ? <p role="alert" className="text-sm text-red-600">{err}</p> : <Loader2 className="animate-spin text-gray-300" />;
   }
 
-  const { rules } = data;
+
   return (
     <div className="flex flex-col gap-5">
       <p className="text-sm text-gray-600">
         {zh
-          ? `為學生出作業，下次上課時打勾完成。每完成一份：孩子 +${rules.xp} XP${rules.gems > 0 ? `、家長 +${rules.gems} 顆寶石` : ""}（每位孩子每週最多 ${rules.weekly_max} 份有獎勵）。`
-          : `Set homework for your students and tick it done at the next lesson. Each one done: +${rules.xp} XP for the child${rules.gems > 0 ? ` and +${rules.gems} gems for the parent` : ""} (rewards for up to ${rules.weekly_max} per child each week).`}
+          ? "為學生出作業，下次上課時打勾完成。"
+          : "Set homework for your students and tick it done at the next lesson."}
       </p>
 
       <AssignForm zh={zh} kids={data.students} onDone={load} />
@@ -90,8 +90,6 @@ export default function HomeworkPanel({ zh }: { zh: boolean }) {
         ) : (
           <ul className="mt-3 flex flex-col divide-y divide-gray-100">
             {open.map((h) => {
-              const kid = data.students.find((k) => k.id === h.student_id);
-              const capped = kid ? kid.rewarded_this_week >= rules.weekly_max : false;
               const late = h.due_date && h.due_date < today;
               return (
                 <li key={h.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
@@ -100,7 +98,6 @@ export default function HomeworkPanel({ zh }: { zh: boolean }) {
                     {h.details && <p className="mt-0.5 whitespace-pre-line text-xs text-gray-600">{h.details}</p>}
                     <p className="mt-1 text-[11px] text-gray-500">
                       {h.due_date && <span className={late ? "font-semibold text-red-600" : ""}>{zh ? "截止 " : "Due "}{fmtDate(h.due_date)}{late ? (zh ? "（已過期）" : " (overdue)") : ""}</span>}
-                      {capped && <span className="ml-2 text-amber-700">{zh ? "本週獎勵已達上限" : "Weekly reward limit reached"}</span>}
                     </p>
                   </div>
                   <div className="flex shrink-0 gap-2">
@@ -129,7 +126,7 @@ export default function HomeworkPanel({ zh }: { zh: boolean }) {
                 <span className="text-gray-800">✅ {h.student_name} · {h.title}</span>
                 <span className="text-xs text-gray-500">
                   {h.done_at && fmtDate(h.done_at)}{" · "}
-                  {h.rewarded ? (zh ? `+${rules.xp} XP${rules.gems > 0 ? `、+${rules.gems} 寶石` : ""}` : `+${rules.xp} XP${rules.gems > 0 ? `, +${rules.gems} gems` : ""}`) : (zh ? "未發獎勵（已達上限）" : "No reward (weekly limit)")}
+                  {zh ? "已完成" : "Done"}
                 </span>
               </li>
             ))}

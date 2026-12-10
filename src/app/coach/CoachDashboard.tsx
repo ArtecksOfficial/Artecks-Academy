@@ -37,6 +37,8 @@ interface Student {
   contact_method?: string;
   contact_value?: string;
   student_id?: number | null;
+  absent?: boolean;
+  is_line_booking?: boolean;
 }
 
 interface CoachSession {
@@ -166,7 +168,20 @@ export default function CoachDashboard() {
     setSessions((ss) =>
       ss.map((s) => ({
         ...s,
-        students: s.students.map((st) => (st.id === bookingId ? { ...st, status: "attended" } : st)),
+        students: s.students.map((st) => (st.id === bookingId ? { ...st, status: "attended", absent: false } : st)),
+      })),
+    );
+  }
+
+  // No-show (Dec 10 2026): the lesson still counts for your pay, the child gets no lesson XP.
+  async function markAbsent(bookingId: number) {
+    setError(null);
+    const r = await api(`bookings/${bookingId}/absent`, { method: "POST", body: "{}" });
+    if (!r.ok) return setError(t("coachError"));
+    setSessions((ss) =>
+      ss.map((s) => ({
+        ...s,
+        students: s.students.map((st) => (st.id === bookingId ? { ...st, status: "attended", absent: true } : st)),
       })),
     );
   }
@@ -298,7 +313,7 @@ export default function CoachDashboard() {
                 <CreateClassForm zh={locale === "zh"} onCreated={load} />
                 {sessions.length === 0 && <p className="text-sm text-gray-500">{t("coachNoSessions")}</p>}
                 {sessions.map((s) => (
-                  <SessionCard key={s.id} s={s} locale={locale} t={t} onAttend={markAttended} onSaveReport={saveReport} />
+                  <SessionCard key={s.id} s={s} locale={locale} t={t} onAttend={markAttended} onAbsent={markAbsent} onSaveReport={saveReport} />
                 ))}
               </div>
             )}
@@ -357,12 +372,13 @@ export default function CoachDashboard() {
 type T = ReturnType<typeof useLanguage>["t"];
 
 function SessionCard({
-  s, locale, t, onAttend, onSaveReport,
+  s, locale, t, onAttend, onAbsent, onSaveReport,
 }: {
   s: CoachSession;
   locale: string;
   t: T;
   onAttend: (id: number) => void;
+  onAbsent: (id: number) => void;
   onSaveReport: (id: number, skills: string, notes: string) => Promise<boolean>;
 }) {
   const past = new Date(s.start_time).getTime() < Date.now();
@@ -391,7 +407,7 @@ function SessionCard({
         {s.students.length === 0 && <p className="text-sm text-gray-400">{t("coachNoStudents")}</p>}
         <ul className="flex flex-col gap-3">
           {s.students.map((st) => (
-            <StudentRow key={st.id} st={st} t={t} canAttend={past || s.is_private} onAttend={onAttend} onSaveReport={onSaveReport} />
+            <StudentRow key={st.id} st={st} t={t} canAttend={past || s.is_private} onAttend={onAttend} onAbsent={onAbsent} onSaveReport={onSaveReport} />
           ))}
         </ul>
       </div>
@@ -400,12 +416,13 @@ function SessionCard({
 }
 
 function StudentRow({
-  st, t, canAttend, onAttend, onSaveReport,
+  st, t, canAttend, onAttend, onAbsent, onSaveReport,
 }: {
   st: Student;
   t: T;
   canAttend: boolean;
   onAttend: (id: number) => void;
+  onAbsent: (id: number) => void;
   onSaveReport: (id: number, skills: string, notes: string) => Promise<boolean>;
 }) {
   const [open, setOpen] = useState(false);
@@ -414,7 +431,10 @@ function StudentRow({
   const [saved, setSaved] = useState(false);
   const [words, setWords] = useState("");
   const [wordNote, setWordNote] = useState<string | null>(null);
-  const attended = st.status === "attended";
+  const absent = !!st.absent;
+  const attended = st.status === "attended" && !absent;
+  // LINE bookings: absences go through the coach's LINE messages (per child), not this page.
+  const canMarkAbsent = canAttend && !absent && !st.is_line_booking && st.status !== "cancelled";
   const { locale } = useLanguage();
   const zh = locale === "zh";
 
@@ -457,7 +477,9 @@ function StudentRow({
           )}
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
-          {attended ? (
+          {absent ? (
+            <span className="text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-full px-2.5 py-1">✗ {zh ? "缺席" : "Absent"}</span>
+          ) : attended ? (
             <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2.5 py-1">✓ {t("coachAttended")}</span>
           ) : (
             canAttend && (
@@ -465,6 +487,22 @@ function StudentRow({
                 {t("coachAttend")}
               </button>
             )
+          )}
+          {absent && canAttend && (
+            <button onClick={() => onAttend(st.id)} className="text-xs font-semibold text-emerald-700 px-2 py-1.5">
+              {zh ? "改為出席" : "Was here"}
+            </button>
+          )}
+          {canMarkAbsent && (
+            <button
+              onClick={() => {
+                if (confirm(zh ? `${st.student_name} 沒有來上課？（課程仍計入您的薪資，孩子不會獲得上課 XP）`
+                               : `${st.student_name} didn't come? (You're still paid for the lesson; no lesson XP for the child.)`)) onAbsent(st.id);
+              }}
+              className="text-xs font-semibold text-red-600 hover:text-red-500 px-2 py-1.5"
+            >
+              {zh ? "缺席" : "Absent"}
+            </button>
           )}
           <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="text-xs font-semibold text-[#A07C34] px-2 py-1.5">
             {t("coachReport")} {open ? "▴" : "▾"}
