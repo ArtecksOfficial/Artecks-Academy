@@ -13,6 +13,7 @@ import { CheckCircle2, Clock, GraduationCap, Loader2 } from "lucide-react";
 import SiteHeader from "@/app/components/SiteHeader";
 import { useAuth } from "@/app/components/AuthContext";
 import { authHeaders } from "@/lib/auth-client";
+import { CONTACT_ERROR, contactError } from "@/lib/contact-guard";
 import { TEACH_PROFILE_URL } from "@/lib/teach";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import ProfileFields, { EMPTY_PROFILE, bankComplete, type CoachProfile } from "@/app/coach/ProfileFields";
@@ -54,6 +55,8 @@ export default function TeachProfileClient() {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    const blocked = contactError([profile.title, profile.bio, profile.subjects], zh);   // Dec 2026: Django checks again
+    if (blocked) { setErr(blocked); return; }
     setBusy(true); setErr(null);
     const r = await fetch("/api/coach/apply", {
       method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() }, body: JSON.stringify({ ...profile, agree_terms: agreeTerms }),
@@ -63,6 +66,9 @@ export default function TeachProfileClient() {
     const body = r ? await r.json().catch(() => ({})) : {};
     if (body.line) { setErr(zh ? "請先連結 LINE 並加 Artecks Academy 為好友。" : "Connect LINE and add Artecks Academy as a friend first."); return; }
     if (body.bank || body.bank_code || body.bank_account) { setErr(zh ? "請填寫完整的收款帳戶（銀行代碼 3 碼、完整帳號）。" : "Fill in your payout account (3-digit bank code, full account number)."); return; }
+    if ([body.title, body.bio, body.subjects].some((v) => Array.isArray(v) && String(v[0]).includes("Artecks"))) {
+      setErr(CONTACT_ERROR[zh ? "zh" : "en"]); return;
+    }
     if (body.agree_terms) { setErr(zh ? "請閱讀並同意遵守老師規範。" : "Please read and agree to the coach rules."); return; }
     if (r && r.status === 409) { router.push("/coach"); return; }
     setErr(zh ? "無法送出，請確認姓名與教授科目都已填寫。" : "Couldn't send that. Please check your name and what you teach are filled in.");

@@ -1,8 +1,10 @@
 "use client";
 // "Message this coach" — saved by the academy and sent to the coach (and the owner) on LINE.
+// The coach never gets the parent's contact details; only the owner does.
 
 import { FormEvent, useState } from "react";
 import { Loader2, Send } from "lucide-react";
+import { contactError } from "@/lib/contact-guard";
 
 const field = "mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm focus:outline-none focus:border-[#C49A4A]";
 
@@ -16,6 +18,10 @@ export default function MessageCoachForm({ coachKey, firstName, zh }: { coachKey
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const age = String(f.get("child_age") || "").trim();
+    // Dec 2026: lessons are booked through Artecks, so the message itself can't carry contact details
+    // (the "how should they reply" field below is only passed to the academy). Django checks again.
+    const blocked = contactError([String(f.get("message") || "")], zh);
+    if (blocked) return setErr(blocked);
     setBusy(true); setErr("");
     const r = await fetch(`/api/coaches/${encodeURIComponent(coachKey)}/message`, {
       method: "POST",
@@ -40,7 +46,7 @@ export default function MessageCoachForm({ coachKey, firstName, zh }: { coachKey
   if (sent) {
     return (
       <p role="status" className="mt-5 rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm font-semibold text-emerald-800">
-        {zh ? `已送出！${firstName} 會盡快回覆你。` : `Sent! ${firstName} will get back to you soon.`}
+        {zh ? `已送出！Artecks 會盡快回覆你。` : `Sent! Artecks will get back to you soon.`}
       </p>
     );
   }

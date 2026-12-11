@@ -1,6 +1,7 @@
 // ─── Artecks Academy — shared types ──────────────────────────────────────────
 // Source of truth: Django AcademySession / AcademyBooking models.
 // No Supabase types used.
+import type { CoachStats } from "./coach-stats";
 
 export interface Coach {
   id: number;
@@ -13,6 +14,7 @@ export interface Coach {
   slug?: string | null;
   line_id: string;
   subjects?: string;
+  stats?: CoachStats;   // Dec 2026: counted from real lessons (list + page endpoints)
 }
 
 export interface PriceVariant {

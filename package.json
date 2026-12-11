@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "next start -H 0.0.0.0 -p ${PORT:-3000}",
     "lint": "next lint",
+    "test": "node --test --experimental-strip-types src/lib/*.test.ts",
+    "typecheck": "tsc --noEmit",
     "build:ios": "BUILD_TARGET=ios next build",
     "ios:sync": "npm run build:ios && npx cap sync ios",
     "ios:open": "npx cap open ios",
