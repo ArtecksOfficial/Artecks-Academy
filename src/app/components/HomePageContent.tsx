@@ -7,6 +7,7 @@ import TeachWithUs from "@/app/components/TeachWithUs";
 import HeroBoard from "./HeroBoard";
 import AuthButton from "./AuthButton";
 import BrochureBanner from "./BrochureBanner";
+import AIBanner from "./AIBanner";
 import { MapPin, Clock, Users, Crown, ChevronRight, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import type { AcademySession, Coach, Provider } from "@/lib/types";
@@ -289,6 +290,9 @@ export default function HomePageContent({ sessions, provider }: Props) {
 
         {/* ── Coaches & programs (from the printed brochure) ── */}
         <BrochureBanner locale={locale} />
+
+        {/* ── AI for kids (Dec 2026): hidden until AI can be booked ── */}
+        <AIBanner locale={locale} />
 
         {/* ── Why chess: a plain list, each point marked by a piece ── */}
         <section id="why-chess" style={{ scrollMarginTop: "120px" }}>

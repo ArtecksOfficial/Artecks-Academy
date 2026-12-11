@@ -9,7 +9,7 @@ export async function GET(req: NextRequest) {
   const q = req.nextUrl.searchParams;
   const area = q.get("area");
   const subject = q.get("subject");
-  const subj = subject && /^[a-z]{2,20}$/.test(subject) ? subject : "";
+  const subj = subject && /^[a-z_]{2,20}$/.test(subject) ? subject : ""; // e.g. ai_for_kids
   let url = `${BACKEND}/api/academy/slots/areas/${subj ? `?subject=${subj}` : ""}`;
   if (q.get("subjects")) url = `${BACKEND}/api/academy/slots/subjects/`;
   else if (area) {

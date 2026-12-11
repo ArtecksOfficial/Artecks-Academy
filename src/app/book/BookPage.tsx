@@ -28,6 +28,8 @@ interface SlotResp {
   // First chess lesson of a first-time family is a trial; first_time is null for guests.
   trial_price_twd?: number | null;
   first_time?: boolean | null;
+  // Launch price for a new subject's first families (AI for kids, Dec 2026); null when full or none.
+  founding?: { price_twd: number; spots_left: number; spots_total: number; days: number } | null;
 }
 
 // Pair and group lessons are matched by age and level, so they go through a request.
@@ -123,7 +125,10 @@ export default function BookPage() {
   }, [user, ref]);
   const refKind = mineRef?.welcome_available ? "welcome" : (mineRef?.rewards_available ?? 0) > 0 ? "reward" : "";
   // Invited new family: NT$200 off (Dec 7 2026, no longer half price). Own reward credit: half a lesson.
-  const lessonPrice = data?.price_twd ?? 0;
+  // Founding families: the server books the first families of a new subject at the launch price.
+  const founding = data?.founding ?? null;
+  const basePrice = founding ? Math.min(founding.price_twd, data?.price_twd ?? 0) : (data?.price_twd ?? 0);
+  const lessonPrice = basePrice;
   const refDiscount = payWithCredit || !refKind ? 0
     : refKind === "welcome" ? Math.min(mineRef?.welcome_twd ?? 200, lessonPrice)
     : Math.floor(lessonPrice / 2);
@@ -131,7 +136,7 @@ export default function BookPage() {
   const trialPrice = data?.trial_price_twd ?? null;
   const showTrial = !!trialPrice && data?.first_time !== false && !payWithCredit && !refDiscount && !ref;
   const trialDiscount = showTrial ? Math.max(0, (data?.price_twd ?? 0) - (trialPrice ?? 0)) : 0;
-  const priceToPay = Math.max(0, (data?.price_twd ?? 0) - gemDiscount - refDiscount - trialDiscount);
+  const priceToPay = Math.max(0, basePrice - gemDiscount - refDiscount - trialDiscount);
   const coachName = coachList.find((c) => c.id === coach)?.name.split(" ")[0] ?? "";
   const subjectLabel = subjects.find((x) => x.key === subject) ?? { en: "Chess", zh: "西洋棋" };
 
@@ -296,6 +301,19 @@ export default function BookPage() {
               </div>
             )}
 
+            {founding && (
+              <div className="rounded-3xl bg-[#13223F] text-white px-5 py-4 shadow-sm">
+                <p className="text-sm font-black">
+                  ⭐ {zh ? `創始家庭價：每堂 NT$ ${founding.price_twd.toLocaleString()}（前 ${Math.round(founding.days / 30)} 個月）`
+                         : `Founding-family price: NT$ ${founding.price_twd.toLocaleString()} per lesson for your first ${Math.round(founding.days / 30)} months`}
+                </p>
+                <p className="text-xs text-[#C9D2E3] mt-1">
+                  {zh ? `原價 NT$ ${(data?.price_twd ?? 0).toLocaleString()}。只限前 ${founding.spots_total} 個家庭，還剩 ${founding.spots_left} 個名額。預約第一堂就會保留，之後的課程到期前都是這個價格。`
+                      : `Normally NT$ ${(data?.price_twd ?? 0).toLocaleString()}. Only for the first ${founding.spots_total} families: ${founding.spots_left} spot${founding.spots_left === 1 ? "" : "s"} left. Booking your first lesson keeps the price for every lesson until it ends.`}
+                </p>
+              </div>
+            )}
+
             {/* Lesson type */}
             <section className="rounded-3xl bg-white border border-gray-200 p-5 shadow-sm">
               <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">{zh ? "上課方式" : "Lesson type"}</h2>
@@ -398,7 +416,7 @@ export default function BookPage() {
               <section className="rounded-3xl bg-white border border-gray-200 p-5 shadow-sm">
                 <div className="flex items-center justify-between gap-3 mb-3">
                   <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400">{t("bookPickTime")}</h2>
-                  {data && <span className="text-xs text-gray-500">{coachName ? `${coachName} · ` : ""}NT$ {data.price_twd.toLocaleString()} {t("bookPerLesson")} · {data.slot_minutes} min</span>}
+                  {data && <span className="text-xs text-gray-500">{coachName ? `${coachName} · ` : ""}NT$ {basePrice.toLocaleString()} {t("bookPerLesson")} · {data.slot_minutes} min</span>}
                 </div>
 
                 {loading && <Loader2 className="animate-spin text-gray-300 my-4" size={20} />}
