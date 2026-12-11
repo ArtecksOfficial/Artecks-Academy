@@ -16,7 +16,8 @@ interface ClubEvent {
   when_zh: string;
   when_en: string;
   location: string;
-  price_twd: number;
+  price_twd: number; // online prepay price (before the door window)
+  door_price_twd?: number; // cash / LINE Pay / card in the door window (1 h before start → end)
   capacity: number;
   seats_left: number | null; // null = at the door, no seat limit
   door_open: boolean;
@@ -25,8 +26,11 @@ interface ClubEvent {
 }
 
 // Paying at the door costs more than prepaying online (NT$300 online → NT$350 at the door).
+// The backend sends door_price_twd; the fallback only covers an older backend.
 const DOOR_SURCHARGE_TWD = 50;
-const doorPrice = (ev: ClubEvent) => ev.price_twd + DOOR_SURCHARGE_TWD;
+const doorPrice = (ev: ClubEvent) => ev.door_price_twd ?? ev.price_twd + DOOR_SURCHARGE_TWD;
+// What a seat costs right now: the door price once the door window is open, else the prepay price.
+const seatPrice = (ev: ClubEvent) => (ev.door_open ? doorPrice(ev) : ev.price_twd);
 
 interface ClubNext {
   name_zh: string;
@@ -148,18 +152,23 @@ export default function ClubClient() {
                 </p>
               </div>
               <p className="mt-4 text-2xl font-black" style={{ color: NAVY }}>
-                NT${ev.price_twd.toLocaleString()} <span className="text-sm font-semibold text-gray-500">{zh ? "/ 每人・線上預付" : "per person, prepaid online"}</span>
+                NT${seatPrice(ev).toLocaleString()}{" "}
+                <span className="text-sm font-semibold text-gray-500">
+                  {ev.door_open ? (zh ? "/ 每人・現場付款" : "per person at the door") : zh ? "/ 每人・線上預付" : "per person, prepaid online"}
+                </span>
               </p>
-              {!ev.prepay_required && (
+              {!ev.prepay_required && !ev.door_open && (
                 <p className="mt-1 text-sm font-semibold text-gray-600">
-                  {zh ? `現場付現：每人 NT$${doorPrice(ev).toLocaleString()}` : `Cash at the door: NT$${doorPrice(ev).toLocaleString()} per person`}
+                  {zh ? `現場付款：每人 NT$${doorPrice(ev).toLocaleString()}` : `At the door: NT$${doorPrice(ev).toLocaleString()} per person`}
                 </p>
               )}
               {ev.note && <p className="mt-2 text-sm text-gray-600">{ev.note}</p>}
               <p className="mt-2 text-sm text-gray-600">
                 {ev.prepay_required
                   ? zh ? "本次活動請先線上預付。" : "Please prepay online for this event."
-                  : zh ? `線上預付 NT$${ev.price_twd.toLocaleString()} 並保留座位，或現場付現 NT$${doorPrice(ev).toLocaleString()}。` : `Prepay online for NT$${ev.price_twd.toLocaleString()} and keep a seat, or pay NT$${doorPrice(ev).toLocaleString()} cash at the door.`}
+                  : ev.door_open
+                    ? zh ? `今天現場付款每人 NT$${doorPrice(ev).toLocaleString()}：付現，或在下方用 LINE Pay／信用卡付款。` : `Today at the door: NT$${doorPrice(ev).toLocaleString()} per person, in cash or with LINE Pay or card below.`
+                    : zh ? `線上預付 NT$${ev.price_twd.toLocaleString()} 並保留座位，或現場付款 NT$${doorPrice(ev).toLocaleString()}。` : `Prepay online for NT$${ev.price_twd.toLocaleString()} and keep a seat, or pay NT$${doorPrice(ev).toLocaleString()} at the door.`}
               </p>
             </div>
 
@@ -189,7 +198,7 @@ export default function ClubClient() {
                   </div>
                   <p className="mt-4 text-sm text-gray-600">
                     {zh ? "合計" : "Total"}{" "}
-                    <span className="font-black" style={{ color: NAVY }}>NT${(ev.price_twd * seats).toLocaleString()}</span>
+                    <span className="font-black" style={{ color: NAVY }}>NT${(seatPrice(ev) * seats).toLocaleString()}</span>
                     {zh ? "・LINE Pay 或信用卡" : " · LINE Pay or card"}
                   </p>
 
@@ -212,7 +221,7 @@ export default function ClubClient() {
                         style={{ backgroundColor: "#06C755" }}
                       >
                         {busy && <Loader2 size={18} className="animate-spin" aria-hidden />}
-                        {zh ? `付款 NT$${(ev.price_twd * seats).toLocaleString()}` : `Pay NT$${(ev.price_twd * seats).toLocaleString()}`}
+                        {zh ? `付款 NT$${(seatPrice(ev) * seats).toLocaleString()}` : `Pay NT$${(seatPrice(ev) * seats).toLocaleString()}`}
                       </button>
                     )}
                     {error && <p role="alert" className="text-sm text-red-600 mt-3 text-center">{error}</p>}
