@@ -24,6 +24,10 @@ interface ClubEvent {
   note: string;
 }
 
+// Paying at the door costs more than prepaying online (NT$300 online → NT$350 at the door).
+const DOOR_SURCHARGE_TWD = 50;
+const doorPrice = (ev: ClubEvent) => ev.price_twd + DOOR_SURCHARGE_TWD;
+
 interface ClubNext {
   name_zh: string;
   name_en: string;
@@ -144,20 +148,25 @@ export default function ClubClient() {
                 </p>
               </div>
               <p className="mt-4 text-2xl font-black" style={{ color: NAVY }}>
-                NT${ev.price_twd.toLocaleString()} <span className="text-sm font-semibold text-gray-500">{zh ? "/ 每人" : "per person"}</span>
+                NT${ev.price_twd.toLocaleString()} <span className="text-sm font-semibold text-gray-500">{zh ? "/ 每人・線上預付" : "per person, prepaid online"}</span>
               </p>
+              {!ev.prepay_required && (
+                <p className="mt-1 text-sm font-semibold text-gray-600">
+                  {zh ? `現場付現：每人 NT$${doorPrice(ev).toLocaleString()}` : `Cash at the door: NT$${doorPrice(ev).toLocaleString()} per person`}
+                </p>
+              )}
               {ev.note && <p className="mt-2 text-sm text-gray-600">{ev.note}</p>}
               <p className="mt-2 text-sm text-gray-600">
                 {ev.prepay_required
                   ? zh ? "本次活動請先線上預付。" : "Please prepay online for this event."
-                  : zh ? "可現場付現，或線上預付保留座位。" : "Pay cash at the door, or prepay online to keep a seat."}
+                  : zh ? `線上預付 NT$${ev.price_twd.toLocaleString()} 並保留座位，或現場付現 NT$${doorPrice(ev).toLocaleString()}。` : `Prepay online for NT$${ev.price_twd.toLocaleString()} and keep a seat, or pay NT$${doorPrice(ev).toLocaleString()} cash at the door.`}
               </p>
             </div>
 
             <div className={card}>
               {maxSeats === 0 ? (
                 <p className="text-center font-bold" style={{ color: NAVY }}>
-                  {zh ? "線上預付名額已滿，歡迎現場付現。" : "Online seats are full — you can still pay cash at the door."}
+                  {zh ? `線上預付名額已滿，歡迎現場付現（NT$${doorPrice(ev).toLocaleString()}）。` : `Online seats are full — you can still pay NT$${doorPrice(ev).toLocaleString()} cash at the door.`}
                 </p>
               ) : (
                 <>
