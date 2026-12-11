@@ -1,10 +1,12 @@
 "use client";
 // A teacher's own page: photo, headline, subjects, bio, open lesson times
 // (tap one to book it), upcoming classes, and a form to message the teacher.
+// Dec 2026: trust stats counted from real lessons, and subject chips that link to
+// /coaches?subject=…. Booking stays on /book; no contact details are shown.
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowLeft, CalendarPlus, MessageCircle } from "lucide-react";
+import { ArrowLeft, BadgeCheck, CalendarPlus, MessageCircle } from "lucide-react";
 import SiteHeader from "@/app/components/SiteHeader";
 import CoachAvatar from "@/app/components/CoachAvatar";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -12,6 +14,7 @@ import { routes } from "@/lib/platform";
 import type { CoachPageData } from "@/lib/coach-page";
 import type { AcademySession } from "@/lib/types";
 import MessageCoachForm from "./MessageCoachForm";
+import { fromPriceLabel, statLines, subjectChips } from "@/lib/coach-stats";
 
 const TZ = "Asia/Taipei";
 
@@ -19,7 +22,9 @@ export default function CoachProfileView({ data, sessions }: { data: CoachPageDa
   const { locale } = useLanguage();
   const zh = locale === "zh";
   const { coach, book_subject: subject, price_twd: price, open_times: openTimes } = data;
-  const subjects = (coach.subjects || "").split(/[,，、]/).map((x) => x.trim()).filter(Boolean);
+  const subjects = subjectChips(coach.subjects);
+  const trust = statLines(data.stats, zh);
+  const fromPrice = fromPriceLabel(data.stats?.from_price_twd ?? price, zh);
   const first = coach.name.split(" ")[0];
   const [areaIdx, setAreaIdx] = useState(0);
   const area = openTimes[areaIdx];
@@ -56,17 +61,28 @@ export default function CoachProfileView({ data, sessions }: { data: CoachPageDa
               {subjects.length > 0 && (
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {subjects.map((x) => (
-                    <span key={x} className="rounded-full bg-[#FBF5E8] px-3 py-1 text-xs font-bold text-[#A07C34]">{x}</span>
+                    <Link key={x} href={`/coaches?subject=${encodeURIComponent(x)}`}
+                      title={zh ? `看所有教「${x}」的老師` : `See every coach who teaches ${x}`}
+                      className="rounded-full bg-[#FBF5E8] px-3 py-1 text-xs font-bold text-[#A07C34] hover:bg-[#F3E6C8]">{x}</Link>
                   ))}
                 </div>
               )}
-              {price ? (
+              {fromPrice && (
                 <p className="mt-3 text-sm text-[#5B6478]">
-                  <span className="font-black text-[#13223F]">NT$ {price.toLocaleString()}</span> {zh ? "/ 60 分鐘課程" : "per 60-minute lesson"}
+                  <span className="font-black text-[#13223F]">{fromPrice}</span> {zh ? "（60 分鐘）" : "(60 minutes)"}
                 </p>
-              ) : null}
+              )}
             </div>
           </div>
+          {trust.length > 0 && (
+            <ul className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-2" aria-label={zh ? "在 Artecks 的教學紀錄" : "Teaching record on Artecks"}>
+              {trust.map((x) => (
+                <li key={x} className="flex items-center gap-2 rounded-2xl bg-[#F6F4EF] px-3 py-2.5 text-xs font-bold text-[#13223F]">
+                  <BadgeCheck size={16} className="shrink-0 text-[#A07C34]" aria-hidden /> {x}
+                </li>
+              ))}
+            </ul>
+          )}
           <div className="mt-6 border-t border-gray-100 pt-6">
             <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400">{zh ? "關於" : "About"} {first}</h2>
             <p className="mt-3 whitespace-pre-line text-base leading-relaxed text-[#3A4256]">
@@ -152,7 +168,8 @@ export default function CoachProfileView({ data, sessions }: { data: CoachPageDa
             <MessageCircle size={22} aria-hidden /> {zh ? `留言給 ${first}` : `Message ${first}`}
           </h2>
           <p className="mt-1 text-sm text-[#5B6478]">
-            {zh ? `${first} 會收到 LINE 通知，並直接回覆你。` : `${first} gets your message on LINE and will reply to you directly.`}
+            {zh ? `${first} 會收到 LINE 通知並回覆你。預約和付款都在 Artecks 完成，請不要在訊息中留下電話、Email 或 LINE ID。`
+              : `${first} gets your message on LINE and will reply. Booking and payment happen on Artecks, so please don't put phone numbers, emails or LINE IDs in your message.`}
           </p>
           <MessageCoachForm coachKey={coach.slug || String(coach.id)} firstName={first} zh={zh} />
         </section>

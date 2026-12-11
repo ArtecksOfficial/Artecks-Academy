@@ -25,12 +25,16 @@ export default function ProfileFields({ value, onChange, zh }: { value: CoachPro
       </label>
       <label className="text-xs font-semibold text-gray-600 sm:col-span-2">{zh ? "教授科目 *" : "What you teach *"}
         <input value={value.subjects} onChange={set("subjects")} required maxLength={200}
-          placeholder={zh ? "例如：西洋棋、數學、科學" : "e.g. Chess, Math, Science"} className={field} />
+          placeholder={zh ? "例如：西洋棋、英文寫作、AI 兒童課程" : "e.g. Chess, English writing, AI for kids"} className={field} />
       </label>
       <label className="text-xs font-semibold text-gray-600 sm:col-span-2">{zh ? "一句話介紹（顯示在名字下方）" : "Headline (shown under your name)"}
         <input value={value.title} onChange={set("title")} maxLength={200}
           placeholder={zh ? "例如：FIDE 認證棋手 · 林口" : "e.g. FIDE-rated player · Linkou"} className={field} />
       </label>
+      <p className="sm:col-span-2 rounded-xl bg-[#F6F4EF] px-3 py-2 text-[11px] font-semibold text-[#5B6478]">
+        {zh ? "家長會在你的公開頁面看到科目、一句話介紹和自我介紹。請不要寫電話、Email、LINE ID、網址或「加我」：所有課程都透過 Artecks 預約與付款。"
+          : "Parents see your subjects, headline and About on your public page. Please don't include phone numbers, emails, LINE IDs, links or “add me”: every lesson is booked and paid through Artecks."}
+      </p>
       <label className="text-xs font-semibold text-gray-600 sm:col-span-2">{zh ? "關於你（給家長看）" : "About you (for parents)"}
         <textarea value={value.bio} onChange={set("bio")} rows={4} maxLength={2000}
           placeholder={zh ? "你的教學經驗、風格、適合的年齡⋯" : "Your teaching experience, style, the ages you teach…"} className={field} />

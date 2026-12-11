@@ -4,6 +4,7 @@
 import { useEffect, useState, FormEvent } from "react";
 import { Loader2 } from "lucide-react";
 import { authHeaders } from "@/lib/auth-client";
+import { CONTACT_ERROR, contactError } from "@/lib/contact-guard";
 import LineAlertsCard from "./LineAlertsCard";
 import PhotoCard from "./PhotoCard";
 import PriceCard from "./PriceCard";
@@ -24,13 +25,17 @@ export default function ProfilePanel({ zh, onSaved }: { zh: boolean; onSaved: (n
   async function save(e: FormEvent) {
     e.preventDefault();
     if (!profile) return;
-    setBusy(true); setMsg(null);
     const { name, name_zh, title, bio, subjects, avatar_initials, line_id, bank_name, bank_code, bank_account } = profile;
+    const blocked = contactError([title, bio, subjects], zh);   // Dec 2026: Django checks again
+    if (blocked) return setMsg({ ok: false, text: blocked });
+    setBusy(true); setMsg(null);
     const r = await fetch("/api/coach/me", {
       method: "PATCH", headers: { "Content-Type": "application/json", ...authHeaders() },
       body: JSON.stringify({ name, name_zh, title, bio, subjects, avatar_initials, line_id, bank_name, bank_code, bank_account }),
     }).catch(() => null);
     setBusy(false);
+    const bad = r && r.status === 400 ? await r.clone().json().catch(() => ({})) : {};
+    if (["title", "bio", "subjects"].some((k) => k in bad)) return setMsg({ ok: false, text: CONTACT_ERROR[zh ? "zh" : "en"] });
     if (!r || !r.ok) return setMsg({ ok: false, text: zh ? "無法儲存，請確認姓名、銀行代碼（3 碼）和完整帳號。" : "Couldn't save. Check your name, the 3-digit bank code and the full account number." });
     setMsg({ ok: true, text: zh ? "已儲存。" : "Saved." });
     onSaved(name);

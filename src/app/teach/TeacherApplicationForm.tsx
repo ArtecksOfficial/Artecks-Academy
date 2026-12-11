@@ -13,6 +13,7 @@ const SUBJECTS = [
   { v: "chess", en: "Chess", zh: "西洋棋" },
   { v: "math_in_english", en: "Math in English", zh: "英文數學" },
   { v: "english", en: "English", zh: "英文" },
+  { v: "ai_for_kids", en: "AI for kids", zh: "AI 兒童課程" },
   { v: "other", en: "Other", zh: "其他" },
 ] as const;
 

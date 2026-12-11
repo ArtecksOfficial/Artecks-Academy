@@ -12,7 +12,7 @@ import TeacherApplicationForm from "./TeacherApplicationForm";
 
 export const metadata: Metadata = {
   title: "Teach with us — Artecks Academy",
-  description: "Teach kids in English, part-time, in Linkou. Chess, Math in English and other subjects.",
+  description: "Teach kids in English, part-time, in Linkou. Chess, English writing, AI and more, taught fully in English.",
 };
 
 const card = "rounded-3xl bg-white border border-[#E2DDD2] p-6 sm:p-8 shadow-sm";
@@ -33,6 +33,8 @@ const SUBJECTS = [
     den: "Knowing how the pieces move is enough. We train you and give you the curriculum.",
     dzh: "只要會基本走法就可以，我們會培訓你並提供完整教材。" },
   { en: "Math in English", zh: "英文數學", den: "Elementary level.", dzh: "國小程度。" },
+  { en: "AI for kids", zh: "AI 兒童課程", den: "What AI is and how to use it safely, through hands-on projects.",
+    dzh: "透過動手做的專題，認識 AI 並學會安全使用。" },
   { en: "Other subjects welcome", zh: "其他科目也歡迎", den: "Science, coding, art…", dzh: "自然科學、程式、美術⋯" },
 ];
 
@@ -54,8 +56,8 @@ export default function Page() {
             <L en="Teach kids in English — part-time, in Linkou" zh="在林口用英文教孩子 — 兼職老師招募" />
           </h1>
           <p className="mt-3 text-sm sm:text-base text-[#5B6478] max-w-2xl leading-relaxed">
-            <L en="Artecks Academy runs small classes (2–4 kids) for elementary and middle-school children in Linkou, taught fully in English."
-               zh="Artecks Academy 在林口為國小、國中孩子開設小班課程（每班 2–4 人），全程以英文授課。" />
+            <L en="Artecks Academy runs small classes (2–4 kids) for elementary and middle-school children in Linkou: chess, English writing, AI and more, taught fully in English. Families book and pay through Artecks, so you can focus on teaching."
+               zh="Artecks Academy 在林口為國小、國中孩子開設小班課程（每班 2–4 人）：西洋棋、英文寫作、AI 等多元課程，全程以英文授課。家長透過 Artecks 預約與付款，你只要專心教學。" />
           </p>
           <a href="#apply" className="mt-5 inline-block rounded-xl bg-[#C49A4A] px-6 py-3 text-sm font-black text-[#0E1E3A] hover:bg-[#D4AE63] transition-colors">
             <L en="Apply now" zh="立即申請" />
@@ -64,7 +66,7 @@ export default function Page() {
 
         <section className={card} aria-labelledby="subjects">
           <h2 id="subjects" className={h2}><L en="What you could teach" zh="可以教的科目" /></h2>
-          <ul className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
             {SUBJECTS.map((s) => (
               <li key={s.en} className="rounded-2xl bg-[#F6F4EF] border border-[#E2DDD2] p-4">
                 <p className="flex items-center gap-2 font-black text-[#13223F]"><BookOpen size={16} className="text-[#A07C34]" aria-hidden /><L en={s.en} zh={s.zh} /></p>
