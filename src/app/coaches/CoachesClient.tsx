@@ -11,6 +11,8 @@ import { useEffect, useMemo, useState } from "react";
 import { CalendarClock, CalendarPlus, MessageCircle, Package } from "lucide-react";
 import SiteHeader from "@/app/components/SiteHeader";
 import BrochureBanner from "@/app/components/BrochureBanner";
+import AIBanner from "@/app/components/AIBanner";
+import { useAuth } from "@/app/components/AuthContext";
 import TeachWithUs from "@/app/components/TeachWithUs";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import type { Coach } from "@/lib/types";
@@ -25,6 +27,9 @@ const LINE_URL = "https://line.me/R/ti/p/@843yqhoa";
 
 export default function CoachesClient({ coaches }: { coaches: Omit<Coach, "line_id">[] }) {
   const { locale } = useLanguage();
+  const { user, isLoading: authLoading } = useAuth();
+  // The program banners are for parents who aren't signed in yet (Dec 2026).
+  const showBanners = !authLoading && !user;
   const zh = locale === "zh";
   const [subject, setSubject] = useState("");
 
@@ -149,9 +154,12 @@ export default function CoachesClient({ coaches }: { coaches: Omit<Coach, "line_
           </section>
         )}
 
-        <section aria-label={zh ? "課程與特色" : "Programs and why us"}>
-          <BrochureBanner locale={locale} />
-        </section>
+        {showBanners && (
+          <section aria-label={zh ? "課程與特色" : "Programs and why us"} className="flex flex-col gap-8">
+            <BrochureBanner locale={locale} />
+            <AIBanner locale={locale} />
+          </section>
+        )}
 
         <section className="rounded-3xl border border-[#E2DDD2] bg-white p-6 sm:p-8 shadow-sm">
           <h2 className="font-serif-tc text-2xl font-black text-[#13223F]">{zh ? "下一步" : "Next steps"}</h2>
