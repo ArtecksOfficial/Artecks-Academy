@@ -1,6 +1,7 @@
 // ─── Coach trust stats (Dec 2026) ─────────────────────────────────────────────
 // Counted by Django from real lessons (apps/academy/coach_stats.py), never typed in.
-// Any stat that is 0 / empty is hidden.
+// Any stat that is 0 / empty is hidden, and the lesson / student counts stay hidden until a
+// coach has taught MIN_LESSONS_SHOWN lessons: "1 lesson taught" reads as "untested", not "trusted".
 
 export interface CoachStats {
   lessons_taught: number;
@@ -12,15 +13,19 @@ export interface CoachStats {
 
 const TZ = "Asia/Taipei";
 
+/** Lesson and student counts show only from this many lessons taught on Artecks. */
+export const MIN_LESSONS_SHOWN = 10;
+
 /** Short trust lines for a card or profile, in display order; zero / missing ones are left out. */
 export function statLines(s: CoachStats | undefined, zh: boolean): string[] {
   if (!s) return [];
   const out: string[] = [];
-  if (s.lessons_taught > 0) {
+  const showCounts = s.lessons_taught >= MIN_LESSONS_SHOWN;
+  if (showCounts) {
     out.push(zh ? `在 Artecks 教過 ${s.lessons_taught.toLocaleString()} 堂課`
       : `${s.lessons_taught.toLocaleString()} lesson${s.lessons_taught === 1 ? "" : "s"} taught on Artecks`);
   }
-  if (s.students_taught > 0) {
+  if (showCounts && s.students_taught > 0) {
     out.push(zh ? `教過 ${s.students_taught.toLocaleString()} 位學生`
       : `${s.students_taught.toLocaleString()} student${s.students_taught === 1 ? "" : "s"} taught`);
   }
