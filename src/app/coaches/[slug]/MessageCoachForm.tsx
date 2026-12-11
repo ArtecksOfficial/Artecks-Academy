@@ -46,7 +46,7 @@ export default function MessageCoachForm({ coachKey, firstName, zh }: { coachKey
   if (sent) {
     return (
       <p role="status" className="mt-5 rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm font-semibold text-emerald-800">
-        {zh ? `已送出！${firstName} 會盡快回覆你。` : `Sent! ${firstName} will get back to you soon.`}
+        {zh ? `已送出！Artecks 會盡快回覆你。` : `Sent! Artecks will get back to you soon.`}
       </p>
     );
   }

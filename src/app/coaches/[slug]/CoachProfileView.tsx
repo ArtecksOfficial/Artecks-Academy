@@ -97,8 +97,8 @@ export default function CoachProfileView({ data, sessions }: { data: CoachPageDa
           {openTimes.length === 0 ? (
             <p className="mt-3 text-sm text-[#5B6478]">
               {zh
-                ? `${first} 目前沒有開放的時段。請在下方留言，${first} 會和你約時間。`
-                : `${first} has no open times listed right now. Send a message below and ${first} will find a time with you.`}
+                ? `${first} 目前沒有開放的時段。請在下方留言，我們會幫你約時間。`
+                : `${first} has no open times listed right now. Send a message below and we'll find a time with you.`}
             </p>
           ) : (
             <>
@@ -168,8 +168,8 @@ export default function CoachProfileView({ data, sessions }: { data: CoachPageDa
             <MessageCircle size={22} aria-hidden /> {zh ? `留言給 ${first}` : `Message ${first}`}
           </h2>
           <p className="mt-1 text-sm text-[#5B6478]">
-            {zh ? `${first} 會收到 LINE 通知並回覆你。預約和付款都在 Artecks 完成，請不要在訊息中留下電話、Email 或 LINE ID。`
-              : `${first} gets your message on LINE and will reply. Booking and payment happen on Artecks, so please don't put phone numbers, emails or LINE IDs in your message.`}
+            {zh ? `訊息會傳給 Artecks，我們會盡快透過 LINE 回覆你。預約和付款都在 Artecks 完成，請不要在訊息中留下電話、Email 或 LINE ID。`
+              : `Your message goes to Artecks, and we'll reply on LINE soon. Booking and payment happen on Artecks, so please don't put phone numbers, emails or LINE IDs in your message.`}
           </p>
           <MessageCoachForm coachKey={coach.slug || String(coach.id)} firstName={first} zh={zh} />
         </section>

@@ -10,9 +10,9 @@ import { PACKAGES_ENABLED } from "@/lib/features";
 const GOLD = "#C9A35F";
 
 const PROGRAMS = [
-  { icon: "♟\uFE0E", title: { en: "Private coaching", zh: "一對一" }, fmt: "1-on-1", price: "NT$1,200" },
-  { icon: "♞", title: { en: "Paired lessons", zh: "一對二" }, fmt: "1-on-2", price: { en: "NT$1,000 each", zh: "每人 NT$1,000" } },
-  { icon: "♜", title: { en: "Small-group classes", zh: "小班團體課" }, fmt: { en: "3+ kids", zh: "3 人以上" }, price: { en: "NT$800 each", zh: "每人 NT$800" } },
+  { icon: "♟\uFE0E", title: { en: "Private coaching", zh: "一對一" }, fmt: "1-on-1", price: { en: "from NT$1,200", zh: "NT$1,200 起" } },
+  { icon: "♞", title: { en: "Paired lessons", zh: "一對二" }, fmt: "1-on-2", price: { en: "from NT$1,000 each", zh: "每人 NT$1,000 起" } },
+  { icon: "♜", title: { en: "Small-group classes", zh: "小班團體課" }, fmt: { en: "3+ kids", zh: "3 人以上" }, price: { en: "from NT$800 each", zh: "每人 NT$800 起" } },
 ] as const;
 
 type L = "en" | "zh";
