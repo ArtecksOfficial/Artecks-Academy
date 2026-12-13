@@ -11,6 +11,24 @@ export function parseWords(lines: string) {
   }).filter((w) => w.text);
 }
 
+// ─── Lesson topics: ready-made English word sets a coach adds with one tap (backend apps/lingo/packs.py).
+// Called "topics" in the UI so nobody mistakes them for lesson packages (lessons are paid one at a time).
+export interface TopicWord { text: string; meaning: string; example: string }
+export interface LessonTopic { subject: string; key: string; name_en: string; name_zh: string; words: TopicWord[] }
+
+/** Topics for one subject, in teaching order. */
+export function topicsFor(all: LessonTopic[], subject: string): LessonTopic[] {
+  return all.filter((p) => p.subject === subject);
+}
+
+/** "Added 9 words to Lingo, 3 already there." from the add results (typed words + each topic). */
+export function addedNote(results: { added: number; skipped: number }[], zh: boolean): string {
+  const added = results.reduce((n, r) => n + r.added, 0);
+  const skipped = results.reduce((n, r) => n + r.skipped, 0);
+  return zh ? `已加入 ${added} 個單字${skipped ? `，${skipped} 個已存在` : ""}。`
+            : `Added ${added} word${added === 1 ? "" : "s"} to Lingo${skipped ? `, ${skipped} already there` : ""}.`;
+}
+
 // ─── /words page (practice inside Academy, same backend as lingo.artecks.com) ──
 export type Stage = "new" | "learning" | "remembered" | "used";
 

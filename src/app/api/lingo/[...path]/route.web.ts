@@ -1,5 +1,5 @@
 // /api/lingo/* → Django /api/lingo/* (Artecks Lingo word banks), for the routes Academy uses:
-// the family's word counts on the dashboard, coaches adding a lesson's words, and the
+// the family's word counts on the dashboard, coaches adding a lesson's words (typed or a lesson topic), and the
 // /words page (a child's word bank, practice and answers; coaches ticking used words).
 import { NextRequest, NextResponse } from "next/server";
 import { BACKEND, forward } from "@/lib/proxy";
@@ -8,6 +8,8 @@ const ALLOWED: { re: RegExp; methods: string[] }[] = [
   { re: /^me$/, methods: ["GET"] },
   { re: /^students\/\d+$/, methods: ["GET"] },
   { re: /^students\/\d+\/words$/, methods: ["POST"] },
+  { re: /^packs$/, methods: ["GET"] },
+  { re: /^students\/\d+\/packs$/, methods: ["POST"] },
   { re: /^students\/\d+\/practice$/, methods: ["GET"] },
   { re: /^practice\/\d+$/, methods: ["POST"] },
   { re: /^coach$/, methods: ["GET"] },
