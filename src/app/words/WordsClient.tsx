@@ -220,8 +220,10 @@ export default function WordsClient() {
 
 // ─── Practice: the words due today, one card at a time ───────────────────────
 
-function Practice({ kidId, name, zh, rules, words, onDone }: {
+// Also used by /today (limit = 5 cards, onAnswered counts progress, doneLabel moves on to the puzzles).
+export function Practice({ kidId, name, zh, rules, words, onDone, limit, onAnswered, doneLabel }: {
   kidId: number; name: string; zh: boolean; rules: LingoRules; words: LingoWord[]; onDone: () => void;
+  limit?: number; onAnswered?: (done: number) => void; doneLabel?: string;
 }) {
   const [cards, setCards] = useState<Card[] | null>(null);
   const [i, setI] = useState(0);
@@ -232,11 +234,14 @@ function Practice({ kidId, name, zh, rules, words, onDone }: {
   const [score, setScore] = useState({ right: 0, done: 0, xp: 0 });
   const stageBefore = useRef(new Map(words.map((w) => [w.id, w.stage]))).current;
   const inputRef = useRef<HTMLInputElement>(null);
+  const answered = useRef(0);
 
+  // The number of cards is fixed when practice starts (saving progress mid-way must not reload the cards).
+  const limitAtStart = useRef(limit).current;
   useEffect(() => {
     api<{ cards: Card[] }>(`students/${kidId}/practice?language=${LANG}`).then((r) =>
-      setCards(r.ok && r.data && Array.isArray(r.data.cards) ? r.data.cards : []));
-  }, [kidId]);
+      setCards(r.ok && r.data && Array.isArray(r.data.cards) ? r.data.cards.slice(0, limitAtStart ?? r.data.cards.length) : []));
+  }, [kidId, limitAtStart]);
 
   const c = cards?.[i];
   useEffect(() => { if (c?.mode === "type" && !result) inputRef.current?.focus(); }, [c, result]);
@@ -253,6 +258,8 @@ function Practice({ kidId, name, zh, rules, words, onDone }: {
     if (xp) stageBefore.set(c.id, "remembered");
     setResult({ ...r.data, xp });
     setScore((s) => ({ right: s.right + (r.data!.correct ? 1 : 0), done: s.done + 1, xp: s.xp + xp }));
+    answered.current += 1;
+    onAnswered?.(answered.current);
   };
 
   const next = () => { setResult(null); setTyped(""); setI((n) => n + 1); };
@@ -272,7 +279,7 @@ function Practice({ kidId, name, zh, rules, words, onDone }: {
           </p>
         )}
         <button type="button" onClick={onDone} className="rounded-xl bg-[#13223F] px-5 py-2.5 text-sm font-bold text-white">
-          {zh ? "回到單字庫" : "Back to the word bank"}
+          {doneLabel ?? (zh ? "回到單字庫" : "Back to the word bank")}
         </button>
       </section>
     );
