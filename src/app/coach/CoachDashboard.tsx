@@ -19,9 +19,19 @@ import CreateClassForm from "./CreateClassForm";
 import { AgreementGate } from "./CoachAgreement";
 import { PRICE_REVIEWED_KEY } from "./PriceCard";
 import PackageTracker, { TrackerPackage } from "@/app/components/PackageTracker";
-import { parseWords } from "@/lib/lingo";
+import { addedNote, parseWords, topicsFor, type LessonTopic } from "@/lib/lingo";
 import { PACKAGES_ENABLED } from "@/lib/features";
 import { TEACH_PROFILE_URL } from "@/lib/teach";
+
+// Lesson topics (ready-made English word sets) load once per page, shared by every student row.
+let topicsPromise: Promise<LessonTopic[]> | null = null;
+function loadTopics(): Promise<LessonTopic[]> {
+  topicsPromise ??= fetch("/api/lingo/packs", { headers: authHeaders() })
+    .then((r) => (r.ok ? r.json() : { packs: [] }))
+    .then((d) => (Array.isArray(d?.packs) ? d.packs : []))
+    .catch(() => { topicsPromise = null; return []; });
+  return topicsPromise;
+}
 
 interface Student {
   id: number;
@@ -438,20 +448,33 @@ function StudentRow({
   const { locale } = useLanguage();
   const zh = locale === "zh";
 
-  async function addWords(): Promise<void> {
-    const list = parseWords(words);
-    if (!st.student_id || !list.length) return;
-    const r = await fetch(`/api/lingo/students/${st.student_id}/words`, {
+  const [topics, setTopics] = useState<LessonTopic[]>([]);
+  const [picked, setPicked] = useState<string[]>([]);
+  useEffect(() => {
+    if (open && st.student_id) loadTopics().then((all) => setTopics(topicsFor(all, "chess")));
+  }, [open, st.student_id]);
+
+  async function post(path: string, body: object): Promise<{ added: number; skipped: number } | null> {
+    const r = await fetch(`/api/lingo/students/${st.student_id}/${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...authHeaders() },
-      body: JSON.stringify({ language: "en", words: list }),
+      body: JSON.stringify(body),
     }).catch(() => null);
-    const d = r?.ok ? await r.json().catch(() => ({})) : null;
-    if (!d) { setWordNote(zh ? "單字沒有加入，請再試一次。" : "Couldn't add the words. Please try again."); return; }
-    const added = d.added?.length ?? 0, skipped = d.skipped?.length ?? 0;
-    setWordNote(zh ? `已加入 ${added} 個單字${skipped ? `，${skipped} 個已存在` : ""}。`
-                   : `Added ${added} word${added === 1 ? "" : "s"} to Lingo${skipped ? `, ${skipped} already there` : ""}.`);
-    if (added) setWords("");
+    const d = r?.ok ? await r.json().catch(() => null) : null;
+    return d ? { added: d.added?.length ?? 0, skipped: d.skipped?.length ?? 0 } : null;
+  }
+
+  async function addWords(): Promise<void> {
+    const list = parseWords(words);
+    if (!st.student_id || (!list.length && !picked.length)) return;
+    const results = await Promise.all([
+      ...picked.map((key) => post("packs", { subject: "chess", key })),
+      ...(list.length ? [post("words", { language: "en", words: list })] : []),
+    ]);
+    const ok = results.filter((r): r is { added: number; skipped: number } => r !== null);
+    if (ok.length < results.length) { setWordNote(zh ? "有些單字沒有加入，請再試一次。" : "Some words weren't added. Please try again."); return; }
+    setWordNote(addedNote(ok, zh));
+    setWords(""); setPicked([]);
   }
 
   return (
@@ -529,9 +552,32 @@ function StudentRow({
             <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3}
               className="mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm" />
           </label>
+          {st.student_id && topics.length > 0 && (
+            <fieldset className="text-xs font-semibold text-gray-600">
+              <legend>{zh ? "本課主題（點選後，這些英文單字會加入孩子的 Lingo 單字庫）" : "Lesson topic (tap to add its English words to the child's Lingo word bank)"}</legend>
+              <div className="mt-1 flex flex-wrap gap-1.5">
+                {topics.map((p) => {
+                  const on = picked.includes(p.key);
+                  return (
+                    <button key={p.key} type="button" aria-pressed={on}
+                      title={p.words.map((w) => w.text).join(", ")}
+                      onClick={() => setPicked((x) => (on ? x.filter((k) => k !== p.key) : [...x, p.key]))}
+                      className={`rounded-full border px-2.5 py-1 text-xs ${on ? "border-[#13223F] bg-[#13223F] text-white" : "border-gray-200 bg-white text-gray-700"}`}>
+                      {zh ? p.name_zh : p.name_en}
+                    </button>
+                  );
+                })}
+              </div>
+              {picked.length > 0 && (
+                <span className="mt-1 block font-normal text-gray-500">
+                  {topics.filter((p) => picked.includes(p.key)).flatMap((p) => p.words.map((w) => w.text)).join(", ")}
+                </span>
+              )}
+            </fieldset>
+          )}
           {st.student_id ? (
             <label className="text-xs font-semibold text-gray-600">
-              {zh ? "今天的英文單字（會加入孩子的 Lingo 單字庫）" : "Today's English words (added to the child's Lingo word bank)"}
+              {zh ? "其他英文單字（選填，會加入孩子的 Lingo 單字庫）" : "Other English words (optional, added to the child's Lingo word bank)"}
               <textarea value={words} onChange={(e) => setWords(e.target.value)} rows={3}
                 placeholder={"brave = 勇敢的 | The knight is brave.\ndiagonal = 對角線"}
                 className="mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 font-mono text-sm" />
