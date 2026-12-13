@@ -23,9 +23,21 @@ export interface Today {
   track: "beginner" | "early_intermediate";
   words: LingoWord[];
   puzzles: DailyPuzzle[];
-  progress: { words_done: number; puzzles_done: number; completed: boolean };
+  progress: { started: boolean; words_goal: number; words_done: number; puzzles_done: number; completed: boolean };
   streak: DailyStreak;
   goal: { words: number; puzzles: number };
+}
+
+export type Step = "start" | "words" | "puzzles" | "done";
+
+/** Where a child picks up: Start, then words left, then puzzles left, then done. Reopening resumes here. */
+export function stepFor(t: Pick<Today, "progress" | "puzzles">): Step {
+  const p = t.progress;
+  if (!p.started) return "start";
+  if (p.completed) return "done";
+  if (p.words_done < p.words_goal) return "words";
+  if (p.puzzles_done < t.puzzles.length) return "puzzles";
+  return "done";
 }
 
 export type MoveResult =

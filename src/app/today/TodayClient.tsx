@@ -4,7 +4,7 @@
 // evening LINE link (/today?kid=<id>). Built for iPad: tap a piece then a square, or drag.
 // Backend: /api/lingo/students/<id>/today/ (apps/lingo/daily.py).
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Chessboard } from "react-chessboard";
 import { Flame, Lightbulb, Loader2, Puzzle, RotateCcw, Sparkles } from "lucide-react";
@@ -14,7 +14,7 @@ import { useAuth } from "@/app/components/AuthContext";
 import { authHeaders } from "@/lib/auth-client";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { DEFAULT_RULES, type LingoMe } from "@/lib/lingo";
-import { colorAt, targets, tryMove, type DailyPuzzle, type Today } from "@/lib/daily";
+import { colorAt, stepFor, targets, tryMove, type DailyPuzzle, type Step, type Today } from "@/lib/daily";
 import { Practice } from "@/app/words/WordsClient";
 
 const card = "rounded-3xl bg-white border border-[#E2DDD2] p-5 sm:p-6 shadow-sm";
@@ -29,18 +29,17 @@ async function api<T>(path: string, init?: RequestInit): Promise<{ ok: boolean; 
   return { ok: r.ok, status: r.status, data: (await r.json().catch(() => null)) as T | null };
 }
 
-type Step = "words" | "puzzles" | "done";
-
 export default function TodayClient() {
   const { locale, t } = useLanguage();
   const zh = locale === "zh";
   const { user, isLoading } = useAuth();
   const [kidId, setKidId] = useState<number | null>(null);
   const [today, setToday] = useState<Today | null | "error">(null);
-  const [step, setStep] = useState<Step>("words");
-  const [wordsDone, setWordsDone] = useState(0);
-  const [puzzlesDone, setPuzzlesDone] = useState(0);
-  const [tries, setTries] = useState(0);
+  const [step, setStep] = useState<Step>("start");
+  const [busy, setBusy] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  // Progress not yet confirmed by the server (resent with the next save, so nothing is lost offline).
+  const pending = useRef({ words_add: 0, puzzles_done: 0, puzzle_tries: 0 });
 
   // Which child: ?kid= if this login can open it, else the first child.
   useEffect(() => {
@@ -54,28 +53,66 @@ export default function TodayClient() {
     });
   }, [user]);
 
+  // Which puzzle is on screen. It only moves on when the child taps Next, so the 🎉 stays up after a save.
+  const [current, setCurrent] = useState(0);
+  const show = useCallback((d: Today) => {
+    setToday(d);
+    setStep(stepFor(d));
+    setCurrent(Math.min(d.progress.puzzles_done, Math.max(d.puzzles.length - 1, 0)));
+  }, []);
+
   useEffect(() => {
     if (kidId === null) return;
-    api<Today>(`students/${kidId}/today`).then((r) => {
-      if (!r.ok || !r.data) { setToday("error"); return; }
-      const d = r.data;
-      setToday(d);
-      setWordsDone(d.progress.words_done);
-      setPuzzlesDone(d.progress.puzzles_done);
-      setStep(d.progress.completed ? "done" : d.words.length && d.progress.words_done < d.words.length ? "words" : "puzzles");
-    });
-  }, [kidId]);
+    api<Today>(`students/${kidId}/today`).then((r) => (r.ok && r.data ? show(r.data) : setToday("error")));
+  }, [kidId, show]);
 
-  const save = useCallback(async (words: number, puzzles: number, tryCount: number) => {
+  const start = async () => {
     if (kidId === null) return;
-    const r = await api<Today>(`students/${kidId}/today/complete`, {
-      method: "POST", body: JSON.stringify({ words_done: words, puzzles_done: puzzles, puzzle_tries: tryCount }),
+    setBusy(true);
+    const r = await api<Today>(`students/${kidId}/today/start`, { method: "POST" });
+    setBusy(false);
+    if (r.ok && r.data) { setSaveFailed(false); show(r.data); } else setSaveFailed(true);
+  };
+
+  /** Saves progress for the day the child started. Saves run one at a time, so a review is never counted twice. */
+  const chain = useRef<Promise<Today | null>>(Promise.resolve(null));
+  const save = useCallback((add: Partial<typeof pending.current>): Promise<Today | null> => {
+    const p = pending.current;
+    p.words_add += add.words_add ?? 0;
+    p.puzzles_done = Math.max(p.puzzles_done, add.puzzles_done ?? 0);
+    p.puzzle_tries = Math.max(p.puzzle_tries, add.puzzle_tries ?? 0);
+    chain.current = chain.current.then(async () => {
+      if (kidId === null || !today || today === "error") return null;
+      const body = { day: today.day, ...p, words_add: Math.min(p.words_add, 5) };
+      const r = await api<Today>(`students/${kidId}/today/complete`, { method: "POST", body: JSON.stringify(body) });
+      if (!r.ok || !r.data) { setSaveFailed(true); return null; }
+      p.words_add -= body.words_add;
+      setSaveFailed(false);
+      setToday(r.data);
+      return r.data;
     });
-    if (r.ok && r.data) setToday(r.data);
-  }, [kidId]);
+    return chain.current;
+  }, [kidId, today]);
 
   const data = today && today !== "error" ? today : null;
-  const nextPuzzle = data ? data.puzzles[Math.min(puzzlesDone, data.puzzles.length - 1)] : null;
+  const [triesTotal, setTriesTotal] = useState(0);
+  const [solvedHere, setSolvedHere] = useState(0);
+  const puzzlesDone = Math.max(data?.progress.puzzles_done ?? 0, solvedHere);
+  const nextPuzzle = data ? data.puzzles[current] ?? null : null;
+  const wordsLeft = data ? Math.max(data.progress.words_goal - data.progress.words_done, 0) : 0;
+
+  const [wordsRound, setWordsRound] = useState(0);
+  const finishStep = async (from: Step) => {
+    // Decide the next screen from the server's answer, so "Done" only shows when the day really counted.
+    setBusy(true);
+    const d = (await save({})) ?? (data as Today);
+    setBusy(false);
+    const solved = Math.max(d.progress.puzzles_done, solvedHere);
+    let next = stepFor({ ...d, progress: { ...d.progress, puzzles_done: solved } });
+    // "Stop for now" on words: go on to the puzzles; the done screen asks for the rest of the words.
+    if (from === "words" && next === "words") next = solved < d.puzzles.length ? "puzzles" : "done";
+    setStep(next);
+  };
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: "#F6F4EF" }}>
@@ -105,29 +142,53 @@ export default function TodayClient() {
           </section>
         )}
 
+        {saveFailed && (
+          <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
+            <span>{zh ? "還沒存到，請確認網路。進度會保留在這台 iPad 上。" : "Not saved yet. Check the internet. Your progress is kept on this iPad."}</span>
+            <button type="button" onClick={() => (step === "start" ? start() : save({}))} className="shrink-0 rounded-lg bg-amber-800 px-3 py-1.5 text-white">
+              {zh ? "再試一次" : "Try again"}
+            </button>
+          </div>
+        )}
+
         {data && (
           <>
-            <Steps step={step} words={data.words.length} wordsDone={wordsDone} puzzlesDone={puzzlesDone} zh={zh} />
+            {step !== "start" && <Steps step={step} words={data.progress.words_goal} wordsDone={data.progress.words_done} puzzlesDone={puzzlesDone} zh={zh} />}
+
+            {step === "start" && (
+              <section className={`${card} text-center flex flex-col items-center gap-3`}>
+                <p className="text-lg font-black text-[#13223F]">{zh ? `${data.student.name}，準備好了嗎？` : `Ready, ${data.student.name}?`}</p>
+                <p className="text-sm text-gray-600">
+                  {zh ? "英文單字 ＋ 3 題西洋棋謎題，大約 10 分鐘。" : "English words + 3 chess puzzles, about 10 minutes."}
+                </p>
+                <button type="button" onClick={start} disabled={busy}
+                  className="rounded-xl bg-[#13223F] px-8 py-3.5 text-lg font-black text-white disabled:opacity-50">
+                  {busy ? <Loader2 className="animate-spin" size={20} /> : (zh ? "開始 ▶" : "Start ▶")}
+                </button>
+              </section>
+            )}
 
             {step === "words" && (
-              <Practice kidId={data.student.id} name={data.student.name} zh={zh} rules={DEFAULT_RULES} words={data.words}
-                limit={data.goal.words} doneLabel={zh ? "去解棋題 →" : "On to the puzzles →"}
-                onAnswered={(n) => { setWordsDone(n); save(n, puzzlesDone, tries); }}
-                onDone={() => setStep(puzzlesDone >= data.puzzles.length ? "done" : "puzzles")} />
+              <Practice key={`w-${wordsRound}`} kidId={data.student.id} name={data.student.name} zh={zh}
+                rules={DEFAULT_RULES} words={data.words} limit={wordsLeft}
+                doneLabel={zh ? "去解棋題 →" : "On to the puzzles →"}
+                onAnswered={() => { save({ words_add: 1 }); }}
+                onDone={() => finishStep("words")} />
             )}
 
             {step === "puzzles" && nextPuzzle && (
-              <PuzzleCard key={nextPuzzle.id} p={nextPuzzle} n={puzzlesDone + 1} of={data.puzzles.length} zh={zh}
-                onTry={() => setTries((x) => x + 1)}
+              <PuzzleCard key={nextPuzzle.id} p={nextPuzzle} n={current + 1} of={data.puzzles.length} zh={zh} busy={busy}
+                onTry={() => setTriesTotal((x) => x + 1)}
                 onSolved={() => {
-                  const done = puzzlesDone + 1;
-                  setPuzzlesDone(done);
-                  save(wordsDone, done, tries);
-                  if (done >= data.puzzles.length) setStep("done");
-                }} />
+                  // Save the moment it's solved, not when the button is tapped.
+                  const done = Math.max(puzzlesDone, current + 1);
+                  setSolvedHere(done);
+                  save({ puzzles_done: done, puzzle_tries: triesTotal });
+                }}
+                onNext={() => { setCurrent((c) => Math.min(c + 1, data.puzzles.length - 1)); finishStep("puzzles"); }} />
             )}
 
-            {step === "done" && <Done name={data.student.name} today={data} zh={zh} onWords={() => setStep("words")} />}
+            {step === "done" && <Done name={data.student.name} today={data} zh={zh} onWords={() => { setWordsRound((n) => n + 1); setStep("words"); }} />}
           </>
         )}
       </main>
@@ -159,8 +220,8 @@ function Steps({ step, words, wordsDone, puzzlesDone, zh }: { step: Step; words:
   );
 }
 
-function PuzzleCard({ p, n, of, zh, onSolved, onTry }: {
-  p: DailyPuzzle; n: number; of: number; zh: boolean; onSolved: () => void; onTry: () => void;
+function PuzzleCard({ p, n, of, zh, busy, onSolved, onNext, onTry }: {
+  p: DailyPuzzle; n: number; of: number; zh: boolean; busy: boolean; onSolved: () => void; onNext: () => void; onTry: () => void;
 }) {
   const [fen, setFen] = useState(p.fen);
   const [ply, setPly] = useState(0);
@@ -186,6 +247,7 @@ function PuzzleCard({ p, n, of, zh, onSolved, onTry }: {
     if (r.kind === "solved") {
       setFen(r.fen);
       setNote("solved");
+      onSolved();
       return true;
     }
     setFen(r.fen);
@@ -244,8 +306,8 @@ function PuzzleCard({ p, n, of, zh, onSolved, onTry }: {
         {solved && (
           <div className="flex flex-col items-center gap-2">
             <p className="text-lg font-black text-emerald-700">{zh ? "答對了！🎉" : "You got it! 🎉"}</p>
-            <button type="button" onClick={onSolved} autoFocus
-              className="rounded-xl bg-[#13223F] px-6 py-3 text-base font-bold text-white">
+            <button type="button" onClick={onNext} autoFocus disabled={busy}
+              className="rounded-xl bg-[#13223F] px-6 py-3 text-base font-bold text-white disabled:opacity-50">
               {n < of ? (zh ? "下一題 →" : "Next puzzle →") : (zh ? "完成今天的挑戰" : "Finish today")}
             </button>
           </div>

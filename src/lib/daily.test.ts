@@ -32,3 +32,15 @@ test("targets lists where a piece can go", () => {
   assert.ok(targets(mate1.fen, "h3").includes("c8"));
   assert.deepEqual(targets(mate1.fen, "e5"), []);
 });
+
+test("stepFor resumes where the child left off", async () => {
+  const { stepFor } = await import("./daily.ts");
+  const t = (p: Partial<{ started: boolean; words_goal: number; words_done: number; puzzles_done: number; completed: boolean }>) =>
+    stepFor({ puzzles: [mate1, fork, mate1], progress: { started: true, words_goal: 5, words_done: 0, puzzles_done: 0, completed: false, ...p } });
+  assert.equal(t({ started: false }), "start");
+  assert.equal(t({ words_done: 3 }), "words");          // reopened mid-way: 2 words still to do
+  assert.equal(t({ words_done: 5 }), "puzzles");
+  assert.equal(t({ words_done: 5, puzzles_done: 2 }), "puzzles");
+  assert.equal(t({ words_goal: 0 }), "puzzles");         // no words due today
+  assert.equal(t({ completed: true, words_done: 2 }), "done");
+});

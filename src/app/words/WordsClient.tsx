@@ -236,10 +236,12 @@ export function Practice({ kidId, name, zh, rules, words, onDone, limit, onAnswe
   const inputRef = useRef<HTMLInputElement>(null);
   const answered = useRef(0);
 
+  // The number of cards is fixed when practice starts (saving progress mid-way must not reload the cards).
+  const limitAtStart = useRef(limit).current;
   useEffect(() => {
     api<{ cards: Card[] }>(`students/${kidId}/practice?language=${LANG}`).then((r) =>
-      setCards(r.ok && r.data && Array.isArray(r.data.cards) ? r.data.cards.slice(0, limit ?? r.data.cards.length) : []));
-  }, [kidId, limit]);
+      setCards(r.ok && r.data && Array.isArray(r.data.cards) ? r.data.cards.slice(0, limitAtStart ?? r.data.cards.length) : []));
+  }, [kidId, limitAtStart]);
 
   const c = cards?.[i];
   useEffect(() => { if (c?.mode === "type" && !result) inputRef.current?.focus(); }, [c, result]);
