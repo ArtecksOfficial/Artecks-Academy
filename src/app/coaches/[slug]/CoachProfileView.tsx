@@ -121,11 +121,11 @@ export default function CoachProfileView({ data, sessions }: { data: CoachPageDa
               <ul className="mt-4 flex flex-col gap-3">
                 {area.days.map((d) => (
                   <li key={d.date} className="flex flex-col sm:flex-row sm:items-start gap-2">
-                    <span className="w-32 shrink-0 pt-1.5 text-sm font-bold text-[#13223F]">{fmt.day.format(new Date(d.times[0]))}</span>
-                    <div className="flex flex-wrap gap-1.5">
+                    <span className="w-32 shrink-0 pt-2.5 text-sm font-bold text-[#13223F]">{fmt.day.format(new Date(d.times[0]))}</span>
+                    <div className="grid flex-1 grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2">
                       {d.times.map((t) => (
                         <Link key={t} href={bookHref({ area: area.area, start: t })}
-                          className="rounded-xl border border-[#E7C98A] bg-[#FBF5E8] px-3 py-1.5 text-sm font-bold text-[#13223F] hover:bg-[#C49A4A] hover:text-[#0E1E3A]">
+                          className="flex h-10 items-center justify-center whitespace-nowrap rounded-xl border border-[#E7C98A] bg-[#FBF5E8] px-2 text-sm font-bold tabular-nums text-[#13223F] hover:bg-[#C49A4A] hover:text-[#0E1E3A]">
                           {fmt.time.format(new Date(t))}
                         </Link>
                       ))}
