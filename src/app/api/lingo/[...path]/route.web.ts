@@ -10,6 +10,7 @@ const ALLOWED: { re: RegExp; methods: string[] }[] = [
   { re: /^students\/\d+\/words$/, methods: ["POST"] },
   { re: /^packs$/, methods: ["GET"] },
   { re: /^students\/\d+\/today$/, methods: ["GET"] },
+  { re: /^students\/\d+\/today\/start$/, methods: ["POST"] },
   { re: /^students\/\d+\/today\/complete$/, methods: ["POST"] },
   { re: /^students\/\d+\/packs$/, methods: ["POST"] },
   { re: /^students\/\d+\/practice$/, methods: ["GET"] },

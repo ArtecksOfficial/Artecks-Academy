@@ -1,7 +1,7 @@
 "use client";
 // ─── Today's 10 minutes (Lingo Daily) ─────────────────────────────────────────
 // 5 English words to review, then 3 chess puzzles, then the streak. Opened from the
-// evening LINE link (/today?kid=<id>). Built for iPad: tap a piece then a square, or drag.
+// evening LINE link (/today?kid=<id>). Works on any phone, tablet or computer: tap a piece then a square, or drag.
 // Backend: /api/lingo/students/<id>/today/ (apps/lingo/daily.py).
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -34,7 +34,7 @@ export default function TodayClient() {
   const zh = locale === "zh";
   const { user, isLoading } = useAuth();
   const [kidId, setKidId] = useState<number | null>(null);
-  const [today, setToday] = useState<Today | null | "error">(null);
+  const [today, setToday] = useState<Today | null | "error" | "nokid">(null);
   const [step, setStep] = useState<Step>("start");
   const [busy, setBusy] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -49,7 +49,7 @@ export default function TodayClient() {
       const asked = Number(new URLSearchParams(window.location.search).get("kid"));
       if (asked) setKidId(asked);
       else if (kids.length) setKidId(kids[0].id);
-      else setToday("error");
+      else setToday(r.ok ? "nokid" : "error");
     });
   }, [user]);
 
@@ -82,7 +82,7 @@ export default function TodayClient() {
     p.puzzles_done = Math.max(p.puzzles_done, add.puzzles_done ?? 0);
     p.puzzle_tries = Math.max(p.puzzle_tries, add.puzzle_tries ?? 0);
     chain.current = chain.current.then(async () => {
-      if (kidId === null || !today || today === "error") return null;
+      if (kidId === null || !today || today === "error" || today === "nokid") return null;
       const body = { day: today.day, ...p, words_add: Math.min(p.words_add, 5) };
       const r = await api<Today>(`students/${kidId}/today/complete`, { method: "POST", body: JSON.stringify(body) });
       if (!r.ok || !r.data) { setSaveFailed(true); return null; }
@@ -94,7 +94,7 @@ export default function TodayClient() {
     return chain.current;
   }, [kidId, today]);
 
-  const data = today && today !== "error" ? today : null;
+  const data = today && today !== "error" && today !== "nokid" ? today : null;
   const [triesTotal, setTriesTotal] = useState(0);
   const [solvedHere, setSolvedHere] = useState(0);
   const puzzlesDone = Math.max(data?.progress.puzzles_done ?? 0, solvedHere);
@@ -142,9 +142,18 @@ export default function TodayClient() {
           </section>
         )}
 
+        {today === "nokid" && (
+          <section className={`${card} flex flex-col gap-3 max-w-md`}>
+            <p className="text-sm text-gray-600">
+              {zh ? "這個帳號還沒有孩子。請先新增孩子，再開始今天的挑戰。" : "There's no child on this account yet. Add your child first, then start today's challenge."}
+            </p>
+            <Link href="/settings" className="text-sm font-bold text-[#A07C34]">{zh ? "新增孩子 →" : "Add a child →"}</Link>
+          </section>
+        )}
+
         {saveFailed && (
           <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
-            <span>{zh ? "還沒存到，請確認網路。進度會保留在這台 iPad 上。" : "Not saved yet. Check the internet. Your progress is kept on this iPad."}</span>
+            <span>{zh ? "還沒存到，請確認網路。進度會保留在這台裝置上。" : "Not saved yet. Check your internet. Your progress is kept on this device."}</span>
             <button type="button" onClick={() => (step === "start" ? start() : save({}))} className="shrink-0 rounded-lg bg-amber-800 px-3 py-1.5 text-white">
               {zh ? "再試一次" : "Try again"}
             </button>
