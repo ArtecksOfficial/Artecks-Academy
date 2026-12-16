@@ -10,6 +10,7 @@ export function toReportCardProps(
 ): ComponentProps<typeof ReportCard> {
   return {
     bookingId,
+    reportToken: report.report_token ?? null,
     studentName: report.student_name,
     attended: report.attended ?? report.status === "attended",
     rewardsCredited: report.rewards_credited ?? (report.xp_awarded > 0 || report.coins_awarded > 0),

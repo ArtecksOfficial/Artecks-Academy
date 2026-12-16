@@ -6,10 +6,12 @@ import Link from "next/link";
 import { CheckCircle, Clock, Copy, MapPin } from "lucide-react";
 import { LanguageToggle, useLanguage } from "@/lib/i18n/LanguageContext";
 import { GEMS_ENABLED } from "@/lib/gems";
+import { routes } from "@/lib/platform";
 import { ReferralShare } from "@/app/components/Referral";
 
 export interface PayInfo {
   booking_id: number;
+  report_token?: string;
   student_name: string;
   title: string;
   start_time: string;
@@ -248,7 +250,7 @@ export default function PayClient({ info, token }: { info: PayInfo | null; token
         <div className="rounded-3xl bg-emerald-50 border border-emerald-200 p-6 text-center">
           <CheckCircle size={40} className="mx-auto text-emerald-600 mb-2" />
           <p className="text-sm font-bold text-emerald-800">{t("payPaidBody")}</p>
-          <Link href={`/report/${info.booking_id}`} className="inline-block mt-3 text-xs font-semibold text-emerald-700 underline">
+          <Link href={routes.report(info.booking_id, info.report_token)} className="inline-block mt-3 text-xs font-semibold text-emerald-700 underline">
             {t("viewParentCard")}
           </Link>
         </div>

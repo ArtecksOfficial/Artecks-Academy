@@ -1,7 +1,7 @@
 // ─── Artecks Academy — Django API client ─────────────────────────────────────
 // All server-side fetches go through here. Never import from "use client" code.
 
-import type { AcademySession, BookingReport, Coach, MembershipCheckResult } from "./types";
+import type { AcademySession, Coach, MembershipCheckResult } from "./types";
 
 const BACKEND = process.env.ARTECKS_CORE_API_URL ?? "http://localhost:8000";
 const BASE = `${BACKEND}/api/academy`;
@@ -135,24 +135,6 @@ export async function createSubscriptionCheckout(
   }
 }
 
-// ── Report ────────────────────────────────────────────────────────────────────
-
-export async function fetchBookingReport(
-  bookingId: string | number
-): Promise<BookingReport | null> {
-  try {
-    const res = await fetch(
-      `${BASE}/bookings/${bookingId}/report/`,
-      revalidation()
-    );
-    if (!res.ok) return null;
-    return res.json();
-  } catch (err) {
-    console.warn("[api] fetchBookingReport unreachable:", err instanceof Error ? err.message : String(err));
-    return null;
-  }
-}
-
 // ── My Bookings ───────────────────────────────────────────────────────────────
 
 export interface MyBooking {
@@ -166,6 +148,7 @@ export interface MyBooking {
   status: string;
   payment_status: string;
   pay_url: string | null;
+  report_token?: string;
   rate_url?: string | null;
   my_rating?: number | null;
   coach_name?: string | null;

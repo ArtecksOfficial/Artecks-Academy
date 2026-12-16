@@ -1,26 +1,19 @@
 "use client";
-// iOS build: /report/?id=123 (web: /report/123 via [bookingId]/page.web.tsx).
+// iOS build: /report/?id=123&t=<token> (web: /report/123?t=<token> via [bookingId]/page.web.tsx).
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import ReportCard from "./[bookingId]/ReportCard";
-import { toReportCardProps } from "./[bookingId]/report-props";
 import PageStatus from "@/components/PageStatus";
-import { useApiJson } from "@/lib/use-api";
-import type { BookingReport } from "@/lib/types";
+import ReportLoader from "./ReportLoader";
 
-function ReportLoader() {
-  const id = useSearchParams().get("id") ?? "";
-  const valid = /^\d+$/.test(id);
-  const { data, error, loading } = useApiJson<BookingReport>(valid ? `/api/bookings/${id}/report` : null);
-  if (loading) return <PageStatus kind="loading" />;
-  if (!data) return <PageStatus kind={error ? "error" : "notfound"} />;
-  return <ReportCard {...toReportCardProps(id, data)} />;
+function ReportFromQuery() {
+  const q = useSearchParams();
+  return <ReportLoader bookingId={q.get("id") ?? ""} token={q.get("t") ?? ""} />;
 }
 
 export default function ReportPage() {
   return (
     <Suspense fallback={<PageStatus kind="loading" />}>
-      <ReportLoader />
+      <ReportFromQuery />
     </Suspense>
   );
 }

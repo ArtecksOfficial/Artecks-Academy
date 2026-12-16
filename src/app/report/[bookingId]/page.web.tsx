@@ -1,41 +1,20 @@
-// ─── Post-Class Parent Digital Report Card ────────────────────────────────────
-// Server Component: fetches booking report from Django API, hands off to
-// <ReportCard /> client component so the language toggle works.
-
-import { notFound } from "next/navigation";
-import { fetchBookingReport } from "@/lib/api";
-import ReportCard from "./ReportCard";
-import { toReportCardProps } from "./report-props";
+// ─── /report/[bookingId]?t=<token> — post-class report card ──────────────────
+// Loaded in the browser, not here, so a signed-in parent's login can open it too.
+// The title stays generic: link previews must not show a family's name.
 import type { Metadata } from "next";
+import ReportLoader from "../ReportLoader";
 
-interface PageProps {
+export const metadata: Metadata = {
+  title: "學習報告 — Artecks Academy",
+  robots: { index: false, follow: false },
+  referrer: "no-referrer",
+};
+
+export default async function ReportPage({ params, searchParams }: {
   params: Promise<{ bookingId: string }>;
-}
-
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  searchParams: Promise<{ t?: string | string[] }>;
+}) {
   const { bookingId } = await params;
-  const report = await fetchBookingReport(bookingId);
-
-  if (!report) return { title: "學習報告 — Artecks Academy" };
-
-  return {
-    title: `${report.parent_name} 的學習報告 — Artecks Academy`,
-    description: report.session_title ?? "Artecks Academy 課堂報告",
-    openGraph: {
-      title: `${report.parent_name} 的學習報告`,
-      description: report.session_title ?? undefined,
-      siteName: "Artecks Academy",
-    },
-  };
-}
-
-export default async function ReportPage({ params }: PageProps) {
-  const { bookingId } = await params;
-  const report = await fetchBookingReport(bookingId);
-
-  if (!report) {
-    notFound();
-  }
-
-  return <ReportCard {...toReportCardProps(bookingId, report)} />;
+  const { t } = await searchParams;
+  return <ReportLoader bookingId={bookingId} token={typeof t === "string" ? t : ""} />;
 }

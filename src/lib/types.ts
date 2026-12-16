@@ -82,9 +82,8 @@ export interface BookingReport {
   session_title: string;
   session_start: string;
   location_name: string;
-  private_access_notes: string;
-  parent_name: string;
   student_name: string;
+  report_token?: string;
   status: string;
   attended: boolean;
   xp_awarded: number;
