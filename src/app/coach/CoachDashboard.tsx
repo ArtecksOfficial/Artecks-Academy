@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { announceCoachTab } from "@/app/components/ModeContext";
+import { announceCoachTab, useMode } from "@/app/components/ModeContext";
 import { useAuth } from "@/app/components/AuthContext";
 import { authHeaders } from "@/lib/auth-client";
 import { LanguageToggle, useLanguage } from "@/lib/i18n/LanguageContext";
@@ -435,6 +435,7 @@ function StudentRow({
   onAbsent: (id: number) => void;
   onSaveReport: (id: number, skills: string, notes: string) => Promise<boolean>;
 }) {
+  const { remember } = useMode();
   const [open, setOpen] = useState(false);
   const [skills, setSkills] = useState(st.skill_tags.join(", "));
   const [notes, setNotes] = useState(st.coach_notes);
@@ -595,7 +596,7 @@ function StudentRow({
             {saved && <span className="text-xs font-semibold text-emerald-600">✓ {t("coachSaved")}</span>}
             {wordNote && <span role="status" className="text-xs font-semibold text-emerald-700">{wordNote}</span>}
             {st.student_id && (
-              <Link href={`/words?kid=${st.student_id}`} className="text-xs font-semibold text-[#A07C34]">
+              <Link href={`/words?kid=${st.student_id}`} onClick={() => remember("coach")} className="text-xs font-semibold text-[#A07C34]">
                 {zh ? "勾選用出的單字 →" : "Tick used words →"}
               </Link>
             )}

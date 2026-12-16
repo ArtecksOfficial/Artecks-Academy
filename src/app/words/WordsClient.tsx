@@ -2,8 +2,10 @@
 // ─── English words — each child's word bank and practice, inside Academy ─────
 // Same backend and rules as lingo.artecks.com (/api/lingo/*): spaced review,
 // +XP when a word is remembered, +XP when a coach ticks a word used in class.
-// Parents pick a child, a kid login sees only themselves, coaches also tick
-// their students' remembered words as used. ?kid=<id> opens one child.
+// Parent mode shows only the account's own children and a kid login only itself.
+// Coach mode shows only the coach's students, to tick remembered words as used.
+// The two lists are never mixed (Dec 16 2026): a coach showing this page to a
+// parent must not show other families' children. ?kid=<id> opens one child.
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -11,6 +13,7 @@ import { Check, Languages, Loader2, Sparkles, X } from "lucide-react";
 import SiteHeader from "@/app/components/SiteHeader";
 import LineLoginButton from "@/app/components/LineLoginButton";
 import { useAuth } from "@/app/components/AuthContext";
+import { useMode } from "@/app/components/ModeContext";
 import { authHeaders } from "@/lib/auth-client";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import {
@@ -39,9 +42,10 @@ export default function WordsClient() {
   const { locale, t } = useLanguage();
   const zh = locale === "zh";
   const { user, isLoading } = useAuth();
+  const { mode } = useMode();
 
   const [me, setMe] = useState<LingoMe | null | "error">(null);
-  const [coachKids, setCoachKids] = useState<LingoStudent[]>([]);
+  const [coachKids, setCoachKids] = useState<LingoStudent[] | null>(null);
   const [ready, setReady] = useState<ReadyWord[]>([]);
   const [kidId, setKidId] = useState<number | null>(null);
   const [words, setWords] = useState<LingoWord[] | null>(null);
@@ -50,17 +54,16 @@ export default function WordsClient() {
 
   const rules: LingoRules = (me && me !== "error" ? me.rules : null) ?? DEFAULT_RULES;
   const own = useMemo(() => (me && me !== "error" ? me.students : []), [me]);
-  const kids = useMemo(() => {
-    const seen = new Set(own.map((s) => s.id));
-    return [...own, ...coachKids.filter((s) => !seen.has(s.id))];
-  }, [own, coachKids]);
+  const isCoach = !!(me && me !== "error" && me.is_coach && !me.kid_mode);
+  const teaching = isCoach && mode === "coach";
+  const kids = useMemo(() => (teaching ? coachKids ?? [] : own), [teaching, coachKids, own]);
+  const loadingKids = teaching && coachKids === null;
   const kid = kids.find((k) => k.id === kidId) ?? null;
   const isOwn = own.some((s) => s.id === kidId);
-  const isCoach = !!(me && me !== "error" && me.is_coach && !me.kid_mode);
 
   const loadCoach = useCallback(() => {
     api<{ students: LingoStudent[]; ready_to_check: ReadyWord[] }>("coach").then((r) => {
-      if (!r.ok || !r.data) return;
+      if (!r.ok || !r.data) { setCoachKids((prev) => prev ?? []); return; }
       setCoachKids(Array.isArray(r.data.students) ? r.data.students : []);
       setReady(Array.isArray(r.data.ready_to_check) ? r.data.ready_to_check : []);
     });
@@ -127,10 +130,16 @@ export default function WordsClient() {
           </section>
         )}
 
-        {user && me === null && <Loader2 className="animate-spin text-gray-300" size={22} />}
+        {user && (me === null || loadingKids) && <Loader2 className="animate-spin text-gray-300" size={22} />}
         {user && me === "error" && <p className="text-sm text-red-600">{zh ? "暫時無法載入單字，請稍後再試。" : "Couldn't load the words. Please try again later."}</p>}
 
-        {user && me && me !== "error" && kids.length === 0 && (
+        {user && me && me !== "error" && teaching && !loadingKids && kids.length === 0 && (
+          <p className={`${card} text-sm text-gray-600`}>
+            {zh ? "還沒有學生。學生預約您的課程後，會出現在這裡。" : "No students yet. They show up here after they book a lesson with you."}
+          </p>
+        )}
+
+        {user && me && me !== "error" && !teaching && kids.length === 0 && (
           <section className={card}>
             <p className="text-sm text-gray-600">
               {zh ? "還沒有孩子的資料。先在排行榜頁加入孩子，上課後老師就會加入單字。" : "No children yet. Add your child on the leaderboard page; after a lesson the teacher adds their words."}
@@ -167,7 +176,7 @@ export default function WordsClient() {
                     : `${words.length} word${words.length === 1 ? "" : "s"} · ${due} to practise today`}
                 </p>
               </div>
-              {isOwn && (
+              {!teaching && isOwn && (
                 <button type="button" onClick={() => setPractising(true)} disabled={!due}
                   className="rounded-xl bg-[#13223F] px-5 py-2.5 text-sm font-bold text-white disabled:opacity-40">
                   {due ? (zh ? "開始練習 →" : "Practise now →") : (zh ? "今天都練習完了 🎉" : "All done for today 🎉")}
@@ -175,7 +184,7 @@ export default function WordsClient() {
               )}
             </section>
 
-            {isCoach && kidReady.length > 0 && (
+            {teaching && kidReady.length > 0 && (
               <ReadyToTick words={kidReady} zh={zh} rules={rules} onTicked={() => { loadCoach(); loadWords(); }} />
             )}
 
