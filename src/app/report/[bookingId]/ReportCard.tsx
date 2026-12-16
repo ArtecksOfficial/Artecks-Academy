@@ -1,6 +1,6 @@
 "use client";
 // ─── Report Card — Client Component ──────────────────────────────────────────
-// Receives pre-fetched data as props from the server page.
+// Receives the report as props from ../ReportLoader.
 // Rendered client-side so the language toggle + share buttons work.
 
 import { useEffect, useState } from "react";
@@ -31,6 +31,7 @@ interface ReportCardProps {
   session: SessionData | null;
   report: ReportData | null;
   bookingId: string;
+  reportToken: string | null;
 }
 
 function formatDateTW(iso: string, locale: string) {
@@ -43,12 +44,12 @@ function formatDateTW(iso: string, locale: string) {
   });
 }
 
-function ShareButtons({ studentName, bookingId }: { studentName: string; bookingId: string }) {
+function ShareButtons({ studentName, bookingId, reportToken }: { studentName: string; bookingId: string; reportToken: string | null }) {
   const { t } = useLanguage();
   const [copied, setCopied] = useState(false);
 
   // Share links always point at the web site (the iOS app's origin isn't public).
-  const url = `${publicOrigin()}/report/${bookingId}`;
+  const url = `${publicOrigin()}/report/${bookingId}${reportToken ? `?t=${encodeURIComponent(reportToken)}` : ""}`;
 
   const text = encodeURIComponent(`${studentName} 的 Artecks Academy 課後學習報告 📋`);
   const encodedUrl = encodeURIComponent(url);
@@ -107,6 +108,7 @@ export default function ReportCard({
   session,
   report,
   bookingId,
+  reportToken,
 }: ReportCardProps) {
   const { t, locale } = useLanguage();
   const hasReport = !!report;
@@ -280,7 +282,7 @@ export default function ReportCard({
             </div>
 
             {/* Share buttons */}
-            <ShareButtons studentName={studentName} bookingId={bookingId} />
+            <ShareButtons studentName={studentName} bookingId={bookingId} reportToken={reportToken} />
           </div>
         </div>
 

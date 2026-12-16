@@ -10,6 +10,7 @@ export interface BookingState {
   status: "idle" | "success" | "error";
   message?: string;
   bookingId?: string;
+  reportToken?: string;
   appliedDiscountAmount?: number;
   isMember?: boolean;
 }
@@ -17,6 +18,7 @@ export interface BookingState {
 interface BookingResult {
   success: boolean;
   booking_id?: number;
+  report_token?: string;
   applied_discount_amount?: number;
   is_member?: boolean;
   error?: string;
@@ -82,6 +84,7 @@ export async function bookSession(
   return {
     status: "success",
     bookingId: String(result.booking_id),
+    reportToken: result.report_token,
     appliedDiscountAmount: result.applied_discount_amount ?? 0,
     isMember: result.is_member ?? false,
   };

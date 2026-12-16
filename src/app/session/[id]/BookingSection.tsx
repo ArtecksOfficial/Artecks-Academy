@@ -58,9 +58,11 @@ function formatDateTW(iso: string, locale: string) {
 function ConfirmationScreen({
   session,
   bookingId,
+  reportToken,
 }: {
   session: Session;
   bookingId: string;
+  reportToken?: string;
 }) {
   const { t, locale } = useLanguage();
   const mapsUrl = session.location_address
@@ -154,7 +156,7 @@ function ConfirmationScreen({
             <p className="text-sm font-mono font-bold text-gray-700">#{bookingId}</p>
           </div>
           <a
-            href={routes.report(bookingId)}
+            href={routes.report(bookingId, reportToken)}
             className="text-xs text-[#A07C34] underline"
           >
             {t("viewParentCard")}
@@ -215,7 +217,7 @@ export default function BookingSection({
   }[contactMethod] as Parameters<typeof t>[0];
 
   if (state.status === "success" && state.bookingId) {
-    return <ConfirmationScreen session={session} bookingId={state.bookingId} />;
+    return <ConfirmationScreen session={session} bookingId={state.bookingId} reportToken={state.reportToken} />;
   }
 
   return (

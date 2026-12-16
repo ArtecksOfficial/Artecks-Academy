@@ -164,7 +164,7 @@ export default async function PaymentResultPage({
 
           {bookingId && (
             <Link
-              href={`/report/${bookingId}`}
+              href="/bookings/mine"
               className="w-full flex items-center justify-center rounded-2xl bg-[#13223F] hover:bg-[#1C3157] text-white text-sm font-bold py-4 transition-colors shadow-sm shadow-[#13223F]/10"
             >
               <L en="View My Booking Details" zh="查看預約詳情" />

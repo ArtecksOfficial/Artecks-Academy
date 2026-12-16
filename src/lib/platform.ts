@@ -27,8 +27,11 @@ const q = (v: string | number) => encodeURIComponent(String(v));
 export const routes = {
   session: (id: string | number) =>
     IS_NATIVE_BUILD ? `/session/?id=${q(id)}` : `/session/${id}`,
-  report: (bookingId: string | number) =>
-    IS_NATIVE_BUILD ? `/report/?id=${q(bookingId)}` : `/report/${bookingId}`,
+  // token: from the server (report_token). Without it the report needs a login.
+  report: (bookingId: string | number, token?: string | null) =>
+    IS_NATIVE_BUILD
+      ? `/report/?id=${q(bookingId)}${token ? `&t=${q(token)}` : ""}`
+      : `/report/${bookingId}${token ? `?t=${q(token)}` : ""}`,
   feedback: (bookingId: string | number, token: string) =>
     IS_NATIVE_BUILD
       ? `/feedback/?id=${q(bookingId)}&t=${q(token)}`

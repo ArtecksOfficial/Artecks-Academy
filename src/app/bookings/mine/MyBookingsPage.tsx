@@ -90,7 +90,7 @@ function BookingCard({ booking }: { booking: MyBooking }) {
   const zh = useLanguage().locale === "zh";
   return (
     <div className="rounded-2xl border border-gray-200 bg-white hover:border-[#C49A4A] hover:shadow-sm transition-all overflow-hidden">
-    <a href={routes.report(booking.id)} className="block">
+    <a href={routes.report(booking.id, booking.report_token)} className="block">
       
       <div className="p-4 flex flex-col gap-2.5">
         <div className="flex items-start justify-between gap-3">
