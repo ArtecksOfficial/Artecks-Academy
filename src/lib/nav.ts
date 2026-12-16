@@ -70,6 +70,8 @@ export const COACH_GROUPS: Group[] = [
   {
     en: "Students", zh: "學生",
     items: [
+      // Coach mode lists the coach's students here; parent mode lists only the account's own children.
+      { href: "/words", en: "English words", zh: "英文單字", icon: SpellCheck },
       ...(PACKAGES_ENABLED ? [{ href: "/coach?tab=packages", tab: "packages", en: "Packages left", zh: "套票剩餘", icon: Package }] : []),
       { href: "/coach?tab=feedback", tab: "feedback", en: "Parent feedback", zh: "家長回饋", icon: MessageSquareHeart },
       { href: "/coach?tab=arena", tab: "arena", en: "Academy Arena", zh: "Academy Arena", icon: Trophy },

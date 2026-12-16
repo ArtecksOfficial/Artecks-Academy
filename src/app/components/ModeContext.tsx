@@ -13,8 +13,8 @@ import { getKidSession } from "@/lib/kid-mode";
 export type Mode = "parent" | "coach";
 const KEY = "artecks_mode";
 
-interface Ctx { isCoach: boolean; mode: Mode; switchTo: (m: Mode) => void; coachTab: string }
-const ModeCtx = createContext<Ctx>({ isCoach: false, mode: "parent", switchTo: () => {}, coachTab: "sessions" });
+interface Ctx { isCoach: boolean; mode: Mode; switchTo: (m: Mode) => void; remember: (m: Mode) => void; coachTab: string }
+const ModeCtx = createContext<Ctx>({ isCoach: false, mode: "parent", switchTo: () => {}, remember: () => {}, coachTab: "sessions" });
 
 export const useMode = () => useContext(ModeCtx);
 
@@ -54,11 +54,16 @@ export function ModeProvider({ children }: { children: React.ReactNode }) {
   const onCoachPage = path === "/coach" || path.startsWith("/coach/");
   const mode: Mode = isCoach && (onCoachPage || stored === "coach") ? "coach" : "parent";
 
-  const switchTo = useCallback((m: Mode) => {
+  /** Keep a mode without going anywhere, e.g. when a coach page links to a page both modes share. */
+  const remember = useCallback((m: Mode) => {
     setStored(m);
     try { localStorage.setItem(KEY, m); } catch { /* noop */ }
-    router.push(m === "coach" ? "/coach?tab=sessions" : "/dashboard");
-  }, [router]);
+  }, []);
 
-  return <ModeCtx.Provider value={{ isCoach, mode, switchTo, coachTab }}>{children}</ModeCtx.Provider>;
+  const switchTo = useCallback((m: Mode) => {
+    remember(m);
+    router.push(m === "coach" ? "/coach?tab=sessions" : "/dashboard");
+  }, [router, remember]);
+
+  return <ModeCtx.Provider value={{ isCoach, mode, switchTo, remember, coachTab }}>{children}</ModeCtx.Provider>;
 }
