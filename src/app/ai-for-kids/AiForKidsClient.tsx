@@ -148,10 +148,12 @@ export default function AiForKidsClient() {
             <li>{zh ? "主修 AI 與機器學習" : "Majored in AI and machine learning"}</li>
             <li>{zh ? "目前以英文在林口教孩子西洋棋，所以孩子整堂課都在練英文" : "Already teaches Linkou children chess in English, so your child practices English the whole hour"}</li>
           </ul>
-          <p className="mt-3 text-sm text-gray-600">
-            {zh ? "西洋棋和 AI 用的是同一種思考：先想好幾步、比較不同的選擇，再檢查自己有沒有出錯。西洋棋也是電腦第一次打敗世界冠軍的地方（1997 年的「深藍」）。下棋時練的策略和邏輯，正是孩子好好使用 AI 所需要的能力。"
-                : "Chess and AI use the same kind of thinking: plan a few steps ahead, compare your options, then check for mistakes. Chess is also where a computer first beat the world champion, IBM's Deep Blue in 1997. The strategy and logic kids practice at the board are exactly what they need to use AI well."}
-          </p>
+          <p className="mt-3 text-sm font-bold text-gray-900">{zh ? "西洋棋和 AI 有什麼關係？" : "What chess has to do with AI"}</p>
+          <ul className="mt-2 flex flex-col gap-2 text-sm text-gray-700 list-disc pl-5">
+            <li>{zh ? "用的是同一種思考：先想好幾步、比較不同的選擇，再檢查自己有沒有出錯" : "The same kind of thinking: plan a few steps ahead, compare your options, then check for mistakes"}</li>
+            <li>{zh ? "西洋棋是電腦第一次打敗世界冠軍的地方（1997 年 IBM 的「深藍」）" : "Chess is where a computer first beat the world champion: IBM's Deep Blue, in 1997"}</li>
+            <li>{zh ? "下棋時練的策略和邏輯，正是孩子好好使用 AI 所需要的能力" : "The strategy and logic kids practice at the board are what they need to use AI well"}</li>
+          </ul>
         </section>
 
         <div className="flex flex-col sm:flex-row gap-3">
