@@ -14,7 +14,7 @@ import LineLoginButton from "@/app/components/LineLoginButton";
 import { DEFAULT_RULES, type LingoRules } from "@/lib/lingo";
 
 interface Row { rank: number; name: string; xp: number; mine: boolean }
-interface Board { period: string; prize: string; lesson_xp: number; arena_xp?: { participation: number; win: number; podium: number[] }; homework_xp?: number; groups: { key: string; label: string; rows: Row[] }[] }
+interface Board { period: string; prize: string; lesson_xp: number; arena_xp?: { participation: number; win: number; podium: number[] }; effort_xp?: number; chess_daily_xp_cap?: number; groups: { key: string; label: string; rows: Row[] }[] }
 interface Kid {
   id: number; first_name: string; last_name?: string; nickname: string; leaderboard_opt_in: boolean;
   age: number; age_group: string; display_name: string; xp_month: number; xp_total: number;
@@ -147,8 +147,10 @@ export default function LeaderboardClient() {
             )}
             <li className="flex justify-between"><span>{t("lbHowWordRemembered")}</span><b className="text-[#A07C34]">+{wordXp.remembered_xp} XP</b></li>
             <li className="flex justify-between"><span>{t("lbHowWordUsed")}</span><b className="text-[#A07C34]">+{wordXp.used_xp} XP</b></li>
-            <li className="flex justify-between"><span>{t("lbHowHomework")}</span><b className="text-[#A07C34]">{board?.homework_xp ? `+${board.homework_xp} XP` : "+XP"}</b></li>
-            <li className="flex justify-between"><span>{t("lbHow2")}</span><b className="text-[#A07C34]">+XP</b></li>
+            <li className="flex justify-between"><span>{t("lbHow2")}</span><b className="text-[#A07C34]">{board?.effort_xp ? `+${board.effort_xp} XP` : "+XP"}</b></li>
+            {(board?.chess_daily_xp_cap ?? 0) > 0 && (
+              <li className="flex justify-between"><span>{t("lbHowChess")}</span><b className="text-[#A07C34]">{t("lbHowChessCap").replace("{n}", String(board?.chess_daily_xp_cap))}</b></li>
+            )}
           </ul>
           <p className="mt-3 rounded-xl bg-amber-50 text-amber-800 text-xs font-bold px-3 py-2">🎁 {t("lbHowCoupon")}</p>
         </section>
