@@ -6,14 +6,14 @@
 import SiteHeader from "@/app/components/SiteHeader";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BookOpen, CalendarCheck, Loader2, NotebookPen, Sparkles, Swords, Trophy } from "lucide-react";
+import { BookOpen, CalendarCheck, Crown, Loader2, Sparkles, Star, Swords, Trophy } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 interface Rules {
   prize: string;
   lesson_xp: number;
-  homework_xp?: number;
-  homework_weekly_max?: number;
+  effort_xp?: number;
+  chess_daily_xp_cap?: number;
   arena_xp?: { participation: number; win: number; podium: number[] };
   groups: { key: string; label: string }[];
 }
@@ -46,7 +46,6 @@ export default function XpRulesClient() {
       .catch(() => setFailed(true));
   }, []);
 
-  const weeklyMax = rules?.homework_weekly_max ?? 5;
   const arena = rules?.arena_xp;
   const podium = arena?.podium ?? [];
 
@@ -61,8 +60,8 @@ export default function XpRulesClient() {
           </h1>
           <p className="text-sm sm:text-base text-gray-600 mt-3 leading-relaxed">
             {zh
-              ? "孩子上課、完成作業、參加 Arena 都能賺 XP。XP 代表努力和進步，不能花用，用來在排行榜上和同齡孩子比一比。"
-              : "Kids earn XP for lessons, homework and the Arena. XP shows effort and progress. It can't be spent: it's how kids compare with others their age on the leaderboard."}
+              ? "孩子上課、課堂上努力表現、下棋和參加 Arena 都能賺 XP。XP 代表努力和進步，不能花用，用來在排行榜上和同齡孩子比一比。"
+              : "Kids earn XP for lessons, great effort in class, playing chess and the Arena. XP shows effort and progress. It can't be spent: it's how kids compare with others their age on the leaderboard."}
           </p>
         </div>
 
@@ -79,13 +78,15 @@ export default function XpRulesClient() {
               <ul className="mt-4 flex flex-col gap-2">
                 <Row icon={<CalendarCheck size={18} />} xp={`+${rules.lesson_xp} XP`}
                   label={zh ? "出席一堂課" : "Attend a lesson"}
-                  note={zh ? "教練在課後確認出席。" : "The teacher marks attendance after the lesson."} />
-                {(rules.homework_xp ?? 0) > 0 && (
-                  <Row icon={<NotebookPen size={18} />} xp={`+${rules.homework_xp} XP`}
-                    label={zh ? "完成老師出的作業" : "Finish homework from your teacher"}
-                    note={zh
-                      ? `老師在下次上課時打勾完成。每位孩子每週（週一至週日）前 ${weeklyMax} 份有 XP。`
-                      : `The teacher ticks it done at the next lesson. The first ${weeklyMax} each week (Mon–Sun) earn XP.`} />
+                  note={zh ? "下課後自動計入，除非老師標記缺席。" : "Counted automatically after class, unless the teacher marks the student absent."} />
+                {(rules.effort_xp ?? 0) > 0 && (
+                  <Row icon={<Star size={18} />} xp={`+${rules.effort_xp} XP`}
+                    label={zh ? "課堂上努力表現" : "Great effort in class"}
+                    note={zh ? "老師在課後給的表現獎勵。" : "A bonus the teacher gives after the lesson."} />
+                )}
+                {(rules.chess_daily_xp_cap ?? 0) > 0 && (
+                  <Row icon={<Crown size={18} />} xp={zh ? `每天最多 +${rules.chess_daily_xp_cap} XP` : `Up to +${rules.chess_daily_xp_cap} XP a day`}
+                    label={zh ? "在 Artecks 西洋棋網站下棋" : "Play on the Artecks chess site"} />
                 )}
                 {arena && (
                   <>
