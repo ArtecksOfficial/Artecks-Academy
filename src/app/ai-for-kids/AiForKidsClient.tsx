@@ -146,13 +146,7 @@ export default function AiForKidsClient() {
           <h2 className="text-sm font-black text-gray-900">{zh ? "老師：張恩澤 Issac Chang" : "Your teacher: Issac Chang"}</h2>
           <ul className="mt-3 flex flex-col gap-2 text-sm text-gray-700 list-disc pl-5">
             <li>{zh ? "主修 AI 與機器學習" : "Majored in AI and machine learning"}</li>
-            <li>{zh ? "目前以英文在林口教孩子西洋棋，所以孩子整堂課都在練英文" : "Already teaches Linkou children chess in English, so your child practices English the whole hour"}</li>
-          </ul>
-          <p className="mt-3 text-sm font-bold text-gray-900">{zh ? "西洋棋和 AI 有什麼關係？" : "What chess has to do with AI"}</p>
-          <ul className="mt-2 flex flex-col gap-2 text-sm text-gray-700 list-disc pl-5">
-            <li>{zh ? "用的是同一種思考：先想好幾步、比較不同的選擇，再檢查自己有沒有出錯" : "The same kind of thinking: plan a few steps ahead, compare your options, then check for mistakes"}</li>
-            <li>{zh ? "西洋棋是電腦第一次打敗世界冠軍的地方（1997 年 IBM 的「深藍」）" : "Chess is where a computer first beat the world champion: IBM's Deep Blue, in 1997"}</li>
-            <li>{zh ? "下棋時練的策略和邏輯，正是孩子好好使用 AI 所需要的能力" : "The strategy and logic kids practice at the board are what they need to use AI well"}</li>
+            <li>{zh ? "目前以英文在林口教孩子西洋棋（西洋棋需要大量的邏輯、推理和策略，這也正是好好使用 AI 所需要的能力），所以孩子整堂課都在練英文" : "Already teaches Linkou children chess in English (chess takes lots of logic, reasoning and strategy, the same skills that help kids use AI well), so your child practices English the whole hour"}</li>
           </ul>
         </section>
 
