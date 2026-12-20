@@ -146,21 +146,7 @@ export default function AiForKidsClient() {
           <h2 className="text-sm font-black text-gray-900">{zh ? "老師：張恩澤 Issac Chang" : "Your teacher: Issac Chang"}</h2>
           <ul className="mt-3 flex flex-col gap-2 text-sm text-gray-700 list-disc pl-5">
             <li>{zh ? "主修 AI 與機器學習" : "Majored in AI and machine learning"}</li>
-            <li>{zh ? "用 AI 工具親手打造 Artecks 平台：這個預約網站、Lingo 單字 App 和 games.artecks.com" : "Built the Artecks platform himself with AI tools: this booking site, the Lingo word app and games.artecks.com"}</li>
             <li>{zh ? "目前以英文在林口教孩子西洋棋，所以孩子整堂課都在練英文" : "Already teaches Linkou children chess in English, so your child practices English the whole hour"}</li>
-          </ul>
-          <p className="mt-3 text-sm text-gray-600">
-            {zh ? "學校也開始教 AI 了。這堂課提供學校一節課給不了的：一對一的關注、一整個小時的英文，以及一份您看得到的孩子思考紀錄。"
-                : "Schools are starting to teach AI too. This class adds what a school hour can't: 1-on-1 attention, an hour of English, and a record of your child's thinking that you can see."}
-          </p>
-        </section>
-
-        <section className={card}>
-          <h2 className="text-sm font-black text-gray-900">{zh ? "安全與誠實使用" : "Safety and honest use"}</h2>
-          <ul className="mt-3 flex flex-col gap-2 text-sm text-gray-700 list-disc pl-5">
-            <li>{zh ? "多數 AI 服務不開放 13 歲以下兒童註冊，所以上課時孩子使用老師的帳號；在家請在家長陪同下使用。" : "Most AI apps don't allow accounts for children under 13, so in class your child uses the teacher's account. At home, only with you there."}</li>
-            <li>{zh ? "孩子不會在 AI 工具中輸入全名、學校或地址。" : "Children never type their full name, school or address into an AI tool."}</li>
-            <li>{zh ? "孩子會學到學校什麼時候允許使用 AI，並在使用時主動說明。" : "Your child learns when AI use is allowed at school, and to say so when they use it."}</li>
           </ul>
         </section>
 
