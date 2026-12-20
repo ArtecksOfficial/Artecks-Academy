@@ -17,6 +17,8 @@ import HomeworkPanel from "./HomeworkPanel";
 import ProfilePanel from "./ProfilePanel";
 import CreateClassForm from "./CreateClassForm";
 import { AgreementGate } from "./CoachAgreement";
+import { AgreementUpdateBanner, IntakeCard, StatusCard, WorkDetailsCard } from "./TeacherOnboarding";
+import type { TeacherOnboarding } from "@/lib/teacher-onboarding";
 import { PRICE_REVIEWED_KEY } from "./PriceCard";
 import PackageTracker, { TrackerPackage } from "@/app/components/PackageTracker";
 import { addedNote, parseWords, topicsFor, type LessonTopic } from "@/lib/lingo";
@@ -136,6 +138,8 @@ export default function CoachDashboard() {
   const [setup, setSetup] = useState<{ line: boolean; payout: boolean; price: boolean }>({ line: true, payout: true, price: true });
   // Coach agreement (non-circumvention): existing coaches accept the current version here once.
   const [needsAgreement, setNeedsAgreement] = useState(false);
+  // Teacher check (Dec 2026): work status, 良民證 and the teacher agreement. null = not loaded / not available.
+  const [onboarding, setOnboarding] = useState<TeacherOnboarding | null>(null);
 
   const load = useCallback(async () => {
     const me = await api<{ name: string; approval_status?: "approved" | "pending" | "rejected"; line_alerts_on?: boolean; payout_ready?: boolean; price_private_twd?: number | null; agreement_accepted?: boolean }>("me");
@@ -149,7 +153,9 @@ export default function CoachDashboard() {
     // Price is "done" once the coach set one, or saved/kept the standard price once.
     setSetup({ line: me.data?.line_alerts_on !== false, payout: me.data?.payout_ready !== false,
                price: !!me.data?.price_private_twd || reviewed });
-    const [s, a, f] = await Promise.all([api<CoachSession[]>("sessions"), api<Slot[]>("availability"), api<typeof fb>("feedback")]);
+    const [s, a, f, ob] = await Promise.all([api<CoachSession[]>("sessions"), api<Slot[]>("availability"), api<typeof fb>("feedback"),
+      api<TeacherOnboarding>("onboarding")]);
+    setOnboarding(ob.ok ? ob.data : null);
     setSessions(s.data ?? []);
     setSlots(a.data ?? []);
     setFb(f.data ?? null);
@@ -273,6 +279,16 @@ export default function CoachDashboard() {
         {status === "ready" && (
           <>
             <h1 className="font-serif-tc text-2xl font-black text-gray-900 mb-5">{coachName}</h1>
+            {onboarding?.needs_intake && <IntakeCard data={onboarding} onDone={setOnboarding} />}
+            {onboarding && !onboarding.needs_intake && !onboarding.is_legacy && (
+              <>
+                <StatusCard data={onboarding} />
+                <AgreementUpdateBanner data={onboarding} onDone={setOnboarding} />
+                {(onboarding.status !== "approved" || tab === "profile") && (
+                  <WorkDetailsCard key={`${onboarding.status}-${onboarding.permit_expiry_date}`} data={onboarding} onDone={setOnboarding} />
+                )}
+              </>
+            )}
             {approval === "pending" && (
               <div className="mb-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
                 <p className="font-bold">{locale === "zh" ? "⏳ 等待審核中" : "⏳ Waiting for approval"}</p>
