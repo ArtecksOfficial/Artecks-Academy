@@ -11,11 +11,12 @@ import { useEffect, useState } from "react";
 const GOLD = "#C9A35F";
 const KEY = "ai_for_kids";
 
-const LESSONS = [
-  { icon: "🔍", en: "Is the AI right? Catch AI making mistakes", zh: "AI 一定對嗎？學會抓出 AI 的錯誤" },
-  { icon: "✍️", en: "Honest AI at school: what counts as plagiarism", zh: "誠實使用 AI：什麼算抄襲" },
-  { icon: "🧑‍🏫", en: "AI as a tutor, not a ghostwriter", zh: "把 AI 當家教，不是代寫" },
-  { icon: "🤖", en: "Build your own study-buddy chatbot", zh: "做出自己的 AI 讀書小幫手" },
+// Levels, not numbered lessons (Dec 20 2026): families pay one lesson at a time and kids
+// move up when they're ready. Full details on /ai-for-kids.
+const LEVELS = [
+  { icon: "🔍", en: "Think with AI: catch its mistakes and use it honestly at school", zh: "用 AI 思考：抓出 AI 的錯誤，在學校誠實使用" },
+  { icon: "🛠️", en: "Build with AI: prompt well, make chatbots and small games", zh: "用 AI 創作：好好下指令，做聊天機器人和小遊戲" },
+  { icon: "🚀", en: "Create and share: plan and build a project of their own", zh: "創作與分享：規劃並完成自己的作品" },
 ] as const;
 
 type Founding = { price_twd: number; spots_left: number; spots_total: number; days: number };
@@ -62,17 +63,17 @@ export default function AIBanner({ locale }: { locale: string }) {
             {zh ? "，全英語授課" : ", taught in English"}
           </h2>
           <p className="mt-3 text-sm sm:text-base text-slate-200 leading-relaxed">
-            {zh ? "孩子學會在學校正確使用 AI、不抄襲，並做出一個自己的小 AI 程式。由主修 AI / 機器學習的 Issac 親自教。"
-                : "Your kid learns to use AI for schoolwork without cheating, and builds one small AI app. Taught by Issac, who majored in AI and machine learning."}
+            {zh ? "孩子學會在學校誠實使用 AI、檢查 AI 說的對不對，並用 AI 做出自己的小遊戲和小工具。由主修 AI / 機器學習的 Issac 親自教。"
+                : "Your kid learns to use AI honestly for schoolwork, check what it says, and build games and tools with it. Taught by Issac, who majored in AI and machine learning."}
           </p>
         </header>
 
-        <ol className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {LESSONS.map((x, i) => (
+        <ol className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {LEVELS.map((x, i) => (
             <li key={x.en} className="rounded-2xl bg-white/5 border border-white/10 px-5 py-4 flex items-center gap-4">
               <span className="text-2xl" aria-hidden="true">{x.icon}</span>
               <p className="text-sm sm:text-base font-semibold text-slate-100">
-                <span className="sr-only">{zh ? `第 ${i + 1} 課：` : `Lesson ${i + 1}: `}</span>{zh ? x.zh : x.en}
+                <span className="sr-only">{zh ? `第 ${i + 1} 階段：` : `Level ${i + 1}: `}</span>{zh ? x.zh : x.en}
               </p>
             </li>
           ))}
@@ -95,11 +96,17 @@ export default function AIBanner({ locale }: { locale: string }) {
               NT$ {price.toLocaleString()} / {zh ? "堂（60 分鐘）" : "60-minute lesson"}
             </p>
           )}
+          <p className="mt-1 text-xs text-slate-300">
+            {zh ? "每堂課分開付款，不需預購。" : "Pay one lesson at a time, nothing to buy in advance."}
+          </p>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link href={`/book?subject=${KEY}`} className="rounded-2xl px-6 py-3 text-center text-sm font-black text-[#0b1a33] hover:opacity-90 transition-opacity" style={{ background: GOLD }}>
             {zh ? "預約 AI 課程" : "Book an AI lesson"}
+          </Link>
+          <Link href="/ai-for-kids" className="rounded-2xl px-6 py-3 text-center text-sm font-bold border border-white/30 hover:bg-white/10 transition-colors">
+            {zh ? "看學習階段與教材" : "See levels & materials"}
           </Link>
           <a href="https://line.me/R/ti/p/@843yqhoa" target="_blank" rel="noopener noreferrer" className="rounded-2xl px-6 py-3 text-center text-sm font-bold bg-[#06C755] hover:bg-[#05b34c] transition-colors">
             {zh ? "LINE 詢問 @843yqhoa" : "Ask on LINE @843yqhoa"}
