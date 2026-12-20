@@ -145,8 +145,8 @@ export default function AiForKidsClient() {
         <section className={card}>
           <h2 className="text-sm font-black text-gray-900">{zh ? "老師：張恩澤 Issac Chang" : "Your teacher: Issac Chang"}</h2>
           <ul className="mt-3 flex flex-col gap-2 text-sm text-gray-700 list-disc pl-5">
-            <li>{zh ? "主修 AI 與機器學習" : "Majored in AI and machine learning"}</li>
-            <li>{zh ? "目前以英文在林口教孩子西洋棋（西洋棋也需要大量的邏輯、推理和策略），所以孩子整堂課都在練英文" : "Already teaches Linkou children chess (which requires lots of logic, reasoning, and strategy also) in English, so your child practices English the whole hour"}</li>
+            <li>{zh ? "在國外主修 AI 與機器學習" : "Majored in AI and machine learning abroad"}</li>
+            <li>{zh ? "目前以英文在林口教孩子西洋棋（西洋棋也需要大量的邏輯、推理和策略）" : "Already teaches Linkou children chess (which requires lots of logic, reasoning, and strategy also) in English"}</li>
           </ul>
         </section>
 
