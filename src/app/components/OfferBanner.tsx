@@ -3,11 +3,12 @@
 // Each one is short: one offer, few words, one button; the whole banner is the
 // link. Shown on the dashboard (with the family's own coin progress) and the
 // guest homepage. Changes every 7 seconds; stops while it is touched, hovered or
-// focused, when paused, and for people who turned animations off.
+// focused, when paused, after an arrow is used, and for people who turned
+// animations off. Arrows show on wide screens; phones and small tablets swipe.
 // The AI slide only appears while the AI class can be booked.
 
 import Link from "next/link";
-import { Pause, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import CoinIcon from "./CoinIcon";
 import { aiClassOpen, packProgress, STARTER_PACK, type PackKid } from "@/lib/starter-pack";
@@ -77,17 +78,24 @@ export default function OfferBanner({ zh, kids = [], chessFirst = false }: { zh:
         {slides.map((s, i) => (
           <Link key={s.key} href={s.href} inert={i !== current}
             className={`group [grid-area:1/1] flex items-center justify-between gap-4 overflow-hidden transition-opacity duration-500 motion-reduce:transition-none ${s.cls} ${i === current ? "opacity-100" : "opacity-0"}`}>
-            <div className="min-w-0 flex-1 p-5 pb-9 sm:p-8 sm:pb-10">
+            <div className={`min-w-0 flex-1 p-5 pb-9 sm:p-8 sm:pb-10 ${n > 1 ? "lg:pl-20" : ""}`}>
               <p className="text-xs font-bold">{s.kicker}</p>
               <h2 className="mt-1 text-2xl sm:text-4xl font-black leading-tight">{s.title}</h2>
               <p className="mt-1.5 text-sm sm:text-lg font-semibold">{s.line}</p>
               <p className="mt-1.5 text-xs sm:text-sm font-semibold">{s.note}</p>
               <span className={`mt-4 inline-block rounded-full px-5 py-2.5 text-sm font-bold group-hover:opacity-90 ${s.btn}`}>{s.cta}</span>
             </div>
-            {s.art}
+            <span className={`self-end ${n > 1 ? "lg:mr-14" : ""}`}>{s.art}</span>
           </Link>
         ))}
       </div>
+
+      {n > 1 && ([[-1, ChevronLeft, zh ? "上一則" : "Previous slide", "left-4"], [1, ChevronRight, zh ? "下一則" : "Next slide", "right-4"]] as const).map(([step, Icon, label, side]) => (
+        <button key={step} type="button" aria-label={label} onClick={() => { setPage((current + step + n) % n); setStopped(true); }}
+          className={`absolute top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#13223F] shadow-md transition-colors hover:bg-[#F6F4EF] lg:flex ${side}`}>
+          <Icon size={22} aria-hidden />
+        </button>
+      ))}
 
       {n > 1 && (
         <div className={`absolute inset-x-0 bottom-0.5 mx-auto flex w-fit items-center ${slides[current].key === "chess" ? "text-white" : "text-[#13223F]"}`}>
