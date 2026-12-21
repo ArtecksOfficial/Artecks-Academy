@@ -133,7 +133,7 @@ export default function AuthButton({ variant = "light", locale = "en" }: Props) 
               ["/dashboard", zh ? "學習總覽" : "Dashboard"],
               ["/bookings/mine", zh ? "我的預約" : "My bookings"],
               ...(PACKAGES_ENABLED ? [["/packages", zh ? "我的套票" : "My packages"]] : []),
-              ["/leaderboard", zh ? "我的孩子 · 排行榜" : "My kids · Leaderboard"],
+              ["/progress", zh ? "孩子的 XP" : "My kids' XP"],
             ].map(([href, label]) => (
               <a key={href} href={href} onClick={() => setMenuOpen(false)}
                 className="block px-4 py-2 text-sm text-[#A07C34] hover:bg-[#FBF5E8] transition-colors">

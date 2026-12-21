@@ -13,7 +13,7 @@ import { Loader2, LogOut } from "lucide-react";
 import SiteHeader from "@/app/components/SiteHeader";
 import LineLoginButton from "@/app/components/LineLoginButton";
 import KidModeCard from "./KidModeCard";
-import { AddKid, KidCard } from "@/app/leaderboard/LeaderboardClient";
+import { AddKid, KidCard } from "@/app/progress/ProgressClient";
 import { useAuth } from "@/app/components/AuthContext";
 import { authHeaders } from "@/lib/auth-client";
 import { getKidSession } from "@/lib/kid-mode";
@@ -90,7 +90,7 @@ export default function SettingsClient() {
           ) : (
             <>
               <Group id="kids" title={zh ? "孩子" : "Kids"}
-                desc={zh ? "孩子會用名字出現在排行榜上，請只填名字，不要填姓氏。" : "Each child shows on the leaderboard by first name only, so please leave out surnames."}>
+                desc={zh ? "只有您和孩子的老師看得到孩子的資料。" : "Only you and your child's teachers can see their profile."}>
                 <div className={card}>
                   {kids === null ? (
                     <Loader2 className="animate-spin text-gray-300" size={18} />

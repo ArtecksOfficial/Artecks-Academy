@@ -1,7 +1,7 @@
 "use client";
 // ─── How XP works — the kids' XP rules, in one place ─────────────────────────
 // Shown at /achievements while parent achievements are paused. Numbers come from
-// the public leaderboard API, so they always match what the backend awards.
+// the public XP rules API, so they always match what the backend awards.
 
 import SiteHeader from "@/app/components/SiteHeader";
 import { useEffect, useState } from "react";
@@ -10,12 +10,10 @@ import { BookOpen, CalendarCheck, Crown, Loader2, Sparkles, Star, Swords, Trophy
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 interface Rules {
-  prize: string;
   lesson_xp: number;
   effort_xp?: number;
   chess_daily_xp_cap?: number;
   arena_xp?: { participation: number; win: number; podium: number[] };
-  groups: { key: string; label: string }[];
 }
 
 const card = "rounded-3xl bg-white border border-gray-200 p-5 sm:p-6 shadow-sm";
@@ -40,7 +38,7 @@ export default function XpRulesClient() {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    fetch("/api/leaderboard?period=month")
+    fetch("/api/xp-rules")
       .then((r) => (r.ok ? r.json() : null))
       .then((d: Rules | null) => (d && typeof d.lesson_xp === "number" ? setRules(d) : setFailed(true)))
       .catch(() => setFailed(true));
@@ -60,8 +58,8 @@ export default function XpRulesClient() {
           </h1>
           <p className="text-sm sm:text-base text-gray-600 mt-3 leading-relaxed">
             {zh
-              ? "孩子上課、課堂上努力表現、下棋和參加 Arena 都能賺 XP。XP 代表努力和進步，不能花用，用來在排行榜上和同齡孩子比一比。"
-              : "Kids earn XP for lessons, great effort in class, playing chess and the Arena. XP shows effort and progress. It can't be spent: it's how kids compare with others their age on the leaderboard."}
+              ? "孩子上課、課堂上努力表現、下棋和參加 Arena 都能賺 XP。XP 代表孩子自己的努力和進步，每累積 1,000 XP 還能獲得商店優惠券。"
+              : "Kids earn XP for lessons, great effort in class, playing chess and the Arena. XP shows your child's own effort and progress, and every 1,000 XP earns a store coupon."}
           </p>
         </div>
 
@@ -105,16 +103,14 @@ export default function XpRulesClient() {
               </ul>
             </section>
 
-            {/* Leaderboard */}
+            {/* Good to know */}
             <section className={card}>
               <h2 className="text-sm font-black text-gray-900 inline-flex items-center gap-2">
-                <Trophy size={16} className="text-amber-500" /> {zh ? "排行榜規則" : "Leaderboard rules"}
+                <Sparkles size={16} className="text-amber-500" /> {zh ? "關於 XP" : "Good to know"}
               </h2>
               <ul className="mt-3 flex flex-col gap-2 text-sm text-gray-700 list-disc pl-5">
-                <li>{zh ? "每月 1 日（台北時間）重新開始，所有孩子從零起跑。" : "The board starts over on the 1st of every month (Taipei time), so everyone gets a fresh start."}</li>
-                <li>{zh ? "所有年齡一起排名，不分組。" : "Everyone is on one board: no age groups."}</li>
-                <li>{zh ? "累積總 XP 會一直保留，不會因每月重新開始而消失。" : "Total XP is kept forever. The monthly restart only affects the monthly board."}</li>
-                <li>{zh ? "每位學生都會以全名出現在排行榜上，不會顯示照片。" : "Every student is on the leaderboard by full name: no photo."}</li>
+                <li>{zh ? "累積的 XP 會一直保留。" : "Total XP is kept: it never resets."}</li>
+                <li>{zh ? "孩子的 XP 不會公開，也不會和其他孩子排名。" : "Your child's XP isn't public, and kids aren't ranked against each other."}</li>
               </ul>
               <p className="mt-4 inline-block rounded-full bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1.5">
                 🎁 {zh ? "每累積 1,000 XP，家長可獲得 Artecks 商店 9 折優惠券" : "Every 1,000 XP earns your family a 10% Artecks Store coupon"}
@@ -122,11 +118,11 @@ export default function XpRulesClient() {
             </section>
 
             <div className="flex flex-wrap gap-3">
-              <Link href="/leaderboard" className="rounded-2xl bg-[#13223F] hover:bg-[#1C3157] text-white text-sm font-bold px-5 py-3 inline-flex items-center gap-2">
-                <Trophy size={16} /> {zh ? "看排行榜" : "See the leaderboard"}
+              <Link href="/progress" className="rounded-2xl bg-[#13223F] hover:bg-[#1C3157] text-white text-sm font-bold px-5 py-3 inline-flex items-center gap-2">
+                <Sparkles size={16} /> {zh ? "孩子的 XP" : "Your kids' XP"}
               </Link>
               <Link href="/dashboard" className="rounded-2xl bg-white border border-gray-200 text-gray-900 text-sm font-bold px-5 py-3 inline-flex items-center gap-2">
-                <BookOpen size={16} /> {zh ? "孩子的進度" : "Your kids' progress"}
+                <BookOpen size={16} /> {zh ? "學習總覽" : "Dashboard"}
               </Link>
             </div>
           </>

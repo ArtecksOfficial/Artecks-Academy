@@ -7,7 +7,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowLeftRight, BookOpen, BookOpenCheck, CalendarDays, CalendarPlus, ClipboardList, Home, LayoutDashboard, LogIn, LogOut, Menu, ShoppingBag, Sparkles, Trophy, UserCog, X, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, BookOpen, BookOpenCheck, CalendarDays, CalendarPlus, ClipboardList, Home, LayoutDashboard, LogIn, LogOut, Menu, ShoppingBag, Sparkles, SpellCheck, UserCog, X, type LucideIcon } from "lucide-react";
 import { useAuth } from "./AuthContext";
 import LegalLinks from "./LegalLinks";
 import { getAccessToken } from "@/lib/auth-client";
@@ -64,15 +64,15 @@ export default function MobileNav() {
         ? { href: "/", en: "Home", zh: "首頁", icon: Home }
         : { href: "/bookings/mine", en: "Lessons", zh: "課程", icon: BookOpen },
     kidMode
-      ? { href: "/achievements", en: "XP", zh: "XP", icon: Sparkles }
+      ? { href: "/achievements", en: "Earn XP", zh: "賺 XP", icon: Sparkles }
       : { href: "/book", en: "Book", zh: "預約", icon: CalendarPlus },
     kidMode
-      ? { href: "/leaderboard", en: "Leaderboard", zh: "排行榜", icon: Trophy, primary: true }
+      ? { href: "/progress", en: "My XP", zh: "我的 XP", icon: LayoutDashboard, primary: true }
       : { href: STORE_URL, en: "Store", zh: "商店", icon: ShoppingBag, external: true, primary: true },
     user && !kidMode
       ? { href: "/dashboard", en: "Learning", zh: "學習", icon: LayoutDashboard }
       : user
-        ? { href: "/leaderboard", en: "Me", zh: "我的", icon: LayoutDashboard }
+        ? { href: "/words", en: "Words", zh: "單字", icon: SpellCheck }
         : { href: `/login?next=${encodeURIComponent(path)}`, en: "Log in", zh: "登入", icon: LogIn },
   ];
   const tabs = mode === "coach" ? coachTabs : parentTabs;

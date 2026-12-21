@@ -26,6 +26,12 @@ const webConfig: NextConfig = {
         permanent: false,
       },
       {
+        // The leaderboard was removed (Dec 21 2026). Old LINE messages still link to it.
+        source: "/leaderboard",
+        destination: "/progress",
+        permanent: false,
+      },
+      {
         source: "/bookings",
         destination: "/bookings/mine",
         permanent: true,

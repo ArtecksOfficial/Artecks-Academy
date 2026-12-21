@@ -8,7 +8,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CalendarPlus, CheckCircle2, GraduationCap, Loader2, MailWarning, Trophy, Users } from "lucide-react";
+import { CalendarPlus, CheckCircle2, GraduationCap, Loader2, MailWarning, Sparkles, Users } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 type State = "working" | "ok" | "bad";
@@ -146,8 +146,8 @@ export default function VerifyEmailPage() {
             text={zh ? "連結 LINE 並填寫收款帳戶，才能開始接課。" : "Connect LINE and add your bank account to start taking bookings."}
           />
           <NextStep
-            icon={<Trophy size={16} />}
-            title={zh ? "登上排行榜" : "Climb the leaderboard"}
+            icon={<Sparkles size={16} />}
+            title={zh ? "累積 XP" : "Earn XP"}
             text={zh ? "每堂課都能賺 XP，累積到里程碑還有商店優惠券。" : "Every lesson earns XP, and milestones unlock store coupons."}
           />
         </ul>
