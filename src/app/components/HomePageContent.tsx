@@ -241,7 +241,7 @@ export default function HomePageContent({ sessions, provider }: Props) {
       {/* ── Top: what this is, the offer banners, then the facts ── */}
       <section id="home" className="max-w-5xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
         <p className="text-sm text-[#A07C34] font-semibold">
-          {zh ? "林口 · 台北 · 1–9 年級" : "Linkou & Taipei · Grades 1–9"}
+          {zh ? "林口 · 台北 · 6–12 歲" : "Linkou & Taipei · Ages 6–12"}
         </p>
         <h1 className="mt-2 mb-6 font-serif-tc text-3xl sm:text-5xl leading-tight font-black text-[#13223F] tracking-tight">
           {zh ? "用英文上課，孩子真正愛上學習" : "Classes in English that kids actually love"}
