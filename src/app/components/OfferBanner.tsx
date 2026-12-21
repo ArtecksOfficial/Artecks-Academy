@@ -49,8 +49,8 @@ export default function OfferBanner({ zh, chessFirst = false }: { zh: boolean; c
       title: zh ? "AI 入門組合" : "AI Starter Pack",
       line: <>{zh ? "第一堂 AI 課＋練習本" : "First AI lesson + workbook"} <b className="whitespace-nowrap font-black">NT${(kid?.price_twd ?? pack.offer.price_twd).toLocaleString("en-US")}</b></>,
       note: !kid ? (zh ? `累積 ${pack.offer.coins} 金幣即可解鎖` : `Reach ${pack.offer.coins} coins to unlock it`)
-        : kid.status === "ready" ? (zh ? `📘 ${kid.name} 的練習本準備好了！` : `📘 ${kid.name}'s workbook is ready!`)
-        : kid.status === "claimed" ? (zh ? `✓ 已為 ${kid.name} 領取，練習本準備中` : `✓ Claimed for ${kid.name}. We're getting the workbook`)
+        : kid.status === "ready" ? (zh ? `📅 可以為 ${kid.name} 選擇第一堂課的時間了` : `📅 Pick a time for ${kid.name}'s first lesson`)
+        : kid.status === "claimed" ? (zh ? `✓ 已為 ${kid.name} 領取，我們會用 LINE 通知您` : `✓ Claimed for ${kid.name}. We'll message you on LINE`)
         : kid.status === "unlocked" ? (zh ? `🎉 ${kid.name} 已解鎖！` : `🎉 ${kid.name} has unlocked it!`)
         : (zh ? `${kid.name} 有 ${kid.coins} 金幣，再 ${left} 金幣就能解鎖` : `${kid.name} has ${kid.coins} coins. ${left} more to unlock it`),
       cta: kid?.status === "ready" ? (zh ? "選擇上課時間" : "Pick a time") : kid?.status === "unlocked" ? (zh ? "立即領取" : "Claim it now") : (zh ? "看看內容" : "See what's inside"),
