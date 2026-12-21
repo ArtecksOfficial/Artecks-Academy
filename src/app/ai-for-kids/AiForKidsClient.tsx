@@ -7,6 +7,8 @@
 import SiteHeader from "@/app/components/SiteHeader";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import CoinIcon from "@/app/components/CoinIcon";
+import { STARTER_PACK } from "@/lib/starter-pack";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 const KEY = "ai_for_kids";
@@ -86,6 +88,26 @@ export default function AiForKidsClient() {
                 : "Your child learns to use AI honestly for schoolwork, checks what it says, and builds games and tools of their own with it, all in English."}
           </p>
         </div>
+
+        {price != null && (
+          <section id="starter-pack" className="scroll-mt-20 rounded-3xl bg-[#FFF6D1] border-2 border-[#FFD43B] p-5 sm:p-6">
+            <h2 className="text-xl font-black text-[#13223F]">
+              <CoinIcon /> {zh ? "AI 入門組合" : "AI Starter Pack"}{zh ? "：" : ": "}NT${STARTER_PACK.price_twd.toLocaleString("en-US")}
+            </h2>
+            <ul className="mt-3 flex flex-col gap-1.5 text-sm text-gray-800 list-disc pl-5">
+              <li>{zh ? "包含第一堂一對一 AI 課（60 分鐘）和 AI 練習本" : "Includes the first 1-on-1 AI lesson (60 minutes) and the AI workbook"}</li>
+              <li>{zh ? `孩子累積 ${STARTER_PACK.coins} 金幣即可解鎖。金幣不會被扣除，可以繼續累積` : `Unlocks when your child reaches ${STARTER_PACK.coins} coins. The coins aren't used up, so your child keeps saving`}</li>
+              <li>{zh ? "每位孩子限用一次，兄弟姊妹可各用一次" : "Once per child. Brothers and sisters can each use it once"}</li>
+              <li>{zh ? `在 LINE 領取後，請於 ${STARTER_PACK.days} 天內預約上課` : `Claim it on LINE, then book the lesson within ${STARTER_PACK.days} days`}</li>
+            </ul>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <a href="https://line.me/R/ti/p/@843yqhoa" target="_blank" rel="noopener noreferrer" className="rounded-2xl px-5 py-3 text-sm font-bold text-white bg-[#06C755] hover:bg-[#05b34c] transition-colors">
+                {zh ? "在 LINE 領取" : "Claim on LINE"}
+              </a>
+              <Link href="/progress" className="text-sm font-bold text-[#13223F] underline underline-offset-4">{zh ? "查看孩子的金幣" : "See your child's coins"}</Link>
+            </div>
+          </section>
+        )}
 
         <section className={card}>
           <h2 className="text-sm font-black text-gray-900">{zh ? "上課方式" : "How it works"}</h2>

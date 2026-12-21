@@ -1,7 +1,7 @@
 "use client";
-// The left sidebar is only for signed-in users. Visitors who aren't logged in
-// get the plain top bar and the homepage, no sidebar.
-// While the session is still loading we keep the sidebar if a token is stored,
+// The wide-screen menu (SiteSidebar) is only for signed-in users. Visitors who aren't logged in
+// get the plain top bar and the homepage, no menu panel.
+// While the session is still loading we keep it if a token is stored,
 // so signed-in users don't see it flicker away and back.
 
 import { useEffect, useState } from "react";

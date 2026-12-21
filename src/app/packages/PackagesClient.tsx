@@ -254,7 +254,7 @@ export default function PackagesClient() {
         </div>
         {/* How to earn — hidden while the academy is XP-only */}
         {GEMS_ENABLED && (
-          <section className="rounded-3xl bg-white border border-gray-200 p-5 shadow-sm lg:sticky lg:top-6">
+          <section className="rounded-3xl bg-white border border-gray-200 p-5 shadow-sm lg:sticky lg:top-20">
             <h2 className="text-sm font-black text-gray-900 inline-flex items-center gap-2"><Gem size={15} className="text-[#A07C34]" /> {t("pkgEarnTitle")}</h2>
             <ul className="mt-3 flex flex-col gap-1.5 text-sm text-gray-700">
               {(["pkgEarn2", "pkgEarn3", "pkgEarn4"] as DictionaryKey[]).map((k) => (
