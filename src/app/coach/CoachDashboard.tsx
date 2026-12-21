@@ -536,8 +536,8 @@ function StudentRow({
           {canMarkAbsent && (
             <button
               onClick={() => {
-                if (confirm(zh ? `${st.student_name} 沒有來上課？（課程仍計入您的薪資，孩子不會獲得上課 XP）`
-                               : `${st.student_name} didn't come? (You're still paid for the lesson; no lesson XP for the child.)`)) onAbsent(st.id);
+                if (confirm(zh ? `${st.student_name} 沒有來上課？（課程仍計入您的薪資，孩子不會獲得上課金幣）`
+                               : `${st.student_name} didn't come? (You're still paid for the lesson; no lesson coins for the child.)`)) onAbsent(st.id);
               }}
               className="text-xs font-semibold text-red-600 hover:text-red-500 px-2 py-1.5"
             >

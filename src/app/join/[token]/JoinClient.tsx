@@ -4,6 +4,7 @@
 // 13–17-year-old's own account): if the token is not a family invite we look
 // it up as a teen link and show TeenLinkJoin instead.
 
+import CoinIcon from "@/app/components/CoinIcon";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -94,15 +95,15 @@ export default function JoinClient({ token }: { token: string }) {
               </h1>
               <p className="text-sm text-gray-600 mt-3 leading-relaxed">
                 {zh
-                  ? "我們已為您的孩子準備好帳戶，包含過去上課累積的經驗值。登入後即可查看孩子的 XP、課程與寶石。"
-                  : "Your kids' profiles are ready, with XP for the lessons they've already taken. Log in to see their XP, your lessons and your gems."}
+                  ? "我們已為您的孩子準備好帳戶，包含過去上課累積的金幣。登入後即可查看孩子的金幣、課程與寶石。"
+                  : "Your kids' profiles are ready, with coins for the lessons they've already taken. Log in to see their coins, your lessons and your gems."}
               </p>
             </div>
 
             {inv.claimed && !inv.claimed_by_me ? (
               <p className="rounded-2xl bg-white border border-[#E2DDD2] p-5 text-sm text-gray-700">
                 {zh ? "這個邀請已經使用過了。如果是您本人，請登入原本的帳號。" : "This invite has already been used. If that was you, log in with the same account."}
-                <Link href="/progress" className="block mt-3 font-bold text-[#A07C34]">{zh ? "查看孩子的 XP →" : "See your kids' XP →"}</Link>
+                <Link href="/progress" className="block mt-3 font-bold text-[#A07C34]">{zh ? "查看孩子的金幣 →" : "See your kids' coins →"}</Link>
               </p>
             ) : (
               <section className="rounded-3xl bg-white border border-[#E2DDD2] p-5 flex flex-col gap-4">
@@ -110,7 +111,7 @@ export default function JoinClient({ token }: { token: string }) {
                   <div key={k.id} className="rounded-2xl bg-[#F6F4EF] p-4 flex flex-col gap-3">
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-bold text-[#13223F]">{k.first_name} · {k.age}</span>
-                      {k.past_xp > 0 && <span className="text-sm font-black text-[#A07C34] tabular-nums">⚡ {k.past_xp.toLocaleString()} XP</span>}
+                      {k.past_xp > 0 && <span className="text-sm font-black text-[#A07C34] tabular-nums"><CoinIcon /> {k.past_xp.toLocaleString()} {zh ? "金幣" : "coins"}</span>}
                     </div>
                   </div>
                 ))}
@@ -125,7 +126,7 @@ export default function JoinClient({ token }: { token: string }) {
                 ) : user ? (
                   <button type="button" onClick={claim} disabled={busy}
                     className="rounded-xl bg-[#0E1E3A] hover:bg-[#1C3157] disabled:opacity-60 text-white text-sm font-bold py-3">
-                    {busy ? "…" : zh ? "完成，查看孩子的 XP" : "Done — show me my kids' XP"}
+                    {busy ? "…" : zh ? "完成，查看孩子的金幣" : "Done — show me my kids' coins"}
                   </button>
                 ) : null}
                 {err && <p role="alert" className="text-xs text-red-600">{err}</p>}

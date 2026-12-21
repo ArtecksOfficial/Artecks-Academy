@@ -20,7 +20,7 @@ export const GROUPS: Group[] = [
       { href: "/dashboard", en: "Dashboard", zh: "學習總覽", icon: LayoutDashboard, guardianOnly: true },
       { href: "/bookings/mine", en: "My kids' lessons", zh: "孩子的課程", icon: BookOpen, guardianOnly: true },
       // Not guardianOnly: a kid login sees its own XP here.
-      { href: "/progress", en: "XP progress", zh: "XP 進度", icon: Star },
+      { href: "/progress", en: "Coins", zh: "金幣", icon: Star },
       // Not guardianOnly: a kid login practises its own words here.
       { href: "/words", en: "English words", zh: "英文單字", icon: SpellCheck },
     ],
@@ -32,7 +32,7 @@ export const GROUPS: Group[] = [
       { href: "/coaches", en: "Coaches & programs", zh: "教練與課程", icon: Users, guestOnly: true },
       { href: "/book", en: "Book a lesson", zh: "預約課程", icon: CalendarPlus, guardianOnly: true },
       ...(PACKAGES_ENABLED ? [{ href: "/packages", en: "Lesson packages", zh: "課程套票", icon: Package, guardianOnly: true }] : []),
-      ...(ACHIEVEMENTS_ENABLED ? [] : [{ href: "/achievements", en: "How XP works", zh: "XP 怎麼賺", icon: Sparkles }]),
+      ...(ACHIEVEMENTS_ENABLED ? [] : [{ href: "/achievements", en: "How coins work", zh: "金幣怎麼賺", icon: Sparkles }]),
     ],
   },
   {

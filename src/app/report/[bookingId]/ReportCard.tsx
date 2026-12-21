@@ -245,14 +245,6 @@ export default function ReportCard({
                       {t("xpAwarded")}
                     </p>
                   </div>
-                  <div className="flex-1 rounded-xl bg-white/15 px-4 py-3 text-center">
-                    <p className="text-2xl font-black text-yellow-300">
-                      +{report?.coins_awarded ?? 30}
-                    </p>
-                    <p className="text-xs text-[#E7C98A] font-semibold mt-0.5">
-                      {t("coinsAwarded")}
-                    </p>
-                  </div>
                 </div>
 
                 {artecksAccountId && (

@@ -117,8 +117,8 @@ export default function WordsClient() {
           </h1>
           <p className="text-sm sm:text-base text-gray-600 mt-3 leading-relaxed">
             {zh
-              ? `老師每堂課後會加入新學到的單字。每天練習幾分鐘：記住一個單字 +${rules.remembered_xp} XP，在課堂上用出來再 +${rules.used_xp} XP。`
-              : `After each lesson the teacher adds the new words. Practise a few minutes a day: +${rules.remembered_xp} XP for each word remembered, +${rules.used_xp} XP more when it's used in class.`}
+              ? `老師每堂課後會加入新學到的單字。每天練習幾分鐘：記住一個單字 +${rules.remembered_xp} 金幣，在課堂上用出來再 +${rules.used_xp} 金幣。`
+              : `After each lesson the teacher adds the new words. Practise a few minutes a day: +${rules.remembered_xp} coins for each word remembered, +${rules.used_xp} coins more when it's used in class.`}
           </p>
         </div>
 
@@ -284,7 +284,7 @@ export function Practice({ kidId, name, zh, rules, words, onDone, limit, onAnswe
         {score.done > 0 && (
           <p className="text-sm text-gray-600">
             {zh ? `答對 ${score.right} / ${score.done} 題` : `${score.right} of ${score.done} right`}
-            {score.xp > 0 && <b className="ml-2 text-[#A07C34]">+{score.xp} XP</b>}
+            {score.xp > 0 && <b className="ml-2 text-[#A07C34]">+{score.xp} {zh ? "金幣" : "coins"}</b>}
           </p>
         )}
         <button type="button" onClick={onDone} className="rounded-xl bg-[#13223F] px-5 py-2.5 text-sm font-bold text-white">
@@ -366,7 +366,7 @@ export function Practice({ kidId, name, zh, rules, words, onDone, limit, onAnswe
           {result.meaning && <p className="text-sm text-gray-600">{result.meaning}</p>}
           {result.xp > 0 && (
             <p className="mt-2 text-sm font-black text-[#A07C34]">
-              {zh ? `記住這個單字了！+${result.xp} XP` : `Word remembered! +${result.xp} XP`}
+              {zh ? `記住這個單字了！+${result.xp} 金幣` : `Word remembered! +${result.xp} coins`}
             </p>
           )}
           <button type="button" onClick={next} autoFocus className="mt-3 rounded-xl bg-[#13223F] px-5 py-2.5 text-sm font-bold text-white">
@@ -390,7 +390,7 @@ function ReadyToTick({ words, zh, rules, onTicked }: { words: ReadyWord[]; zh: b
     const r = await api<{ detail?: string }>(`coach/words/${w.id}/used`, { method: "POST", body: "{}" });
     setBusy(null);
     if (r.ok) {
-      setNote(zh ? `已勾選「${w.text}」，${w.student_name} +${rules.used_xp} XP` : `Ticked “${w.text}”: ${w.student_name} +${rules.used_xp} XP`);
+      setNote(zh ? `已勾選「${w.text}」，${w.student_name} +${rules.used_xp} 金幣` : `Ticked “${w.text}”: ${w.student_name} +${rules.used_xp} coins`);
       onTicked();
     } else {
       setNote(zh ? "沒有勾選成功，請再試一次。" : "Couldn't tick that word. Please try again.");
@@ -401,7 +401,7 @@ function ReadyToTick({ words, zh, rules, onTicked }: { words: ReadyWord[]; zh: b
     <section className={card}>
       <h2 className="text-sm font-black text-[#13223F]">{zh ? "課堂上用出來的單字" : "Words used in class"}</h2>
       <p className="mt-1 text-xs text-gray-600">
-        {zh ? `孩子已記住這些單字。上課時用出來就勾選：+${rules.used_xp} XP。` : `The child has remembered these. Tick each one they used in class: +${rules.used_xp} XP.`}
+        {zh ? `孩子已記住這些單字。上課時用出來就勾選：+${rules.used_xp} 金幣。` : `The child has remembered these. Tick each one they used in class: +${rules.used_xp} coins.`}
       </p>
       <ul className="mt-3 flex flex-wrap gap-2">
         {words.map((w) => (

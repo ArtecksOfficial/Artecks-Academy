@@ -7,6 +7,7 @@
 // takes over; on `lg` and up SiteHeader hides and the page is shifted right
 // by the sidebar's width (see globals.css, --sidebar-w).
 
+import CoinIcon from "@/app/components/CoinIcon";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -141,7 +142,7 @@ export default function SiteSidebar() {
             </div>
             {wallet && (
               <div className="grid grid-cols-2 gap-2 text-xs font-bold">
-                <span className="rounded-lg bg-white/5 px-2.5 py-2 text-center" title={zh ? "我的經驗值" : "My XP"}>⚡ {wallet.xp.toLocaleString()} XP</span>
+                <span className="rounded-lg bg-white/5 px-2.5 py-2 text-center" title={zh ? "我的金幣" : "My coins"}><CoinIcon /> {wallet.xp.toLocaleString()} {zh ? "金幣" : "coins"}</span>
                 <a href="https://store.artecks.com/coupons" className="rounded-lg bg-white/5 px-2.5 py-2 text-center text-[#E7C98A] hover:bg-white/10" title={zh ? "可用的商店折扣券" : "Store coupons you can use"}>
                   🎟 {wallet.coupons.toLocaleString()}
                 </a>
