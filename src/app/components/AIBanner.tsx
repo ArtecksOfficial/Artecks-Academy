@@ -1,5 +1,5 @@
 "use client";
-// ─── AI for kids banner (Dec 2026) — for parents who aren't signed in ─────────
+// ─── AI for kids banner (Dec 2026) — on the coaches page ─────────
 // Same navy + gold as the brochure banner. It only appears once AI for kids can
 // actually be booked (the backend lists it in /api/slots?subjects=1), so it never
 // advertises a class nobody can book. Shows the founding-family price while

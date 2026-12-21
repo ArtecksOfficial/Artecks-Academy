@@ -5,7 +5,7 @@ export const STARTER_PACK = { price_twd: 1190, coins: 500, days: 30, ages: [9, 1
 
 export const AI_SUBJECT = "ai_for_kids";
 
-/** The pack is only shown while the AI class can be booked, like AIBanner. */
+/** The pack is only shown while the AI class can be booked. */
 export async function aiClassOpen(): Promise<boolean> {
   try {
     const list: { key: string }[] = await fetch("/api/slots?subjects=1").then((r) => r.json());
