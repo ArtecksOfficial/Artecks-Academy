@@ -38,20 +38,21 @@ export default function OfferBanner({ zh, chessFirst = false }: { zh: boolean; c
 
   const artCls = "h-36 w-28 shrink-0 self-end sm:h-52 sm:w-60";
   const kid = pack ? packKid(pack.kids) : null;
-  const unlocked = kid?.status === "unlocked";
   const left = pack && kid ? pack.offer.coins - kid.coins : 0;
   // Families whose children have all had the pack don't need it advertised.
   const showPack = !!pack && !(pack.kids.length > 0 && !kid && pack.kids.some((k) => k.status === "used"));
   const slides: Slide[] = [
     ...(pack && showPack ? [{
-      key: "ai", href: kid && unlocked ? packBookUrl(kid) : "/ai-for-kids#starter-pack", cls: "bg-[#FFD43B] text-[#13223F]", btn: "bg-[#13223F] text-white",
+      key: "ai", href: kid?.status === "ready" ? packBookUrl(kid) : "/ai-for-kids#starter-pack", cls: "bg-[#FFD43B] text-[#13223F]", btn: "bg-[#13223F] text-white",
       kicker: zh ? "AI 兒童課程 · 9–12 歲" : "AI for kids · Ages 9–12",
       title: zh ? "AI 入門組合" : "AI Starter Pack",
-      line: <>{zh ? "第一堂 AI 課＋練習本" : "First AI lesson + workbook"} <b className="whitespace-nowrap font-black">NT${pack.offer.price_twd.toLocaleString("en-US")}</b></>,
+      line: <>{zh ? "第一堂 AI 課＋練習本" : "First AI lesson + workbook"} <b className="whitespace-nowrap font-black">NT${(kid?.price_twd ?? pack.offer.price_twd).toLocaleString("en-US")}</b></>,
       note: !kid ? (zh ? `累積 ${pack.offer.coins} 金幣即可解鎖` : `Reach ${pack.offer.coins} coins to unlock it`)
-        : unlocked ? (zh ? `🎉 ${kid.name} 已解鎖！` : `🎉 ${kid.name} has unlocked it!`)
+        : kid.status === "ready" ? (zh ? `📘 ${kid.name} 的練習本準備好了！` : `📘 ${kid.name}'s workbook is ready!`)
+        : kid.status === "claimed" ? (zh ? `✓ 已為 ${kid.name} 領取，練習本準備中` : `✓ Claimed for ${kid.name}. We're getting the workbook`)
+        : kid.status === "unlocked" ? (zh ? `🎉 ${kid.name} 已解鎖！` : `🎉 ${kid.name} has unlocked it!`)
         : (zh ? `${kid.name} 有 ${kid.coins} 金幣，再 ${left} 金幣就能解鎖` : `${kid.name} has ${kid.coins} coins. ${left} more to unlock it`),
-      cta: unlocked ? (zh ? "立即領取" : "Claim it now") : (zh ? "看看內容" : "See what's inside"),
+      cta: kid?.status === "ready" ? (zh ? "選擇上課時間" : "Pick a time") : kid?.status === "unlocked" ? (zh ? "立即領取" : "Claim it now") : (zh ? "看看內容" : "See what's inside"),
       art: <Robot className={artCls} />,
     }] : []),
     {

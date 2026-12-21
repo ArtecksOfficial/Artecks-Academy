@@ -98,7 +98,7 @@ export default function BookPage() {
   const [pending, setPending] = useState<{ start: string } | null>(null);
   const [ref, setRef] = useState("");
   const { user, isLoading } = useAuth();
-  // /book?subject=ai_for_kids&pack=57: this lesson is that child's AI Starter Pack.
+  // /book?subject=ai_for_kids&pack=57: this lesson is that child's AI Starter Pack (once the workbook is ready).
   const [packWanted, setPackWanted] = useState(false);
   const [pack, setPack] = useState<{ kid: PackKid; price: number } | null>(null);
   const [packError, setPackError] = useState(false);
@@ -119,8 +119,8 @@ export default function BookPage() {
     if (!id || isLoading) return;
     setPackWanted(true);
     loadPack().then((p) => {
-      const kid = p?.kids.find((k) => k.id === id && k.status === "unlocked");
-      setPack(p && kid ? { kid, price: p.offer.price_twd } : null);
+      const kid = p?.kids.find((k) => k.id === id && k.status === "ready");
+      setPack(p && kid ? { kid, price: kid.price_twd } : null);
       setPackError(!kid);
     });
   }, [user, isLoading]);

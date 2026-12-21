@@ -5,13 +5,15 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import CoinIcon from "@/app/components/CoinIcon";
 import { useAuth } from "@/app/components/AuthContext";
-import { loadPack, packBookUrl, type Pack } from "@/lib/starter-pack";
+import { claimPack, loadPack, packBookUrl, type Pack, type PackKid } from "@/lib/starter-pack";
 
 const btn = "inline-block rounded-2xl bg-[#13223F] px-5 py-3 text-center text-sm font-bold text-white hover:bg-[#1C3157] transition-colors";
 
 export default function StarterPackCard({ zh }: { zh: boolean }) {
   const { user, isLoading } = useAuth();
   const [pack, setPack] = useState<Pack | null>(null);
+  const [busy, setBusy] = useState<number | null>(null);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (isLoading) return;
     let alive = true;
@@ -25,6 +27,12 @@ export default function StarterPackCard({ zh }: { zh: boolean }) {
     });
     return () => { alive = false; };
   }, [user, isLoading]);
+  async function claim(k: PackKid) {
+    setBusy(k.id); setFailed(false);
+    const p = await claimPack(k);
+    if (p) setPack(p); else setFailed(true);
+    setBusy(null);
+  }
   if (!pack) return null;
 
   const { offer, kids } = pack;
@@ -40,6 +48,7 @@ export default function StarterPackCard({ zh }: { zh: boolean }) {
         <li>{zh ? "包含第一堂一對一 AI 課（60 分鐘）和 AI 練習本" : "Includes the first 1-on-1 AI lesson (60 minutes) and the AI workbook"}</li>
         <li>{zh ? `孩子累積 ${offer.coins} 金幣即可解鎖。金幣不會被扣除，可以繼續累積` : `Unlocks when your child reaches ${offer.coins} coins. The coins aren't used up, so your child keeps saving`}</li>
         <li>{zh ? "每位孩子限用一次，兄弟姊妹可各用一次" : "Once per child. Brothers and sisters can each use it once"}</li>
+        <li>{zh ? "先領取。練習本準備好後，我們會用 LINE 通知您選擇上課時間，之後才付款" : "Claim it first. When the workbook is ready, we message you on LINE to pick a time. You pay after that"}</li>
       </ul>
 
       {!user ? (
@@ -59,7 +68,16 @@ export default function StarterPackCard({ zh }: { zh: boolean }) {
                 <span className="ml-2 whitespace-nowrap"><CoinIcon /> {k.coins.toLocaleString("en-US")} {zh ? "金幣" : "coins"}</span>
               </p>
               {k.status === "unlocked" ? (
-                <Link href={packBookUrl(k)} className={btn}>{zh ? `為 ${k.name} 領取並選時間` : `Claim for ${k.name} and pick a time`}</Link>
+                <button type="button" onClick={() => claim(k)} disabled={busy !== null} className={`${btn} disabled:opacity-60`}>
+                  {busy === k.id ? "…" : zh ? `為 ${k.name} 領取` : `Claim for ${k.name}`}
+                </button>
+              ) : k.status === "ready" ? (
+                <Link href={packBookUrl(k)} className={btn}>{zh ? "選擇上課時間" : "Pick a time"}</Link>
+              ) : k.status === "claimed" ? (
+                <p role="status" className="w-full text-sm text-[#13223F]">
+                  <b>{zh ? "✓ 已領取！" : "✓ Claimed!"}</b>{" "}
+                  {zh ? "我們正在準備練習本，準備好後會用 LINE 通知您選擇時間。" : "We're getting the workbook. We'll message you on LINE when it's ready, so you can pick a time."}
+                </p>
               ) : (
                 <p className="text-sm font-semibold text-gray-600">
                   {k.status === "used" ? (zh ? "✓ 已使用" : "✓ Already used")
@@ -71,6 +89,7 @@ export default function StarterPackCard({ zh }: { zh: boolean }) {
           ))}
         </ul>
       )}
+      {failed && <p role="alert" className="mt-3 text-sm font-semibold text-red-700">{zh ? "領取失敗，請再試一次。" : "That didn't work. Please try again."}</p>}
     </section>
   );
 }
