@@ -7,6 +7,7 @@ import LegalLinks from "@/app/components/LegalLinks";
 import LineLoginButton from "@/app/components/LineLoginButton";
 import GoogleLoginButton, { GoogleProvider } from "@/app/components/GoogleLoginButton";
 import { saveAuth } from "@/lib/auth-client";
+import { afterLogin } from "@/lib/after-login";
 import { IS_NATIVE_BUILD } from "@/lib/platform";
 
 type Step = "form" | "check-email";
@@ -55,8 +56,7 @@ export default function SignupPage() {
   }, []);
 
   function nextPath() {
-    const next = new URLSearchParams(window.location.search).get("next") ?? "";
-    return next.startsWith("/") && !next.startsWith("//") ? next : "/";
+    return afterLogin(new URLSearchParams(window.location.search).get("next"));
   }
 
   async function handleGoogle(accessToken: string) {

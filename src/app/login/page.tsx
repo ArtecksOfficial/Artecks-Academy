@@ -7,6 +7,7 @@ import { useAuth } from "@/app/components/AuthContext";
 import LineLoginButton from "@/app/components/LineLoginButton";
 import GoogleLoginButton, { GoogleProvider } from "@/app/components/GoogleLoginButton";
 import { saveAuth } from "@/lib/auth-client";
+import { afterLogin } from "@/lib/after-login";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 export default function LoginPage() {
@@ -41,7 +42,7 @@ export default function LoginPage() {
     if (result.ok) {
       // Only same-site relative paths, e.g. /login?next=/coach
       const next = new URLSearchParams(window.location.search).get("next") ?? "";
-      router.push(next.startsWith("/") && !next.startsWith("//") ? next : "/");
+      router.push(afterLogin(next));
     } else {
       setUnverified(/verif/i.test(result.error ?? ""));
       setError(zh
@@ -62,7 +63,7 @@ export default function LoginPage() {
     if (res?.ok && d.access && d.refresh && d.user) {
       saveAuth(d.access, d.refresh, d.user);
       const next = new URLSearchParams(window.location.search).get("next") ?? "";
-      window.location.assign(next.startsWith("/") && !next.startsWith("//") ? next : "/");
+      window.location.assign(afterLogin(next));
       return;
     }
     setLoading(false);

@@ -9,7 +9,7 @@ import Link from "next/link";
 import { BookOpen, CalendarClock, Gift, Loader2, Package, Sparkles, Swords, Ticket, Trophy } from "lucide-react";
 import SiteHeader from "@/app/components/SiteHeader";
 import OfferBanner from "@/app/components/OfferBanner";
-import LineLoginButton from "@/app/components/LineLoginButton";
+import LoginCard from "@/app/components/LoginCard";
 import PackageTracker, { TrackerPackage } from "@/app/components/PackageTracker";
 import { useAuth } from "@/app/components/AuthContext";
 import { authHeaders } from "@/lib/auth-client";
@@ -93,11 +93,10 @@ export default function DashboardClient() {
         {isLoading ? (
           <Loader2 className="animate-spin text-gray-300" />
         ) : !user ? (
-          <section className={`${card} max-w-md flex flex-col gap-4`}>
-            <p className="text-sm text-gray-700">{zh ? "登入後即可查看孩子的學習進度。" : "Log in to see your kids' progress."}</p>
-            <LineLoginButton next="/dashboard" label={zh ? "使用 LINE 登入" : "Continue with LINE"} />
-            <Link href="/login?next=/dashboard" className="text-center text-sm font-bold text-[#A07C34]">{zh ? "用 Email 登入" : "Log in with email"}</Link>
-          </section>
+          <>
+            <OfferBanner zh={zh} chessFirst />
+            <LoginCard />
+          </>
         ) : kidMode ? (
           <p className={`${card} text-sm text-gray-700`}>
             {zh ? "這台裝置目前是兒童模式。家長輸入 PIN 離開後即可查看學習總覽。" : "This device is in Kid Mode. Parents can see the dashboard after leaving Kid Mode with their PIN."}
