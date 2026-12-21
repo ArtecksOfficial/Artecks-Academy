@@ -6,11 +6,13 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { PACKAGES_ENABLED } from "@/lib/features";
+import { useOneOnOnePrice } from "@/lib/prices";
 
 const GOLD = "#C9A35F";
 
+// {p1} = the 1-on-1 price today (lib/prices.ts).
 export const PROGRAMS = [
-  { icon: "♟\uFE0E", title: { en: "Private coaching", zh: "一對一" }, fmt: "1-on-1", price: { en: "from NT$1,200", zh: "NT$1,200 起" } },
+  { icon: "♟\uFE0E", title: { en: "Private coaching", zh: "一對一" }, fmt: "1-on-1", price: { en: "from NT${p1}", zh: "NT${p1} 起" } },
   { icon: "♞", title: { en: "Paired lessons", zh: "一對二" }, fmt: "1-on-2", price: { en: "from NT$1,000 each", zh: "每人 NT$1,000 起" } },
   { icon: "♜", title: { en: "Small-group classes", zh: "小班團體課" }, fmt: { en: "3+ kids", zh: "3 人以上" }, price: { en: "from NT$800 each", zh: "每人 NT$800 起" } },
 ] as const;
@@ -40,6 +42,7 @@ function Title({ kicker, gold, rest }: { kicker?: string; gold: string; rest: st
 
 export default function BrochureBanner({ locale }: { locale: string }) {
   const l: L = locale === "zh" ? "zh" : "en";
+  const oneOnOne = useOneOnOnePrice();
   const [page, setPage] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(false);
@@ -79,7 +82,7 @@ export default function BrochureBanner({ locale }: { locale: string }) {
                   <p className="font-black text-base sm:text-lg">{tx(p.title, l)}</p>
                   <p className="text-xs font-semibold text-slate-300">{tx(p.fmt, l)}</p>
                 </div>
-                <p className="font-black text-sm sm:text-base text-right" style={{ color: GOLD }}>{tx(p.price, l)}</p>
+                <p className="font-black text-sm sm:text-base text-right" style={{ color: GOLD }}>{tx(p.price, l).replace("{p1}", oneOnOne)}</p>
               </div>
             ))}
           </div>

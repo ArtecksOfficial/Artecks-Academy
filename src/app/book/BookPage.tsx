@@ -24,7 +24,7 @@ interface SlotResp {
   max_gems?: number;
   gem_value_twd?: number;
   coaches: { id: number; name: string; title: string; price_twd?: number }[];
-  slots: { start: string; end: string }[];
+  slots: { start: string; end: string; price_twd?: number }[];
   // First chess lesson of a first-time family is a trial; first_time is null for guests.
   trial_price_twd?: number | null;
   first_time?: boolean | null;
@@ -83,13 +83,19 @@ export default function BookPage() {
   const [subject, setSubject] = useState("chess");
   const [areas, setAreas] = useState<string[] | null>(null);
   const [area, setArea] = useState<string>("");
-  const [data, setData] = useState<SlotResp | null>(null);
+  const [resp, setData] = useState<SlotResp | null>(null);
   // Parents pick the coach; each coach's calendar is shown on its own.
   const [coachList, setCoachList] = useState<SlotResp["coaches"]>([]);
   const [coach, setCoach] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [day, setDay] = useState<string>("");
   const [slot, setSlot] = useState<string>("");
+  // Each time has its own price: 1-on-1 goes up for lessons from Jan 1 2027. `data` carries the
+  // price of the picked time, or of the open day before one is picked.
+  const data = useMemo(() => {
+    const at = resp?.slots?.find((s) => s.start === slot) ?? resp?.slots?.find((s) => tpeDayKey(s.start) === day);
+    return resp && at?.price_twd != null ? { ...resp, price_twd: at.price_twd } : resp;
+  }, [resp, slot, day]);
   const [contactMethod, setContactMethod] = useState<ContactMethod>("line");
   const [level, setLevel] = useState("beginner");
   const [sending, setSending] = useState(false);

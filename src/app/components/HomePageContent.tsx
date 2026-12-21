@@ -11,6 +11,7 @@ import { ChevronDown, GraduationCap } from "lucide-react";
 import SiteHeader from "@/app/components/SiteHeader";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import type { DictionaryKey } from "@/lib/i18n/dictionaries";
+import { useOneOnOnePrice } from "@/lib/prices";
 import { TEACH_URL } from "@/lib/teach";
 import { useAuth } from "./AuthContext";
 import { PROGRAMS, WHY } from "./BrochureBanner";
@@ -96,6 +97,7 @@ function FaqItem({ q, a }: { q: string; a: string }) {
 export default function HomePageContent() {
   const { locale, t } = useLanguage();
   const { user } = useAuth();
+  const oneOnOne = useOneOnOnePrice();
   const zh = locale === "zh";
   const l = zh ? "zh" : "en";
   const tx = (v: string | { en: string; zh: string }) => (typeof v === "string" ? v : v[l]);
@@ -134,7 +136,7 @@ export default function HomePageContent() {
               <li key={p.title.en} className="rounded-2xl bg-[#F6F4EF] px-4 py-3">
                 <p className="font-bold text-[#13223F]">{tx(p.title)}</p>
                 <p className="text-xs text-[#5B6478]">{tx(p.fmt)}</p>
-                <p className="mt-2 font-black text-[#13223F]">{tx(p.price)}</p>
+                <p className="mt-2 font-black text-[#13223F]">{tx(p.price).replace("{p1}", oneOnOne)}</p>
               </li>
             ))}
           </ul>
@@ -186,7 +188,7 @@ export default function HomePageContent() {
         <Card id="faq" title={t("faqTitle")} sub={t("faqSub")}>
           <div className="flex flex-col gap-3">
             {[1, 2, 3, 4, 5, 6].map((n) => (
-              <FaqItem key={n} q={t(`faq${n}Q` as DictionaryKey)} a={t(`faq${n}A` as DictionaryKey)} />
+              <FaqItem key={n} q={t(`faq${n}Q` as DictionaryKey)} a={t(`faq${n}A` as DictionaryKey).replace("{p1}", oneOnOne)} />
             ))}
           </div>
         </Card>
