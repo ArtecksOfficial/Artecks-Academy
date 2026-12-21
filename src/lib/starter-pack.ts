@@ -1,6 +1,7 @@
 // AI Starter Pack: the first AI lesson plus the workbook at one price. Reaching `coins`
-// unlocks it; the coins are kept, not spent. Once per child. The parent claims it, we get the
-// workbook, then they pick a time. The server decides the price, who can use it and whether
+// unlocks it; the coins are kept, not spent. Once per child. The parent claims it with the child's
+// English level (that and the age decide the workbook), then picks a time: right away while we have that
+// workbook, otherwise once it arrives. The server decides the price, who can use it and whether
 // it is on (apps/academy/starter_pack.py).
 import { authHeaders } from "@/lib/auth-client";
 
@@ -22,8 +23,10 @@ async function request(init: RequestInit): Promise<Pack | null> {
 export const loadPack = () => request({ headers: authHeaders() });
 
 /** Claims the pack for one child. Returns the updated list, or null if it didn't work. */
-export const claimPack = (kid: PackKid) => request({
-  method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() }, body: JSON.stringify({ student: kid.id }),
+export type English = "beginner" | "ok" | "strong";
+
+export const claimPack = (kid: PackKid, english: English) => request({
+  method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() }, body: JSON.stringify({ student: kid.id, english }),
 });
 
 export const packBookUrl = (kid: PackKid) => `/book?subject=ai_for_kids&pack=${kid.id}`;
