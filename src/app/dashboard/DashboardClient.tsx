@@ -107,7 +107,7 @@ export default function DashboardClient() {
           <p role="alert" className={`${card} text-sm text-red-700`}>{zh ? "目前無法載入，請稍後再試。" : "We couldn't load this right now. Please try again in a moment."}</p>
         ) : (
           <>
-            <OfferBanner zh={zh} kids={data.kids.map((k) => ({ name: k.first_name, age: k.age, coins: k.xp_total }))} />
+            <OfferBanner zh={zh} />
 
             {/* Family at a glance */}
             <section className={`grid grid-cols-2 gap-3 ${PACKAGES_ENABLED ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>

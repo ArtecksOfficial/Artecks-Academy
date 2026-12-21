@@ -11,35 +11,49 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import CoinIcon from "./CoinIcon";
-import { aiClassOpen, packProgress, STARTER_PACK, type PackKid } from "@/lib/starter-pack";
+import { useAuth } from "./AuthContext";
+import { loadPack, packBookUrl, packKid, type Pack } from "@/lib/starter-pack";
 
 const INTERVAL_MS = 7000;
 
 interface Slide { key: string; href: string; cls: string; btn: string; kicker: string; title: string; line: ReactNode; note: string; cta: string; art: ReactNode }
 
-export default function OfferBanner({ zh, kids = [], chessFirst = false }: { zh: boolean; kids?: PackKid[]; chessFirst?: boolean }) {
-  const [ai, setAi] = useState<boolean | null>(null); // null = still checking
+export default function OfferBanner({ zh, chessFirst = false }: { zh: boolean; chessFirst?: boolean }) {
+  const { user, isLoading } = useAuth();
+  const [pack, setPack] = useState<Pack | null | undefined>(undefined); // undefined = still checking
   const [page, setPage] = useState(0);
   const [held, setHeld] = useState(false);
   const [stopped, setStopped] = useState(false);
   const touchX = useRef<number | null>(null);
 
   useEffect(() => {
+    if (isLoading) return;
     let alive = true;
-    aiClassOpen().then((ok) => { if (alive) setAi(ok); });
-    try { if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setStopped(true); } catch { /* old browsers */ }
+    loadPack().then((p) => { if (alive) setPack(p); });
     return () => { alive = false; };
+  }, [user, isLoading]);
+
+  useEffect(() => {
+    try { if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setStopped(true); } catch { /* old browsers */ }
   }, []);
 
   const artCls = "h-36 w-28 shrink-0 self-end sm:h-52 sm:w-60";
+  const kid = pack ? packKid(pack.kids) : null;
+  const left = pack && kid ? pack.offer.coins - kid.coins : 0;
+  // Families whose children have all had the pack don't need it advertised.
+  const showPack = !!pack && !(pack.kids.length > 0 && !kid && pack.kids.some((k) => k.status === "used"));
   const slides: Slide[] = [
-    ...(ai ? [{
-      key: "ai", href: "/ai-for-kids#starter-pack", cls: "bg-[#FFD43B] text-[#13223F]", btn: "bg-[#13223F] text-white",
+    ...(pack && showPack ? [{
+      key: "ai", href: kid?.status === "ready" ? packBookUrl(kid) : "/ai-for-kids#starter-pack", cls: "bg-[#FFD43B] text-[#13223F]", btn: "bg-[#13223F] text-white",
       kicker: zh ? "AI 兒童課程 · 9–12 歲" : "AI for kids · Ages 9–12",
       title: zh ? "AI 入門組合" : "AI Starter Pack",
-      line: <>{zh ? "第一堂 AI 課＋練習本" : "First AI lesson + workbook"} <b className="whitespace-nowrap font-black">NT${STARTER_PACK.price_twd.toLocaleString("en-US")}</b></>,
-      note: packProgress(kids, zh) ?? (zh ? `累積 ${STARTER_PACK.coins} 金幣即可解鎖` : `Reach ${STARTER_PACK.coins} coins to unlock it`),
-      cta: zh ? "看看內容" : "See what's inside",
+      line: <>{zh ? "第一堂 AI 課＋練習本" : "First AI lesson + workbook"} <b className="whitespace-nowrap font-black">NT${(kid?.price_twd ?? pack.offer.price_twd).toLocaleString("en-US")}</b></>,
+      note: !kid ? (zh ? `累積 ${pack.offer.coins} 金幣即可解鎖` : `Reach ${pack.offer.coins} coins to unlock it`)
+        : kid.status === "ready" ? (zh ? `📘 ${kid.name} 的練習本準備好了！` : `📘 ${kid.name}'s workbook is ready!`)
+        : kid.status === "claimed" ? (zh ? `✓ 已為 ${kid.name} 領取，練習本準備中` : `✓ Claimed for ${kid.name}. We're getting the workbook`)
+        : kid.status === "unlocked" ? (zh ? `🎉 ${kid.name} 已解鎖！` : `🎉 ${kid.name} has unlocked it!`)
+        : (zh ? `${kid.name} 有 ${kid.coins} 金幣，再 ${left} 金幣就能解鎖` : `${kid.name} has ${kid.coins} coins. ${left} more to unlock it`),
+      cta: kid?.status === "ready" ? (zh ? "選擇上課時間" : "Pick a time") : kid?.status === "unlocked" ? (zh ? "立即領取" : "Claim it now") : (zh ? "看看內容" : "See what's inside"),
       art: <Robot className={artCls} />,
     }] : []),
     {
@@ -63,7 +77,7 @@ export default function OfferBanner({ zh, kids = [], chessFirst = false }: { zh:
   }, [n, current, held, stopped]);
 
   return (
-    <section aria-roledescription="carousel" aria-label={zh ? "課程優惠" : "Classes and offers"} className={`relative ${ai === null ? "invisible" : ""}`}
+    <section aria-roledescription="carousel" aria-label={zh ? "課程優惠" : "Classes and offers"} className={`relative ${pack === undefined ? "invisible" : ""}`}
       onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}
       onFocusCapture={() => setHeld(true)} onBlurCapture={() => setHeld(false)}
       onTouchStart={(e) => { setHeld(true); touchX.current = e.touches[0].clientX; }}

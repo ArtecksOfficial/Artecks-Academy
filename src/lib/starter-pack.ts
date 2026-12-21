@@ -1,26 +1,36 @@
-// AI Starter Pack (Dec 21 2026): the first AI lesson plus the workbook at one price.
-// Reaching `coins` unlocks it; the coins are kept, not spent. Once per child.
-// It is claimed on LINE for now, so nothing here is enforced by the backend.
-export const STARTER_PACK = { price_twd: 1190, coins: 500, days: 30, ages: [9, 12] } as const;
+// AI Starter Pack: the first AI lesson plus the workbook at one price. Reaching `coins`
+// unlocks it; the coins are kept, not spent. Once per child. The parent claims it, we get the
+// workbook, then they pick a time. The server decides the price, who can use it and whether
+// it is on (apps/academy/starter_pack.py).
+import { authHeaders } from "@/lib/auth-client";
 
-export const AI_SUBJECT = "ai_for_kids";
+/** unlocked: can claim. claimed: we are getting the workbook. ready: can pick a time. used: booked. */
+export type PackStatus = "unlocked" | "claimed" | "ready" | "locked" | "used" | "age";
+export interface PackKid { id: number; name: string; age: number; coins: number; status: PackStatus; price_twd: number }
+export interface PackOffer { price_twd: number; coins: number; ages: [number, number] }
+export interface Pack { offer: PackOffer; kids: PackKid[] }
 
-/** The pack is only shown while the AI class can be booked. */
-export async function aiClassOpen(): Promise<boolean> {
+async function request(init: RequestInit): Promise<Pack | null> {
   try {
-    const list: { key: string }[] = await fetch("/api/slots?subjects=1").then((r) => r.json());
-    return Array.isArray(list) && list.some((s) => s.key === AI_SUBJECT);
-  } catch { return false; }
+    const r = await fetch("/api/starter-pack", init);
+    const d = r.ok ? await r.json() : null;
+    return d?.offer ? { offer: d.offer, kids: Array.isArray(d.kids) ? d.kids : [] } : null;
+  } catch { return null; }
 }
 
-export interface PackKid { name: string; age: number; coins: number }
+/** null while there is no offer (or it can't be loaded). `kids` is empty for guests. */
+export const loadPack = () => request({ headers: authHeaders() });
 
-/** One line about the family's own children in the class's age range, closest to the pack first. */
-export function packProgress(kids: PackKid[], zh: boolean): string | null {
-  const [min, max] = STARTER_PACK.ages;
-  const best = kids.filter((k) => k.age >= min && k.age <= max).sort((a, b) => b.coins - a.coins)[0];
-  if (!best) return null;
-  const left = STARTER_PACK.coins - best.coins;
-  if (left <= 0) return zh ? `🎉 ${best.name} 已解鎖！` : `🎉 ${best.name} has unlocked it!`;
-  return zh ? `${best.name} 有 ${best.coins} 金幣，再 ${left} 金幣就能解鎖` : `${best.name} has ${best.coins} coins. ${left} more to unlock it`;
+/** Claims the pack for one child. Returns the updated list, or null if it didn't work. */
+export const claimPack = (kid: PackKid) => request({
+  method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() }, body: JSON.stringify({ student: kid.id }),
+});
+
+export const packBookUrl = (kid: PackKid) => `/book?subject=ai_for_kids&pack=${kid.id}`;
+
+/** The child to talk about in a banner: something to do now first, then the one closest to unlocking it. */
+export function packKid(kids: PackKid[]): PackKid | null {
+  const first: Partial<Record<PackStatus, number>> = { ready: 3e9, unlocked: 2e9, claimed: 1e9 };
+  const rank = (k: PackKid) => (first[k.status] ?? 0) + k.coins;
+  return kids.filter((k) => k.status !== "used" && k.status !== "age").sort((a, b) => rank(b) - rank(a))[0] ?? null;
 }
