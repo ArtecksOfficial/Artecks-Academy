@@ -133,7 +133,7 @@ export default function VerifyEmailPage() {
           <NextStep
             icon={<Users size={16} />}
             title={zh ? "家長：新增孩子" : "Parents: add your kids"}
-            text={zh ? "在設定裡加入孩子的名字，他們就能累積 XP。" : "Add each child in Settings so they can start earning XP."}
+            text={zh ? "在設定裡加入孩子的名字，他們就能累積金幣。" : "Add each child in Settings so they can start earning coins."}
           />
           <NextStep
             icon={<CalendarPlus size={16} />}
@@ -147,8 +147,8 @@ export default function VerifyEmailPage() {
           />
           <NextStep
             icon={<Sparkles size={16} />}
-            title={zh ? "累積 XP" : "Earn XP"}
-            text={zh ? "每堂課都能賺 XP，累積到里程碑還有商店優惠券。" : "Every lesson earns XP, and milestones unlock store coupons."}
+            title={zh ? "累積金幣" : "Earn coins"}
+            text={zh ? "每堂課都能賺金幣，累積到里程碑還有商店優惠券。" : "Every lesson earns coins, and milestones unlock store coupons."}
           />
         </ul>
       </div>

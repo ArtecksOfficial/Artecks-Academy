@@ -80,19 +80,19 @@ export default function ProgressClient() {
         <section className="rounded-3xl bg-white border border-gray-200 p-5 shadow-sm">
           <h2 className="text-sm font-black text-gray-900">{t("lbHowTitle")}</h2>
           <ul className="mt-3 flex flex-col gap-1.5 text-sm text-gray-700">
-            <li className="flex justify-between"><span>{t("lbHow1")}</span><b className="text-[#A07C34]">+{rules?.lesson_xp ?? 100} XP</b></li>
+            <li className="flex justify-between"><span>{t("lbHow1")}</span><b className="text-[#A07C34]">+{rules?.lesson_xp ?? 100} {t("coinUnit")}</b></li>
             {rules?.arena_xp && (
               <>
-                <li className="flex justify-between"><span>{t("lbHowArena")}</span><b className="text-[#A07C34]">+{rules.arena_xp.participation} XP</b></li>
-                <li className="flex justify-between"><span>{t("lbHowArenaWin")}</span><b className="text-[#A07C34]">+{rules.arena_xp.win} XP</b></li>
+                <li className="flex justify-between"><span>{t("lbHowArena")}</span><b className="text-[#A07C34]">+{rules.arena_xp.participation} {t("coinUnit")}</b></li>
+                <li className="flex justify-between"><span>{t("lbHowArenaWin")}</span><b className="text-[#A07C34]">+{rules.arena_xp.win} {t("coinUnit")}</b></li>
                 {rules.arena_xp.podium.length > 0 && (
-                  <li className="flex justify-between"><span>{t("lbHowArenaPodium")}</span><b className="text-[#A07C34]">{rules.arena_xp.podium.map((x) => `+${x}`).join(" / ")} XP</b></li>
+                  <li className="flex justify-between"><span>{t("lbHowArenaPodium")}</span><b className="text-[#A07C34]">{rules.arena_xp.podium.map((x) => `+${x}`).join(" / ")} {t("coinUnit")}</b></li>
                 )}
               </>
             )}
-            <li className="flex justify-between"><span>{t("lbHowWordRemembered")}</span><b className="text-[#A07C34]">+{wordXp.remembered_xp} XP</b></li>
-            <li className="flex justify-between"><span>{t("lbHowWordUsed")}</span><b className="text-[#A07C34]">+{wordXp.used_xp} XP</b></li>
-            <li className="flex justify-between"><span>{t("lbHow2")}</span><b className="text-[#A07C34]">{rules?.effort_xp ? `+${rules.effort_xp} XP` : "+XP"}</b></li>
+            <li className="flex justify-between"><span>{t("lbHowWordRemembered")}</span><b className="text-[#A07C34]">+{wordXp.remembered_xp} {t("coinUnit")}</b></li>
+            <li className="flex justify-between"><span>{t("lbHowWordUsed")}</span><b className="text-[#A07C34]">+{wordXp.used_xp} {t("coinUnit")}</b></li>
+            <li className="flex justify-between"><span>{t("lbHow2")}</span><b className="text-[#A07C34]">{rules?.effort_xp ? `+${rules.effort_xp} ${t("coinUnit")}` : t("coinUnit")}</b></li>
             {(rules?.chess_daily_xp_cap ?? 0) > 0 && (
               <li className="flex justify-between"><span>{t("lbHowChess")}</span><b className="text-[#A07C34]">{t("lbHowChessCap").replace("{n}", String(rules?.chess_daily_xp_cap))}</b></li>
             )}
@@ -137,8 +137,8 @@ export function KidCard({ kid, onChange }: { kid: Kid; onChange?: () => void }) 
     <div className="rounded-2xl bg-gray-50 p-4 flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
         <span className="text-sm font-bold text-gray-900">{kid.display_name || kid.first_name}</span>
-        <span className="text-xs text-gray-600 text-right">
-          {t("lbThisMonth")} <b className="text-[#A07C34]">{kid.xp_month}</b> · {t("lbTotal")} <b>{kid.xp_total}</b>
+        <span className="text-xs text-gray-600 text-right whitespace-nowrap">
+          🪙 {t("lbThisMonth")} <b className="text-[#A07C34]">{kid.xp_month}</b> · {t("lbTotal")} <b>{kid.xp_total}</b>
         </span>
       </div>
       {needsLast && (

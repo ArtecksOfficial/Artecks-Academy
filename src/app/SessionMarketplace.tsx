@@ -320,7 +320,7 @@ function BookingForm({
       <label className="flex flex-col gap-1">
         <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
           {zh ? "Artecks 帳號 ID" : "Artecks Account ID"}{" "}
-          <span className="text-[#A07C34] normal-case font-normal">{zh ? "選填 · 可賺 XP" : "optional · earn XP"}</span>
+          <span className="text-[#A07C34] normal-case font-normal">{zh ? "選填 · 可賺金幣" : "optional · earn coins"}</span>
           {memberChecking && <span className="text-[#E7C98A] normal-case font-normal ml-1">{zh ? "確認中…" : "checking…"}</span>}
         </span>
         <input
@@ -553,7 +553,7 @@ function InfoPanel({
       )}
       <div className="rounded-2xl bg-[#FBF5E8] border border-[#E7C98A] px-4 py-3">
         <p className="text-xs font-bold text-[#A07C34] mb-1">🎮 <L en="Artecks Rewards" zh="Artecks 獎勵" /></p>
-        <p className="text-xs text-[#A07C34]"><L en="Add your account ID to earn XP & coins after each session." zh="填入帳號 ID，每堂課後可賺 XP 與金幣。" /></p>
+        <p className="text-xs text-[#A07C34]"><L en="Add your account ID to earn coins after each session." zh="填入帳號 ID，每堂課後可賺金幣。" /></p>
       </div>
       <a
         href="https://store.artecks.com"
@@ -805,8 +805,8 @@ export default function SessionMarketplace({ sessions, provider: initialProvider
           <div>
             <p className="text-xs font-bold text-[#13223F]">{zh ? "所有人都可以預約，不需要登入。" : "Booking is open to everyone — no login required."}</p>
             <p className="text-xs text-[#A07C34] mt-0.5 leading-relaxed">
-              {zh ? <>有 Artecks 帳號嗎？預約時填入帳號 ID，每堂課後自動獲得 <strong>XP 與金幣</strong>。</>
-                  : <>Have an Artecks account? Add your account ID when you book and earn <strong>XP &amp; coins</strong> automatically after each session.</>}
+              {zh ? <>有 Artecks 帳號嗎？預約時填入帳號 ID，每堂課後自動獲得 <strong>金幣</strong>。</>
+                  : <>Have an Artecks account? Add your account ID when you book and earn <strong>coins</strong> automatically after each session.</>}
             </p>
           </div>
         </div>
@@ -823,9 +823,8 @@ export default function SessionMarketplace({ sessions, provider: initialProvider
         <section className="rounded-2xl border border-[#E7C98A] bg-gradient-to-br from-[#FBF5E8] to-[#F6F4EF] p-5">
           <p className="text-sm font-black text-[#A07C34] mb-1">🎮 {zh ? "Artecks 生態系獎勵" : "Artecks Ecosystem Rewards"}</p>
           <p className="text-sm text-gray-700 leading-relaxed">
-            {zh ? <>連結 Artecks 帳號，每堂課後自動獲得 <strong className="text-[#A07C34]">XP</strong> 與 <strong className="text-[#A07C34]">金幣</strong>，可在 Artecks 商店與遊戲中使用。</>
-                : <>Link your Artecks account and earn <strong className="text-[#A07C34]">XP</strong> and{" "}
-                  <strong className="text-[#A07C34]">coins</strong> automatically after every session — redeemable in the Artecks store and games.</>}
+            {zh ? <>連結 Artecks 帳號，每堂課後自動獲得 <strong className="text-[#A07C34]">金幣</strong>，累積後可獲得 Artecks 商店折扣券。</>
+                : <>Link your Artecks account and earn <strong className="text-[#A07C34]">coins</strong> automatically after every session. They add up to Artecks Store coupons.</>}
           </p>
         </section>
 

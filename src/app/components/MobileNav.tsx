@@ -64,10 +64,10 @@ export default function MobileNav() {
         ? { href: "/", en: "Home", zh: "首頁", icon: Home }
         : { href: "/bookings/mine", en: "Lessons", zh: "課程", icon: BookOpen },
     kidMode
-      ? { href: "/achievements", en: "Earn XP", zh: "賺 XP", icon: Sparkles }
+      ? { href: "/achievements", en: "Earn coins", zh: "賺金幣", icon: Sparkles }
       : { href: "/book", en: "Book", zh: "預約", icon: CalendarPlus },
     kidMode
-      ? { href: "/progress", en: "My XP", zh: "我的 XP", icon: LayoutDashboard, primary: true }
+      ? { href: "/progress", en: "My coins", zh: "我的金幣", icon: LayoutDashboard, primary: true }
       : { href: STORE_URL, en: "Store", zh: "商店", icon: ShoppingBag, external: true, primary: true },
     user && !kidMode
       ? { href: "/dashboard", en: "Learning", zh: "學習", icon: LayoutDashboard }
@@ -135,7 +135,7 @@ export default function MobileNav() {
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#C49A4A] text-sm font-black text-[#0E1E3A]">{name[0]?.toUpperCase() ?? "?"}</span>
                   <div className="min-w-0">
                     <p className="truncate text-sm font-bold">{name}</p>
-                    {wallet && <p className="text-xs text-white/60">⚡ {wallet.xp.toLocaleString()} XP · <span className="text-[#E7C98A]">🎟 {wallet.coupons.toLocaleString()}</span></p>}
+                    {wallet && <p className="text-xs text-white/60">🪙 {wallet.xp.toLocaleString()} {zh ? "金幣" : "coins"} · <span className="text-[#E7C98A]">🎟 {wallet.coupons.toLocaleString()}</span></p>}
                   </div>
                 </div>
               ) : (

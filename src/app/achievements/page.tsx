@@ -4,7 +4,7 @@ import XpRulesClient from "./XpRulesClient";
 import { ACHIEVEMENTS_ENABLED } from "@/lib/achievements-flag";
 
 export const metadata: Metadata = {
-  title: ACHIEVEMENTS_ENABLED ? "Family achievements — Artecks Academy" : "How XP works — Artecks Academy",
+  title: ACHIEVEMENTS_ENABLED ? "Family achievements — Artecks Academy" : "How coins work — Artecks Academy",
 };
 
 // Parent achievements are paused for now; this page explains the kids' XP rules instead.

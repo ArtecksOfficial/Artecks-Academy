@@ -160,7 +160,7 @@ export default function ArenaPanel({ t }: { t: T }) {
                         {rules.podium.map((_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
                       </select>
                     </label>
-                    <span className="text-sm font-black text-[#A07C34] tabular-nums ml-auto">+{xpFor(rules, row)} XP</span>
+                    <span className="text-sm font-black text-[#A07C34] tabular-nums ml-auto">+{xpFor(rules, row)} {t("coinUnit")}</span>
                   </>
                 )}
               </li>

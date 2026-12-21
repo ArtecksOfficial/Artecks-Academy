@@ -61,15 +61,15 @@ export default function TeenLinkJoin({ token, link, zh }: { token: string; link:
         </h1>
         <p className="text-sm text-gray-600 mt-3 leading-relaxed">
           {zh
-            ? "連結之後，你賺到的 XP 會累積到學院帳戶。"
-            : "Once linked, the XP you earn adds up on your Academy profile."}
+            ? "連結之後，你賺到的金幣會累積到學院帳戶。"
+            : "Once linked, the coins you earn add up on your Academy profile."}
         </p>
       </div>
 
       {done ? (
         <section className={box}>
           <p className="text-sm font-bold text-[#13223F]">{zh ? "完成！帳戶已連結。" : "Done! Your account is linked."}</p>
-          <Link href="/progress" className="rounded-xl bg-[#0E1E3A] hover:bg-[#1C3157] text-white text-sm font-bold py-3 text-center">{zh ? "看我的 XP →" : "See my XP →"}</Link>
+          <Link href="/progress" className="rounded-xl bg-[#0E1E3A] hover:bg-[#1C3157] text-white text-sm font-bold py-3 text-center">{zh ? "看我的金幣 →" : "See my coins →"}</Link>
         </section>
       ) : unusable ? (
         <p className={`${box} text-sm text-gray-700`}>{errorText(link.claimed ? "already_claimed" : "expired", zh)}</p>

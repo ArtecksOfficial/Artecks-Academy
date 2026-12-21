@@ -229,7 +229,7 @@ export default function HomePageContent({ sessions, provider }: Props) {
     { label: zh ? "教練與課程" : "Coaches & programs", href: "/coaches" },
     { label: zh ? "預約課程" : "Book", href: "/book" },
     ...(PACKAGES_ENABLED ? [{ label: zh ? "課程套票" : "Packages", href: "/packages" }] : []),
-    { label: zh ? "XP 怎麼賺" : "How XP works", href: "/achievements" },
+    { label: zh ? "金幣怎麼賺" : "How coins work", href: "/achievements" },
     { label: t("navFaq"), id: "faq" },
     { label: zh ? "聯絡我們" : "Contact", id: "line-contact" },
   ];

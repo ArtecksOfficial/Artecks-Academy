@@ -38,7 +38,7 @@ export default function KidModeBar() {
           <Lock size={14} aria-hidden /> {zh ? `兒童模式 · ${kid.first_name}` : `Kid Mode · ${kid.first_name}`}
         </span>
         <Link href="/progress" className="font-semibold text-[#E7C98A] underline-offset-2 hover:underline">
-          {zh ? "我的 XP →" : "My XP →"}
+          {zh ? "我的金幣 →" : "My coins →"}
         </Link>
         <span className="flex-1" />
         {!open ? (

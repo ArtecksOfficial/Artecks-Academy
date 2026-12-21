@@ -19,7 +19,7 @@ const privacy: LegalDoc = {
       body: [
         { zh: "家長或監護人：姓名、電話、LINE ID 或其他聯絡方式、Email，以及您使用 LINE 登入時 LINE 提供的顯示名稱與使用者識別碼。", en: "Parents and guardians: name, phone number, LINE ID or other contact detail, email, and, if you log in with LINE, the display name and user identifier LINE gives us." },
         { zh: "學生：姓名、年齡或出生年、西洋棋程度、上課地區偏好，以及您在備註中提供的資訊。學生的資料不會公開顯示。", en: "Students: name, age or birth year, chess level, preferred lesson area, and anything you tell us in the notes field. Students' profiles are not shown publicly." },
-        { zh: "上課與學習紀錄：預約與出席紀錄、教練的課後報告與作業、經驗值（XP）與寶石、您填寫的課後回饋。", en: "Lesson and learning records: bookings and attendance, coach reports and homework, XP and gems, and feedback you submit." },
+        { zh: "上課與學習紀錄：預約與出席紀錄、教練的課後報告與作業、金幣與寶石、您填寫的課後回饋。", en: "Lesson and learning records: bookings and attendance, coach reports and homework, coins and gems, and feedback you submit." },
         { zh: "付款資料：付款方式、金額與狀態；以銀行轉帳付款時，您回報的帳號末五碼。信用卡資料由金流服務商（綠界 ECPay）處理，我們不會取得或保存完整卡號。", en: "Payment records: method, amount and status; for bank transfers, the last five digits of the account you report. Card details are handled by our payment provider (ECPay); we never receive or store full card numbers." },
         { zh: "網站使用資料：瀏覽的頁面、來源頁面與基本的裝置資訊，用於了解網站使用情況。", en: "Site usage: pages viewed, the referring page and basic device information, used to understand how the site is used." },
       ],
@@ -27,7 +27,7 @@ const privacy: LegalDoc = {
     {
       heading: { zh: "二、蒐集目的", en: "2. Why we collect it" },
       body: [
-        { zh: "安排與提供課程（含指派教練、通知上課時間與地點）、處理付款與退款、提供課後報告與作業、計算與發放 XP 及寶石、回覆您的詢問、履行法律義務，以及改善我們的服務。", en: "To arrange and deliver lessons (including assigning a coach and telling you the time and place), take payments and make refunds, provide lesson reports and homework, calculate and award XP and gems, answer your questions, meet our legal obligations, and improve our service." },
+        { zh: "安排與提供課程（含指派教練、通知上課時間與地點）、處理付款與退款、提供課後報告與作業、計算與發放金幣及寶石、回覆您的詢問、履行法律義務，以及改善我們的服務。", en: "To arrange and deliver lessons (including assigning a coach and telling you the time and place), take payments and make refunds, provide lesson reports and homework, calculate and award coins and gems, answer your questions, meet our legal obligations, and improve our service." },
         { zh: "我們不會將您的個人資料出售給任何人，也不會用於與課程無關的行銷。", en: "We do not sell your personal data, and we do not use it for marketing unrelated to the lessons." },
       ],
     },
@@ -44,7 +44,7 @@ const privacy: LegalDoc = {
       heading: { zh: "四、兒童與青少年的資料", en: "4. Children's and teenagers' data" },
       body: [
         { zh: "未滿 13 歲的學生不能自行註冊帳號，只能由家長或監護人在自己的帳號下建立學生檔案。13 至 17 歲的學生須經家長或監護人同意，才能建立自己的帳號。", en: "Students under 13 cannot register on their own; a parent or guardian creates a student profile under their own account. Students aged 13 to 17 need a parent's or guardian's agreement to have their own account." },
-        { zh: "孩子的姓名與 XP 只有家長、孩子本人、老師與學院看得到，不會公開或排名。", en: "A child's name and XP can be seen only by their parent, the child, their teachers and the academy. They are not published or ranked." },
+        { zh: "孩子的姓名與金幣只有家長、孩子本人、老師與學院看得到，不會公開或排名。", en: "A child's name and coins can be seen only by their parent, the child, their teachers and the academy. They are not published or ranked." },
       ],
     },
     {
@@ -105,11 +105,11 @@ const terms: LegalDoc = {
       ],
     },
     {
-      heading: { zh: "四、XP 與寶石", en: "4. XP and gems" },
+      heading: { zh: "四、金幣與寶石", en: "4. Coins and gems" },
       body: [
-        { zh: "XP 用於記錄學習進度，沒有金錢價值。", en: "XP is used for progress tracking and has no monetary value." },
+        { zh: "金幣用於記錄學習進度，累積後可依網站規則獲得商店折扣券。金幣不具現金價值，不得兌換現金或轉讓。", en: "Coins record learning progress and add up to store coupons, under the rules shown on the site. Coins have no cash value and cannot be exchanged for cash or transferred." },
         { zh: "寶石是折扣點數，可依網站上顯示的規則折抵課程的部分金額。寶石不具現金價值，不得兌換現金、轉讓或買賣。", en: "Gems are discount points that can reduce part of the price of a lesson, under the rules shown on the site. Gems have no cash value and cannot be exchanged for cash, transferred or traded." },
-        { zh: "我們可能調整 XP 與寶石的取得與使用規則，調整前會在網站上公告。以不正當方式（例如利用程式或漏洞）取得的 XP 或寶石，我們得予以扣除。", en: "We may adjust how XP and gems are earned and used, and will post a notice on the site before we do. XP or gems obtained improperly, for example with scripts or by exploiting a bug, may be removed." },
+        { zh: "我們可能調整金幣與寶石的取得與使用規則，調整前會在網站上公告。以不正當方式（例如利用程式或漏洞）取得的金幣或寶石，我們得予以扣除。", en: "We may adjust how coins and gems are earned and used, and will post a notice on the site before we do. Coins or gems obtained improperly, for example with scripts or by exploiting a bug, may be removed." },
       ],
     },
     {

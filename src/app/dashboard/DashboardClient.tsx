@@ -113,7 +113,7 @@ export default function DashboardClient() {
                 hint={data.family.active_packages ? (zh ? `${data.family.active_packages} 組套票` : `${data.family.active_packages} active package${data.family.active_packages === 1 ? "" : "s"}`) : (zh ? "尚無套票" : "No package yet")}
                 href={data.family.active_packages ? "#tracker" : "/packages"} />}
               <Tile icon={<BookOpen size={15} />} label={zh ? "本月上課" : "Lessons this month"} value={data.kids.reduce((n, k) => n + k.lessons_this_month, 0)} hint={zh ? "所有孩子" : "All kids"} />
-              <Tile icon={<Sparkles size={15} />} label={zh ? "本月 XP" : "XP this month"} value={data.kids.reduce((n, k) => n + k.xp_month, 0)} hint={zh ? "所有孩子" : "All kids"} href="/progress" />
+              <Tile icon={<Sparkles size={15} />} label={zh ? "本月金幣" : "Coins this month"} value={data.kids.reduce((n, k) => n + k.xp_month, 0)} hint={zh ? "所有孩子" : "All kids"} href="/progress" />
               <Tile icon={<Ticket size={15} />} label={zh ? "商店折扣券" : "Store coupons"} value={data.family.active_coupons ?? 0}
                 hint={zh ? "在 Artecks 商店使用" : "Use them at the Artecks Store"} href="https://store.artecks.com/coupons" />
             </section>
@@ -196,8 +196,8 @@ function KidCard({ kid, zh, fmtDay, fmtTime, homework, words, coupon }: { kid: K
       </header>
 
       <dl className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <Stat label={zh ? "本月 XP" : "XP this month"} value={kid.xp_month.toLocaleString()} />
-        <Stat label={zh ? "累積 XP" : "Total XP"} value={kid.xp_total.toLocaleString()} />
+        <Stat label={zh ? "本月金幣" : "Coins this month"} value={kid.xp_month.toLocaleString()} />
+        <Stat label={zh ? "累積金幣" : "Total coins"} value={kid.xp_total.toLocaleString()} />
         <Stat label={zh ? "上過的課" : "Lessons taken"} value={String(kid.lessons_attended)} sub={kid.last_lesson ? (zh ? `最近：${fmtDay(kid.last_lesson.start)}` : `Last: ${fmtDay(kid.last_lesson.start)}`) : undefined} />
         <Stat label={zh ? "棋力分數" : "Chess rating"} value={kid.chess ? String(kid.chess.elo) : "—"}
           sub={kid.chess ? (games ? (zh ? `${kid.chess.wins} 勝 ${kid.chess.losses} 敗 ${kid.chess.draws} 和` : `${kid.chess.wins}W ${kid.chess.losses}L ${kid.chess.draws}D`) : (zh ? "還沒下過棋" : "No games yet")) : (zh ? "開始兒童模式後顯示" : "Shown after Kid Mode play")} />
@@ -209,7 +209,7 @@ function KidCard({ kid, zh, fmtDay, fmtTime, homework, words, coupon }: { kid: K
 
       <div className="mt-5 grid gap-5 md:grid-cols-2">
         <div>
-          <h3 className="text-xs font-bold text-[#5B6478]">{zh ? "最近 8 週的 XP" : "XP over the last 8 weeks"}</h3>
+          <h3 className="text-xs font-bold text-[#5B6478]">{zh ? "最近 8 週的金幣" : "Coins over the last 8 weeks"}</h3>
           <WeekBars weeks={kid.xp_weeks} zh={zh} />
           {sources.length > 0 && (
             <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-gray-600">
@@ -257,8 +257,8 @@ function KidCard({ kid, zh, fmtDay, fmtTime, homework, words, coupon }: { kid: K
               </ul>
               <p className="mt-2 text-[11px] text-[#5B6478]">
                 {GEMS_ENABLED
-                  ? (zh ? "教練會在下次上課時確認完成，孩子和你都會得到獎勵。" : "The coach ticks it done at the next lesson. Your child gets XP and you get gems.")
-                  : (zh ? "教練會在下次上課時確認完成，孩子會得到 XP。" : "The coach ticks it done at the next lesson, and your child gets XP.")}
+                  ? (zh ? "教練會在下次上課時確認完成，孩子和你都會得到獎勵。" : "The coach ticks it done at the next lesson. Your child gets coins and you get gems.")
+                  : (zh ? "教練會在下次上課時確認完成，孩子會得到金幣。" : "The coach ticks it done at the next lesson, and your child gets coins.")}
               </p>
             </div>
           )}
@@ -330,16 +330,16 @@ function CouponProgress({ name, total, step, percent, zh }: { name: string; tota
     <div className="mt-4 rounded-2xl bg-[#FBF5E8] border border-[#E7C98A] px-4 py-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <p className="text-sm font-bold text-[#13223F]">
-          {zh ? `再 ${left.toLocaleString()} XP，就送 ${percent}% 商店折扣券` : `${left.toLocaleString()} XP to a ${percent}% off store coupon`}
+          {zh ? `再 ${left.toLocaleString()} 金幣，就送 ${percent}% 商店折扣券` : `${left.toLocaleString()} coins to a ${percent}% off store coupon`}
         </p>
-        <p className="text-xs text-[#5B6478]">{total.toLocaleString()} / {next.toLocaleString()} XP</p>
+        <p className="text-xs text-[#5B6478]">{total.toLocaleString()} / {next.toLocaleString()} {zh ? "金幣" : "coins"}</p>
       </div>
       <div className="mt-2 h-2 rounded-full bg-white overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={step} aria-valuenow={into}
         aria-label={zh ? `${name} 距離下一張折扣券的進度` : `${name}'s progress to the next coupon`}>
         <div className="h-full rounded-full bg-[#C49A4A]" style={{ width: `${pct}%` }} />
       </div>
       <p className="mt-1.5 text-[11px] text-[#5B6478]">
-        {zh ? `每累積 ${step.toLocaleString()} XP，就會收到一張可在 Artecks 商店使用的折扣券（LINE 通知）。` : `Every ${step.toLocaleString()} XP, you get a coupon for the Artecks Store (sent on LINE).`}
+        {zh ? `每累積 ${step.toLocaleString()} 金幣，就會收到一張可在 Artecks 商店使用的折扣券（LINE 通知）。` : `Every ${step.toLocaleString()} coins, you get a coupon for the Artecks Store (sent on LINE).`}
       </p>
     </div>
   );
@@ -355,7 +355,7 @@ function WeekBars({ weeks, zh }: { weeks: { week_start: string; xp: number }[]; 
   return (
     <figure className="mt-2">
       <div className="flex h-32 items-end gap-1.5" role="img"
-        aria-label={zh ? `最近 8 週共 ${total} XP：${weeks.map((w) => `${label(w.week_start)} 週 ${w.xp}`).join("、")}` : `${total} XP over the last 8 weeks: ${weeks.map((w) => `week of ${label(w.week_start)} ${w.xp}`).join(", ")}`}>
+        aria-label={zh ? `最近 8 週共 ${total} 金幣：${weeks.map((w) => `${label(w.week_start)} 週 ${w.xp}`).join("、")}` : `${total} coins over the last 8 weeks: ${weeks.map((w) => `week of ${label(w.week_start)} ${w.xp}`).join(", ")}`}>
         {weeks.map((w, i) => (
           <div key={w.week_start} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
             <span className="text-[10px] font-bold text-[#13223F]">{w.xp > 0 ? w.xp : ""}</span>
