@@ -17,6 +17,7 @@ import { ReferralWelcome } from "@/app/components/Referral";
 import { captureRef, myReferral, type MyReferral } from "@/lib/referral";
 import { IS_NATIVE_BUILD, webUrl } from "@/lib/platform";
 import { PACKAGES_ENABLED } from "@/lib/features";
+import { loadPack, type PackKid } from "@/lib/starter-pack";
 
 interface SlotResp {
   price_twd: number;
@@ -96,7 +97,11 @@ export default function BookPage() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<{ start: string } | null>(null);
   const [ref, setRef] = useState("");
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
+  // /book?subject=ai_for_kids&pack=57: this lesson is that child's AI Starter Pack.
+  const [packWanted, setPackWanted] = useState(false);
+  const [pack, setPack] = useState<{ kid: PackKid; price: number } | null>(null);
+  const [packError, setPackError] = useState(false);
   const [credits, setCredits] = useState(0);
   const [useCredit, setUseCredit] = useState(true);
   const [gems, setGems] = useState(0);
@@ -109,11 +114,21 @@ export default function BookPage() {
       .then((d) => { setCredits(d?.credits?.private ?? 0); setGems(d?.gems ?? 0); })
       .catch(() => {});
   }, [user]);
+  useEffect(() => {
+    const id = Number(new URLSearchParams(window.location.search).get("pack"));
+    if (!id || isLoading) return;
+    setPackWanted(true);
+    loadPack().then((p) => {
+      const kid = p?.kids.find((k) => k.id === id && k.status === "unlocked");
+      setPack(p && kid ? { kid, price: p.offer.price_twd } : null);
+      setPackError(!kid);
+    });
+  }, [user, isLoading]);
   // Lesson packages are chess packages for now.
   const payWithCredit = subject === "chess" && credits > 0 && useCredit;
   // Family gems take up to the server's cap off a single lesson (the server re-checks).
   const gemsAvailable = Math.min(gems, data?.max_gems ?? 0);
-  const gemsToUse = !payWithCredit && useGems ? gemsAvailable : 0;
+  const gemsToUse = !pack && !payWithCredit && useGems ? gemsAvailable : 0;
   const gemDiscount = gemsToUse * (data?.gem_value_twd ?? 3);
 
   // Referral discount (the server decides; this only previews it for signed-in parents):
@@ -126,10 +141,10 @@ export default function BookPage() {
   const refKind = mineRef?.welcome_available ? "welcome" : (mineRef?.rewards_available ?? 0) > 0 ? "reward" : "";
   // Invited new family: NT$200 off (Dec 7 2026, no longer half price). Own reward credit: half a lesson.
   // Founding families: the server books the first families of a new subject at the launch price.
-  const founding = data?.founding ?? null;
-  const basePrice = founding ? Math.min(founding.price_twd, data?.price_twd ?? 0) : (data?.price_twd ?? 0);
+  const founding = packWanted ? null : data?.founding ?? null;
+  const basePrice = pack ? pack.price : founding ? Math.min(founding.price_twd, data?.price_twd ?? 0) : (data?.price_twd ?? 0);
   const lessonPrice = basePrice;
-  const refDiscount = payWithCredit || !refKind ? 0
+  const refDiscount = pack || payWithCredit || !refKind ? 0
     : refKind === "welcome" ? Math.min(mineRef?.welcome_twd ?? 200, lessonPrice)
     : Math.floor(lessonPrice / 2);
   // Trial: shown unless we know this family isn't new, or a referral/package already applies.
@@ -221,14 +236,15 @@ export default function BookPage() {
           coach,
           gems: gemsToUse,
           subject,
+          ...(pack ? { starter_pack_student: pack.kid.id } : {}),
           start: slot,
           area,
           parent_name: String(f.get("parent_name") || "").trim(),
           parent_phone: String(f.get("parent_phone") || "").trim(),
           contact_method: contactMethod,
           contact_value: String(f.get("contact_value") || "").trim(),
-          student_name: String(f.get("student_name") || "").trim(),
-          student_age: Number(f.get("student_age") || 0),
+          student_name: pack ? pack.kid.name : String(f.get("student_name") || "").trim(),
+          student_age: pack ? pack.kid.age : Number(f.get("student_age") || 0),
           chess_experience_level: level,
           special_notes: String(f.get("notes") || "").trim(),
           account_consent: f.get("account_consent") === "on",
@@ -242,6 +258,7 @@ export default function BookPage() {
         setData((d) => (d ? { ...d, slots: d.slots.filter((s) => s.start !== slot) } : d));
         return;
       }
+      if (body.detail === "starter_pack_unavailable") { setPack(null); setPackError(true); setSlot(""); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
       if (!res.ok) throw new Error(String(res.status));
       if (body.status === "confirmed" && body.pay_url) {
         try {
@@ -314,8 +331,26 @@ export default function BookPage() {
               </div>
             )}
 
+            {pack && (
+              <div className="rounded-3xl bg-[#FFD43B] text-[#13223F] px-5 py-4 shadow-sm">
+                <p className="text-base font-black">
+                  {zh ? `${pack.kid.name} 的 AI 入門組合：NT$ ${pack.price.toLocaleString()}` : `AI Starter Pack for ${pack.kid.name}: NT$ ${pack.price.toLocaleString()}`}
+                </p>
+                <p className="text-sm font-semibold mt-1">
+                  {zh ? "第一堂 AI 課＋練習本。請在下方選擇時間，確認地點後才付款。金幣不會被扣除。" : "First AI lesson + workbook. Pick a time below. You pay after we confirm the place, and the coins aren't used up."}
+                </p>
+              </div>
+            )}
+            {packError && (
+              <p role="alert" className="rounded-3xl bg-white border border-[#E7C98A] px-5 py-4 text-sm text-[#13223F]">
+                {!user ? (zh ? "請先登入，才能使用 AI 入門組合。" : "Please log in to use the AI Starter Pack.")
+                  : (zh ? "這位孩子目前無法使用 AI 入門組合，以下為一般課程價格。" : "This child can't use the AI Starter Pack right now, so the prices below are the normal ones.")}{" "}
+                <Link href={user ? "/ai-for-kids#starter-pack" : "/login?next=/ai-for-kids"} className="font-bold underline">{user ? (zh ? "查看原因" : "See why") : (zh ? "登入" : "Log in")}</Link>
+              </p>
+            )}
+
             {/* Lesson type */}
-            <section className="rounded-3xl bg-white border border-gray-200 p-5 shadow-sm">
+            {!pack && <section className="rounded-3xl bg-white border border-gray-200 p-5 shadow-sm">
               <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">{zh ? "上課方式" : "Lesson type"}</h2>
               <div className="grid sm:grid-cols-3 gap-2">
                 {LESSON_TYPES.map((lt) => {
@@ -342,10 +377,10 @@ export default function BookPage() {
                   );
                 })}
               </div>
-            </section>
+            </section>}
 
             {/* Subject */}
-            {subjects.length > 1 && (
+            {!pack && subjects.length > 1 && (
               <section className="rounded-3xl bg-white border border-gray-200 p-5 shadow-sm">
                 <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">{zh ? "想學什麼？" : "What would you like to learn?"}</h2>
                 <div className="grid grid-cols-2 gap-2 sm:max-w-md">
@@ -400,7 +435,7 @@ export default function BookPage() {
                         coach === c.id ? "bg-[#13223F] text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}>
                       <span className="block text-sm font-bold">{c.name}</span>
                       {c.title && <span className={`block text-[11px] ${coach === c.id ? "text-[#E7C98A]" : "text-gray-500"}`}>{c.title}</span>}
-                      {c.price_twd != null && (
+                      {!pack && c.price_twd != null && (
                         <span className={`mt-0.5 block text-xs font-bold ${coach === c.id ? "text-white" : "text-[#13223F]"}`}>
                           NT$ {c.price_twd.toLocaleString()} {zh ? "／堂" : "/ lesson"}
                         </span>
@@ -500,7 +535,7 @@ export default function BookPage() {
                   <input id="contact_value" name="contact_value" required maxLength={200}
                     type={contactMethod === "email" ? "email" : "text"} placeholder={t(contact.placeholder)} className={input} />
                 </div>
-                <div className="grid grid-cols-[1fr_96px] gap-4">
+                {!pack && <div className="grid grid-cols-[1fr_96px] gap-4">
                   <div>
                     <label className={label} htmlFor="student_name">{t("reqStudentName")} *</label>
                     <input id="student_name" name="student_name" required maxLength={100} className={input} />
@@ -509,8 +544,8 @@ export default function BookPage() {
                     <label className={label} htmlFor="student_age">{t("reqStudentAge")} *</label>
                     <input id="student_age" name="student_age" required type="number" min={3} max={99} className={input} />
                   </div>
-                </div>
-                <div>
+                </div>}
+                {subject === "chess" && <div>
                   <span className={label}>{t("reqLevel")}</span>
                   <div className="grid sm:grid-cols-3 gap-2">
                     {LEVELS.map((l) => (
@@ -521,7 +556,7 @@ export default function BookPage() {
                       </button>
                     ))}
                   </div>
-                </div>
+                </div>}
                 <div>
                   <label className={label} htmlFor="notes">{t("reqNotes")}</label>
                   <textarea id="notes" name="notes" rows={2} maxLength={2000} className={input} />
@@ -540,7 +575,7 @@ export default function BookPage() {
                   </label>
                 )}
 
-                {!payWithCredit && gemsAvailable > 0 && (
+                {!pack && !payWithCredit && gemsAvailable > 0 && (
                   <label className="flex items-center gap-3 rounded-2xl bg-[#FBF5E8] border border-[#E7C98A] px-4 py-3 text-sm text-[#13223F] cursor-pointer">
                     <input type="checkbox" checked={useGems} onChange={(e) => setUseGems(e.target.checked)}
                       className="accent-[#C49A4A] w-4 h-4 flex-shrink-0" />
