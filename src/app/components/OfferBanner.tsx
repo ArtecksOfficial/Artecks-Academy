@@ -43,7 +43,7 @@ export default function OfferBanner({ zh, kids = [], chessFirst = false }: { zh:
     }] : []),
     {
       key: "chess", href: "/book", cls: "bg-[#13223F] text-white", btn: "bg-[#FFD43B] text-[#13223F]",
-      kicker: zh ? "西洋棋 · 1–9 年級" : "Chess · Grades 1–9",
+      kicker: zh ? "西洋棋 · 6–12 歲" : "Chess · Ages 6–12",
       title: zh ? "全英語西洋棋課" : "Chess lessons in English",
       line: zh ? "一對一、一對二或小班" : "1-on-1, in pairs or small groups",
       note: zh ? "每堂課分開付款" : "Pay one lesson at a time",
