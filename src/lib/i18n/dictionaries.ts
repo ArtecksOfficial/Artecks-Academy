@@ -190,10 +190,10 @@ const zh = {
   faq3A: "完全不需要。課程現場提供所有器材。若孩子想在家練習，我們很樂意推薦合適的棋組。",
   faq4Q: "孩子完全沒接觸過西洋棋沒關係嗎？",
   faq4A: "沒問題！我們大多數學生一開始都是零基礎。課程從最基礎的規則開始，依照每個孩子的進度循序漸進。",
-  faq5Q: "課程費用與套餐方案是什麼？",
-  faq5A: "• 1對1：NT$1,200/小時\n• 1對2：每位學生 NT$1,000/小時\n• 3人以上小組：每位學生 NT$800/小時\n\n贈送創辦人加課：\n• 5堂課套餐 ─ 30分鐘，協助為下一套餐安排最合適的教練與班級\n• 10堂課套餐 ─ 1小時深入評估，找出最理想的學習安排",
-  faq6Q: "可以退費嗎？",
-  faq6A: "退費依剩餘未上課堂數按比例計算，並收取退款金額 10% 的行政處理費用。請注意：套餐所附贈的創辦人加課，於申請退費後將一併取消，恕不保留。",
+  faq5Q: "課程費用是多少？",
+  faq5A: "• 1對1：NT${p1}/小時\n• 1對2：每位學生 NT$1,000/小時\n• 3人以上小組：每位學生 NT$800/小時\n\n每堂課分開付款，請在上課前付款，不需要購買套票。",
+  faq6Q: "臨時不能上課怎麼辦？可以退費嗎？",
+  faq6A: "• 上課前 12 小時以前請假：不收費\n• 上課前 12 小時內請假：收 50% 費用\n• 沒有請假直接缺席：收全額\n\n如果已經付款：12 小時以前請假，可全額退款或免費改期；12 小時內請假，退還 50%。",
 
   // ── Session landing page ───────────────────────────────────────────────────
   sessionDetails: "課程詳情",
@@ -852,10 +852,10 @@ const en: typeof zh = {
   faq3A: "Not at all. We provide everything at the venue. If your child wants to practise at home, we're happy to recommend a set.",
   faq4Q: "What if my child has never touched a chess piece?",
   faq4A: "Most of our students start with zero experience. Our curriculum begins from the very basics and progresses at each child's individual pace.",
-  faq5Q: "What are your prices and class packages?",
-  faq5A: "• 1-on-1: NT$1,200/hour\n• 1-on-2: NT$1,000/hour per student\n• Groups of 3 or more: NT$800/hour per student\n\nComplimentary founder sessions:\n• 5-class package — 30-min session to find the best coach and group for your child\'s next package\n• 10-class package — 1-hour in-depth assessment to find the ideal learning arrangement",
-  faq6Q: "What is your refund policy?",
-  faq6A: "Refunds are prorated based on the number of remaining unattended classes, with a 10% administrative fee applied to the refunded amount. Please note: any complimentary founder sessions included in your package are forfeited upon requesting a refund.",
+  faq5Q: "What do lessons cost?",
+  faq5A: "• 1-on-1: NT${p1}/hour\n• 1-on-2: NT$1,000/hour per student\n• Groups of 3 or more: NT$800/hour per student\n\nYou pay for one lesson at a time, before class. There are no packages to buy.",
+  faq6Q: "What if we need to cancel? Can we get a refund?",
+  faq6A: "• 12 hours or more before class: free\n• Less than 12 hours before class: 50% of the price\n• Missed without telling us: full price\n\nAlready paid? Cancel 12 hours or more ahead for a full refund or a free reschedule. Cancel later than that and we refund 50%.",
 
   // ── Session landing page ───────────────────────────────────────────────────
   sessionDetails: "Session Details",

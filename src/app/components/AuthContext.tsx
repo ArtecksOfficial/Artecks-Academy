@@ -9,6 +9,7 @@ import {
   clearAuth,
   authHeaders,
 } from "@/lib/auth-client";
+import { keepSession, msLeft } from "@/lib/session";
 
 interface AuthContextValue {
   user: AuthUser | null;
@@ -24,28 +25,46 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // On mount, restore user from localStorage and verify token is still valid
+  const end = useCallback(() => { clearAuth(); setUser(null); }, []);
+
+  // On mount, restore the login, renewing it first when it has run out. Only a login the
+  // server refuses is ended; a server or network problem never signs anyone out.
   useEffect(() => {
     const stored = getStoredUser();
-    const token = getAccessToken();
-    if (stored && token) {
+    if (!stored || !getAccessToken()) { setIsLoading(false); return; }
+    let live = true;
+    (async () => {
+      if (msLeft(getAccessToken()) > 0) setUser(stored);
+      const state = await keepSession();
+      if (!live) return;
+      if (state === "ended") { end(); return; }
       setUser(stored);
-      // Silently verify token in the background
-      fetch("/api/auth/me", { headers: { Authorization: `Bearer ${token}` } })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((fresh) => {
-          if (fresh) setUser(fresh);
-          else {
-            clearAuth();
-            setUser(null);
-          }
-        })
-        .catch(() => {})
-        .finally(() => setIsLoading(false));
-    } else {
-      setIsLoading(false);
-    }
-  }, []);
+      const res = await fetch("/api/auth/me", { headers: authHeaders() }).catch(() => null);
+      const fresh = res?.ok ? await res.json().catch(() => null) : null;
+      if (!live || !getAccessToken()) return;            // logged out meanwhile
+      if (fresh) setUser(fresh);
+      else if (res?.status === 401 && state === "ok") end();
+    })().finally(() => { if (live) setIsLoading(false); });
+    return () => { live = false; };
+  }, [end]);
+
+  // While the site is open, renew the login before it runs out (and right after the
+  // phone or computer wakes up).
+  useEffect(() => {
+    if (!user) return;
+    const check = () => {
+      if (document.visibilityState === "hidden") return;
+      keepSession().then((state) => { if (state === "ended") end(); });
+    };
+    const id = window.setInterval(check, 60_000);
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("online", check);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("online", check);
+    };
+  }, [user, end]);
 
   const login = useCallback(
     async (email: string, password: string): Promise<{ ok: boolean; error?: string }> => {
