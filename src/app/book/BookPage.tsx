@@ -5,7 +5,7 @@
 
 import SiteHeader from "@/app/components/SiteHeader";
 import AuthButton from "@/app/components/AuthButton";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CheckCircle, Clock, Gem, Loader2, MapPin } from "lucide-react";
@@ -17,7 +17,9 @@ import { ReferralWelcome } from "@/app/components/Referral";
 import { captureRef, myReferral, type MyReferral } from "@/lib/referral";
 import { IS_NATIVE_BUILD, webUrl } from "@/lib/platform";
 import { PACKAGES_ENABLED } from "@/lib/features";
-import { loadPack, type PackKid } from "@/lib/starter-pack";
+import { loadPack } from "@/lib/starter-pack";
+import { packPlace } from "@/lib/pack-link";
+import LineLoginButton from "@/app/components/LineLoginButton";
 
 interface SlotResp {
   price_twd: number;
@@ -76,6 +78,20 @@ function fmtFull(iso: string, locale: string) {
   });
 }
 
+/** Log in to go on with the AI Starter Pack, then come back to `next`. */
+function PackLogin({ title, text, next, zh, user }: { title: string; text: string; next: string; zh: boolean; user: boolean }) {
+  return (
+    <section className="rounded-3xl bg-white border border-[#E7C98A] p-5 sm:p-6 shadow-sm">
+      <h2 className="text-lg font-black text-[#13223F]">{title}</h2>
+      <p className="mt-1.5 mb-4 text-sm text-gray-700">{text}</p>
+      <LineLoginButton large next={next} label={zh ? "使用 LINE 登入" : "Continue with LINE"} />
+      <Link href={`/login?next=${encodeURIComponent(next)}`} className="mt-4 block text-center text-sm font-bold text-[#A07C34]">
+        {user ? (zh ? "用其他方式登入" : "Log in another way") : (zh ? "用 Email 或 Google 登入" : "Log in with email or Google")}
+      </Link>
+    </section>
+  );
+}
+
 export default function BookPage() {
   const { t, locale } = useLanguage();
   const zh = locale === "zh";
@@ -105,9 +121,11 @@ export default function BookPage() {
   const [ref, setRef] = useState("");
   const { user, isLoading } = useAuth();
   // /book?subject=ai_for_kids&pack=57: this lesson is that child's AI Starter Pack (once the workbook is ready).
-  const [packWanted, setPackWanted] = useState(false);
-  const [pack, setPack] = useState<{ kid: PackKid; price: number } | null>(null);
-  const [packError, setPackError] = useState(false);
+  // The LINE message adds &code=…, which shows the pack before the parent logs in (`mine` is false until
+  // their own account is signed in). They log in after picking a time, and only then can they book it.
+  const [packWanted, setPackWanted] = useState<{ id: number; code: string } | null>(null);
+  const [pack, setPack] = useState<{ id: number; name: string; age: number; price: number; mine: boolean } | null>(null);
+  const [packError, setPackError] = useState<"" | "login" | "booked" | "unavailable">("");
   const [credits, setCredits] = useState(0);
   const [useCredit, setUseCredit] = useState(true);
   const [gems, setGems] = useState(0);
@@ -121,14 +139,23 @@ export default function BookPage() {
       .catch(() => {});
   }, [user]);
   useEffect(() => {
-    const id = Number(new URLSearchParams(window.location.search).get("pack"));
-    if (!id || isLoading) return;
-    setPackWanted(true);
-    loadPack().then((p) => {
-      const kid = p?.kids.find((k) => k.id === id && k.status === "ready");
-      setPack(p && kid ? { kid, price: kid.price_twd } : null);
-      setPackError(!kid);
+    const q = new URLSearchParams(window.location.search);
+    const id = Number(q.get("pack"));
+    if (!id) return;
+    const code = q.get("code") ?? "";
+    setPackWanted({ id, code });
+    if (isLoading) return;
+    let alive = true;
+    loadPack(code).then((p) => {
+      if (!alive) return;
+      const kid = p?.kids.find((k) => k.id === id);
+      const shared = p?.shared?.id === id ? p.shared : null;
+      const found = kid ?? shared;
+      const ready = found?.status === "ready";
+      setPack(ready ? { id, name: found.name, age: kid?.age ?? 0, price: found.price_twd, mine: !!kid } : null);
+      setPackError(ready ? "" : found?.status === "used" ? "booked" : user ? "unavailable" : "login");
     });
+    return () => { alive = false; };
   }, [user, isLoading]);
   // Lesson packages are chess packages for now.
   const payWithCredit = subject === "chess" && credits > 0 && useCredit;
@@ -155,7 +182,7 @@ export default function BookPage() {
     : Math.floor(lessonPrice / 2);
   // Trial: shown unless we know this family isn't new, or a referral/package already applies.
   const trialPrice = data?.trial_price_twd ?? null;
-  const showTrial = !!trialPrice && data?.first_time !== false && !payWithCredit && !refDiscount && !ref;
+  const showTrial = !packWanted && !!trialPrice && data?.first_time !== false && !payWithCredit && !refDiscount && !ref;
   const trialDiscount = showTrial ? Math.max(0, (data?.price_twd ?? 0) - (trialPrice ?? 0)) : 0;
   const priceToPay = Math.max(0, basePrice - gemDiscount - refDiscount - trialDiscount);
   const coachName = coachList.find((c) => c.id === coach)?.name.split(" ")[0] ?? "";
@@ -219,6 +246,18 @@ export default function BookPage() {
     }).catch(() => setData(null)).finally(() => setLoading(false));
   }, [area, subject, user, coach]);
 
+  // Back from logging in with a time already picked: go straight to the details.
+  const details = useRef<HTMLFormElement>(null);
+  const scrolled = useRef(false);
+  useEffect(() => {
+    if (scrolled.current || !pack?.mine || !slot || !details.current) return;
+    scrolled.current = true;
+    if (new URLSearchParams(window.location.search).get("start")) details.current.scrollIntoView({ behavior: "smooth" });
+  }, [pack, slot]);
+  // The pack's own page is only about the pack: nothing else to book until we know it can't be used.
+  const packOnly = !!packWanted && !pack && packError !== "unavailable";
+  const packBack = packWanted ? packPlace({ pack: packWanted.id, code: packWanted.code, area, coach, start: slot }) : "/book";
+
   const byDay = useMemo(() => {
     const m = new Map<string, { start: string; end: string }[]>();
     for (const s of data?.slots ?? []) {
@@ -242,15 +281,15 @@ export default function BookPage() {
           coach,
           gems: gemsToUse,
           subject,
-          ...(pack ? { starter_pack_student: pack.kid.id } : {}),
+          ...(pack ? { starter_pack_student: pack.id } : {}),
           start: slot,
           area,
           parent_name: String(f.get("parent_name") || "").trim(),
           parent_phone: String(f.get("parent_phone") || "").trim(),
           contact_method: contactMethod,
           contact_value: String(f.get("contact_value") || "").trim(),
-          student_name: pack ? pack.kid.name : String(f.get("student_name") || "").trim(),
-          student_age: pack ? pack.kid.age : Number(f.get("student_age") || 0),
+          student_name: pack ? pack.name : String(f.get("student_name") || "").trim(),
+          student_age: pack ? pack.age : Number(f.get("student_age") || 0),
           chess_experience_level: level,
           special_notes: String(f.get("notes") || "").trim(),
           account_consent: f.get("account_consent") === "on",
@@ -264,7 +303,7 @@ export default function BookPage() {
         setData((d) => (d ? { ...d, slots: d.slots.filter((s) => s.start !== slot) } : d));
         return;
       }
-      if (body.detail === "starter_pack_unavailable") { setPack(null); setPackError(true); setSlot(""); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+      if (body.detail === "starter_pack_unavailable") { setPack(null); setPackError("unavailable"); setSlot(""); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
       if (!res.ok) throw new Error(String(res.status));
       if (body.status === "confirmed" && body.pay_url) {
         try {
@@ -305,9 +344,9 @@ export default function BookPage() {
         ) : (
           <>
             <div>
-              <h1 className="font-serif-tc text-3xl sm:text-4xl font-black text-gray-900 tracking-tight">{t("bookTitle")}</h1>
-              <p className="text-sm sm:text-base text-gray-600 mt-3 leading-relaxed">{t("bookSub")}</p>
-              {subjects.length <= 1 && (
+              <h1 className="font-serif-tc text-3xl sm:text-4xl font-black text-gray-900 tracking-tight">{packWanted && packError !== "unavailable" ? (zh ? "預約第一堂 AI 課" : "Book the first AI lesson") : t("bookTitle")}</h1>
+              {(!packWanted || packError === "unavailable") && <p className="text-sm sm:text-base text-gray-600 mt-3 leading-relaxed">{t("bookSub")}</p>}
+              {!packWanted && subjects.length <= 1 && (
                 <span className="inline-flex items-center gap-1.5 mt-3 rounded-full bg-white border border-gray-200 px-3 py-1 text-xs font-bold text-[#13223F]">
                   ♟ {zh ? subjectLabel.zh : subjectLabel.en} · {zh ? "全英語授課" : "taught in English"}
                 </span>
@@ -340,23 +379,36 @@ export default function BookPage() {
             {pack && (
               <div className="rounded-3xl bg-[#FFD43B] text-[#13223F] px-5 py-4 shadow-sm">
                 <p className="text-base font-black">
-                  {zh ? `${pack.kid.name} 的 AI 入門組合：NT$ ${pack.price.toLocaleString()}` : `AI Starter Pack for ${pack.kid.name}: NT$ ${pack.price.toLocaleString()}`}
+                  {zh ? `${pack.name} 的 AI 入門組合：NT$ ${pack.price.toLocaleString()}` : `AI Starter Pack for ${pack.name}: NT$ ${pack.price.toLocaleString()}`}
                 </p>
                 <p className="text-sm font-semibold mt-1">
                   {zh ? "第一堂 AI 課＋練習本。請在下方選擇時間，確認地點後才付款。金幣不會被扣除。" : "First AI lesson + workbook. Pick a time below. You pay after we confirm the place, and the coins aren't used up."}
                 </p>
               </div>
             )}
-            {packError && (
+            {packOnly && !packError && <Loader2 className="animate-spin text-gray-400 mx-auto my-8" size={24} />}
+            {packError === "login" && (
+              <PackLogin next={packBack} zh={zh} user={!!user}
+                title={zh ? "登入以預約 AI 入門組合" : "Log in to book your AI Starter Pack"}
+                text={zh ? "登入後會直接回到這一頁。" : "You'll come straight back to this page."} />
+            )}
+            {packError === "booked" && (
+              <section className="rounded-3xl bg-white border border-gray-200 p-5 sm:p-6 shadow-sm">
+                <h2 className="text-lg font-black text-[#13223F]">{zh ? "這堂課已經預約好了" : "This lesson is already booked"}</h2>
+                <Link href={user ? "/dashboard" : "/login?next=/dashboard"} className="mt-2 inline-block text-sm font-bold text-[#A07C34]">
+                  {user ? (zh ? "查看我的課程 →" : "See my lessons →") : (zh ? "登入查看上課時間 →" : "Log in to see the time →")}
+                </Link>
+              </section>
+            )}
+            {packError === "unavailable" && (
               <p role="alert" className="rounded-3xl bg-white border border-[#E7C98A] px-5 py-4 text-sm text-[#13223F]">
-                {!user ? (zh ? "請先登入，才能使用 AI 入門組合。" : "Please log in to use the AI Starter Pack.")
-                  : (zh ? "這位孩子目前無法使用 AI 入門組合，以下為一般課程價格。" : "This child can't use the AI Starter Pack right now, so the prices below are the normal ones.")}{" "}
-                <Link href={user ? "/ai-for-kids#starter-pack" : "/login?next=/ai-for-kids"} className="font-bold underline">{user ? (zh ? "查看原因" : "See why") : (zh ? "登入" : "Log in")}</Link>
+                {(zh ? "這位孩子目前無法使用 AI 入門組合，以下為一般課程價格。" : "This child can't use the AI Starter Pack right now, so the prices below are the normal ones.")}{" "}
+                <Link href="/ai-for-kids#starter-pack" className="font-bold underline">{zh ? "查看原因" : "See why"}</Link>
               </p>
             )}
 
             {/* Lesson type */}
-            {!pack && <section className="rounded-3xl bg-white border border-gray-200 p-5 shadow-sm">
+            {!pack && !packOnly && <section className="rounded-3xl bg-white border border-gray-200 p-5 shadow-sm">
               <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">{zh ? "上課方式" : "Lesson type"}</h2>
               <div className="grid sm:grid-cols-3 gap-2">
                 {LESSON_TYPES.map((lt) => {
@@ -386,7 +438,7 @@ export default function BookPage() {
             </section>}
 
             {/* Subject */}
-            {!pack && subjects.length > 1 && (
+            {!pack && !packOnly && subjects.length > 1 && (
               <section className="rounded-3xl bg-white border border-gray-200 p-5 shadow-sm">
                 <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">{zh ? "想學什麼？" : "What would you like to learn?"}</h2>
                 <div className="grid grid-cols-2 gap-2 sm:max-w-md">
@@ -403,7 +455,7 @@ export default function BookPage() {
             )}
 
             {/* Area */}
-            <section className="rounded-3xl bg-white border border-gray-200 p-5 shadow-sm">
+            {!packOnly && <section className="rounded-3xl bg-white border border-gray-200 p-5 shadow-sm">
               <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-3">{t("bookArea")}</h2>
               {areas === null && <Loader2 className="animate-spin text-gray-300" size={18} />}
               {areas?.length === 0 && (
@@ -425,10 +477,10 @@ export default function BookPage() {
                   {zh ? `確切上課地點（${area}）會在預約後透過 LINE 與您確認。` : `We'll confirm the exact place in ${area} with you on LINE after you book.`}
                 </p>
               )}
-            </section>
+            </section>}
 
             {/* Coach */}
-            {area && coachList.length > 0 && (
+            {!packOnly && area && coachList.length > 0 && (
               <section className="rounded-3xl bg-white border border-gray-200 p-5 shadow-sm">
                 <div className="flex items-center justify-between gap-3 mb-3">
                   <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400">{zh ? "選擇教練" : "Pick a coach"}</h2>
@@ -453,7 +505,7 @@ export default function BookPage() {
             )}
 
             {/* Time */}
-            {area && coach != null && (
+            {!packOnly && area && coach != null && (
               <section className="rounded-3xl bg-white border border-gray-200 p-5 shadow-sm">
                 <div className="flex items-center justify-between gap-3 mb-3">
                   <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400">{t("bookPickTime")}</h2>
@@ -504,8 +556,14 @@ export default function BookPage() {
             )}
 
             {/* Details */}
-            {slot && (
-              <form onSubmit={submit} className="rounded-3xl bg-white border border-gray-200 p-5 sm:p-6 shadow-sm flex flex-col gap-4">
+            {!packOnly && slot && pack && !pack.mine && (
+              <PackLogin next={packBack} zh={zh} user={!!user}
+                title={`${fmtFull(slot, locale)} · NT$ ${pack.price.toLocaleString()}`}
+                text={user ? (zh ? "目前登入的不是領取這個組合的帳號。請用收到訊息的 LINE 登入。" : "You're logged in to a different account. Log in with the LINE that got the message.")
+                  : (zh ? "登入後會直接回到這個時間，完成預約。" : "Log in to finish booking. We'll bring you back to this time.")} />
+            )}
+            {!packOnly && slot && (!pack || pack.mine) && (
+              <form ref={details} onSubmit={submit} className="scroll-mt-20 rounded-3xl bg-white border border-gray-200 p-5 sm:p-6 shadow-sm flex flex-col gap-4">
                 <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#FBF5E8] px-4 py-3">
                   <span className="flex items-center gap-2 text-sm font-bold text-[#13223F]">
                     <Clock size={15} /> {fmtFull(slot, locale)} · {area}{coachName ? ` · ${coachName}` : ""}
