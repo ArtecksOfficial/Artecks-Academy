@@ -4,23 +4,26 @@
 // workbook, otherwise once it arrives. The server decides the price, who can use it and whether
 // it is on (apps/academy/starter_pack.py).
 import { authHeaders } from "@/lib/auth-client";
+import { packPlace } from "@/lib/pack-link";
 
 /** unlocked: can claim. claimed: we are getting the workbook. ready: can pick a time. used: booked. */
 export type PackStatus = "unlocked" | "claimed" | "ready" | "locked" | "used" | "age";
 export interface PackKid { id: number; name: string; age: number; coins: number; status: PackStatus; price_twd: number }
 export interface PackOffer { price_twd: number; coins: number; ages: [number, number] }
-export interface Pack { offer: PackOffer; kids: PackKid[] }
+/** The pack a private LINE link is for. Enough to show the deal, not to book it. */
+export interface SharedPack { id: number; name: string; price_twd: number; status: PackStatus }
+export interface Pack { offer: PackOffer; kids: PackKid[]; shared: SharedPack | null }
 
-async function request(init: RequestInit): Promise<Pack | null> {
+async function request(init: RequestInit, query = ""): Promise<Pack | null> {
   try {
-    const r = await fetch("/api/starter-pack", init);
+    const r = await fetch(`/api/starter-pack${query}`, init);
     const d = r.ok ? await r.json() : null;
-    return d?.offer ? { offer: d.offer, kids: Array.isArray(d.kids) ? d.kids : [] } : null;
+    return d?.offer ? { offer: d.offer, kids: Array.isArray(d.kids) ? d.kids : [], shared: d.shared ?? null } : null;
   } catch { return null; }
 }
 
-/** null while there is no offer (or it can't be loaded). `kids` is empty for guests. */
-export const loadPack = () => request({ headers: authHeaders() });
+/** null while there is no offer (or it can't be loaded). `kids` is empty for guests; `code` (from the LINE link) fills `shared`. */
+export const loadPack = (code = "") => request({ headers: authHeaders() }, code ? `?code=${encodeURIComponent(code)}` : "");
 
 /** Claims the pack for one child. Returns the updated list, or null if it didn't work. */
 export type English = "beginner" | "ok" | "strong";
@@ -29,7 +32,7 @@ export const claimPack = (kid: PackKid, english: English) => request({
   method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() }, body: JSON.stringify({ student: kid.id, english }),
 });
 
-export const packBookUrl = (kid: PackKid) => `/book?subject=ai_for_kids&pack=${kid.id}`;
+export const packBookUrl = (kid: PackKid) => packPlace({ pack: kid.id });
 
 /** The child to talk about in a banner: something to do now first, then the one closest to unlocking it. */
 export function packKid(kids: PackKid[]): PackKid | null {

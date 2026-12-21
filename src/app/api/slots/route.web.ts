@@ -21,7 +21,8 @@ export async function GET(req: NextRequest) {
   }
   try {
     const auth = req.headers.get("authorization");
-    const res = await fetch(url, { cache: "no-store", headers: auth ? { Authorization: auth } : undefined });
+    const fwd = req.headers.get("x-forwarded-for"); // keeps the backend's request limit per visitor
+    const res = await fetch(url, { cache: "no-store", headers: { ...(fwd ? { "X-Forwarded-For": fwd } : {}), ...(auth ? { Authorization: auth } : {}) } });
     return new NextResponse(await res.text(), { status: res.status, headers: { "Content-Type": "application/json" } });
   } catch {
     return NextResponse.json({ detail: "Backend unreachable." }, { status: 502 });
