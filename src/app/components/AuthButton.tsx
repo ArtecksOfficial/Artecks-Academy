@@ -1,5 +1,6 @@
 "use client";
 
+import CoinIcon from "@/app/components/CoinIcon";
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "./AuthContext";
@@ -82,7 +83,7 @@ export default function AuthButton({ variant = "light", locale = "en" }: Props) 
       {wallet && (
         <>
           <span title={zh ? "我的金幣" : "My coins"} className="flex items-center gap-1 bg-[#0E1E3A]/5 text-[#13223F] border border-[#0E1E3A]/15 text-xs font-bold px-2.5 py-1 rounded-full tabular-nums whitespace-nowrap">
-            🪙 {wallet.xp.toLocaleString()} {zh ? "金幣" : "coins"}
+            <CoinIcon /> {wallet.xp.toLocaleString()} {zh ? "金幣" : "coins"}
           </span>
           <a href="https://store.artecks.com/coupons" title={zh ? "可用的商店折扣券" : "Store coupons you can use"} className="flex items-center gap-1 bg-[#FBF5E8] text-[#A07C34] border border-[#E7C98A] text-xs font-bold px-2.5 py-1 rounded-full tabular-nums whitespace-nowrap hover:border-[#C49A4A]">
             🎟 {wallet.coupons.toLocaleString()}
@@ -125,7 +126,7 @@ export default function AuthButton({ variant = "light", locale = "en" }: Props) 
             )}
             {wallet && (
               <div className="px-4 py-2 border-b border-gray-100 flex items-center gap-3">
-                <span className="text-xs font-bold text-[#13223F]">🪙 {wallet.xp.toLocaleString()} {zh ? "金幣" : "coins"}</span>
+                <span className="text-xs font-bold text-[#13223F]"><CoinIcon /> {wallet.xp.toLocaleString()} {zh ? "金幣" : "coins"}</span>
                 <span className="text-xs font-bold text-[#A07C34]">🎟 {wallet.coupons.toLocaleString()} {zh ? "張折扣券" : wallet.coupons === 1 ? "coupon" : "coupons"}</span>
               </div>
             )}

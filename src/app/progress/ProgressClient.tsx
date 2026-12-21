@@ -2,11 +2,12 @@
 // ─── My kids' XP — a family sees only its own children ───────────────────────
 // Replaced the public leaderboard (owner, Dec 21 2026). Children are never ranked or listed to others.
 
+import CoinIcon from "@/app/components/CoinIcon";
 import SiteHeader from "@/app/components/SiteHeader";
 import AuthButton from "@/app/components/AuthButton";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { Loader2, Sparkles } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useAuth } from "@/app/components/AuthContext";
 import { authHeaders } from "@/lib/auth-client";
@@ -52,7 +53,7 @@ export default function ProgressClient() {
       <main className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 flex flex-col gap-5">
         <div>
           <h1 className="font-serif-tc text-3xl sm:text-4xl font-black text-gray-900 tracking-tight inline-flex items-center gap-3">
-            <Sparkles className="text-amber-500" size={30} /> {t("lbTitle")}
+            <CoinIcon className="h-9 w-9" /> {t("lbTitle")}
           </h1>
           <p className="text-sm sm:text-base text-gray-600 mt-3 leading-relaxed">{t("lbSub")}</p>
           <p className="mt-3 inline-block rounded-full bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1.5">🎁 {t("lbPrize")}</p>
@@ -138,7 +139,7 @@ export function KidCard({ kid, onChange }: { kid: Kid; onChange?: () => void }) 
       <div className="flex items-center justify-between gap-3">
         <span className="text-sm font-bold text-gray-900">{kid.display_name || kid.first_name}</span>
         <span className="text-xs text-gray-600 text-right whitespace-nowrap">
-          🪙 {t("lbThisMonth")} <b className="text-[#A07C34]">{kid.xp_month}</b> · {t("lbTotal")} <b>{kid.xp_total}</b>
+          <CoinIcon /> {t("lbThisMonth")} <b className="text-[#A07C34]">{kid.xp_month}</b> · {t("lbTotal")} <b>{kid.xp_total}</b>
         </span>
       </div>
       {needsLast && (

@@ -4,6 +4,7 @@
 // parents use most one tap away (incl. Play chess, which the old top-bar
 // scroller didn't have), and "Menu" opens every link from the sidebar.
 
+import CoinIcon from "@/app/components/CoinIcon";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -135,7 +136,7 @@ export default function MobileNav() {
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#C49A4A] text-sm font-black text-[#0E1E3A]">{name[0]?.toUpperCase() ?? "?"}</span>
                   <div className="min-w-0">
                     <p className="truncate text-sm font-bold">{name}</p>
-                    {wallet && <p className="text-xs text-white/60">🪙 {wallet.xp.toLocaleString()} {zh ? "金幣" : "coins"} · <span className="text-[#E7C98A]">🎟 {wallet.coupons.toLocaleString()}</span></p>}
+                    {wallet && <p className="text-xs text-white/60"><CoinIcon /> {wallet.xp.toLocaleString()} {zh ? "金幣" : "coins"} · <span className="text-[#E7C98A]">🎟 {wallet.coupons.toLocaleString()}</span></p>}
                   </div>
                 </div>
               ) : (

@@ -4,6 +4,7 @@
 // 13–17-year-old's own account): if the token is not a family invite we look
 // it up as a teen link and show TeenLinkJoin instead.
 
+import CoinIcon from "@/app/components/CoinIcon";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -110,7 +111,7 @@ export default function JoinClient({ token }: { token: string }) {
                   <div key={k.id} className="rounded-2xl bg-[#F6F4EF] p-4 flex flex-col gap-3">
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-bold text-[#13223F]">{k.first_name} · {k.age}</span>
-                      {k.past_xp > 0 && <span className="text-sm font-black text-[#A07C34] tabular-nums">🪙 {k.past_xp.toLocaleString()} {zh ? "金幣" : "coins"}</span>}
+                      {k.past_xp > 0 && <span className="text-sm font-black text-[#A07C34] tabular-nums"><CoinIcon /> {k.past_xp.toLocaleString()} {zh ? "金幣" : "coins"}</span>}
                     </div>
                   </div>
                 ))}

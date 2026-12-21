@@ -3,6 +3,7 @@
 // Shown at /achievements while parent achievements are paused. Numbers come from
 // the public XP rules API, so they always match what the backend awards.
 
+import CoinIcon from "@/app/components/CoinIcon";
 import SiteHeader from "@/app/components/SiteHeader";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -55,7 +56,7 @@ export default function XpRulesClient() {
       <main className="w-full max-w-3xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 flex flex-col gap-5">
         <div>
           <h1 className="font-serif-tc text-3xl sm:text-4xl font-black text-gray-900 tracking-tight inline-flex items-center gap-3">
-            <Sparkles className="text-amber-500" size={30} /> {zh ? "金幣怎麼賺" : "How coins work"}
+            <CoinIcon className="h-9 w-9" /> {zh ? "金幣怎麼賺" : "How coins work"}
           </h1>
           <p className="text-sm sm:text-base text-gray-600 mt-3 leading-relaxed">
             {zh
