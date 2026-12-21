@@ -142,9 +142,9 @@ export default function WordsClient() {
         {user && me && me !== "error" && !teaching && kids.length === 0 && (
           <section className={card}>
             <p className="text-sm text-gray-600">
-              {zh ? "還沒有孩子的資料。先在排行榜頁加入孩子，上課後老師就會加入單字。" : "No children yet. Add your child on the leaderboard page; after a lesson the teacher adds their words."}
+              {zh ? "還沒有孩子的資料。先加入孩子，上課後老師就會加入單字。" : "No children yet. Add your child first; after a lesson the teacher adds their words."}
             </p>
-            <Link href="/leaderboard" className="mt-3 inline-block text-sm font-bold text-[#A07C34]">{zh ? "加入孩子 →" : "Add a child →"}</Link>
+            <Link href="/progress" className="mt-3 inline-block text-sm font-bold text-[#A07C34]">{zh ? "加入孩子 →" : "Add a child →"}</Link>
           </section>
         )}
 

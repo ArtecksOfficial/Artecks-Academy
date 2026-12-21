@@ -2,7 +2,7 @@
 import {
   BookOpenCheck, CalendarDays, ClipboardList, MessageSquareHeart, UserCog,
   Award, BookOpen, CalendarPlus, GraduationCap, HelpCircle, Home, LayoutDashboard, MessageCircle,
-  Languages, Package, SpellCheck, Settings, ShoppingBag, Sparkles, Trophy, Users, type LucideIcon,
+  Languages, Package, SpellCheck, Settings, ShoppingBag, Sparkles, Star, Trophy, Users, type LucideIcon,
 } from "lucide-react";
 import { STORE_URL } from "@/lib/store";
 import { TEACH_URL } from "@/lib/teach";
@@ -19,6 +19,8 @@ export const GROUPS: Group[] = [
     items: [
       { href: "/dashboard", en: "Dashboard", zh: "學習總覽", icon: LayoutDashboard, guardianOnly: true },
       { href: "/bookings/mine", en: "My kids' lessons", zh: "孩子的課程", icon: BookOpen, guardianOnly: true },
+      // Not guardianOnly: a kid login sees its own XP here.
+      { href: "/progress", en: "XP progress", zh: "XP 進度", icon: Star },
       // Not guardianOnly: a kid login practises its own words here.
       { href: "/words", en: "English words", zh: "英文單字", icon: SpellCheck },
     ],
@@ -30,7 +32,6 @@ export const GROUPS: Group[] = [
       { href: "/coaches", en: "Coaches & programs", zh: "教練與課程", icon: Users, guestOnly: true },
       { href: "/book", en: "Book a lesson", zh: "預約課程", icon: CalendarPlus, guardianOnly: true },
       ...(PACKAGES_ENABLED ? [{ href: "/packages", en: "Lesson packages", zh: "課程套票", icon: Package, guardianOnly: true }] : []),
-      { href: "/leaderboard", en: "Leaderboard", zh: "排行榜", icon: Trophy },
       ...(ACHIEVEMENTS_ENABLED ? [] : [{ href: "/achievements", en: "How XP works", zh: "XP 怎麼賺", icon: Sparkles }]),
     ],
   },

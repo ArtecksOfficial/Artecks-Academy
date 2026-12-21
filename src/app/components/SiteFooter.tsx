@@ -34,7 +34,7 @@ const LESSONS: FooterLink[] = [
   { href: "/coaches", en: "Coaches & programs", zh: "教練與課程" },
   { href: "/book", en: "Book a lesson", zh: "預約課程" },
   ...(PACKAGES_ENABLED ? [{ href: "/packages", en: "Lesson packages", zh: "課程套票" }] : []),
-  { href: "/leaderboard", en: "Leaderboard", zh: "排行榜" },
+  { href: "/achievements", en: "How XP works", zh: "XP 怎麼賺" },
   { href: "/#faq", en: "FAQ", zh: "常見問題" },
 ];
 

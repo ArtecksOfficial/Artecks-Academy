@@ -1,6 +1,6 @@
 "use client";
 // Signed-in people don't need the landing page: parents go to their dashboard,
-// kids to the leaderboard. Links to /#faq or /#line-contact still open the page.
+// kids to their XP page. Links to /#faq or /#line-contact still open the page.
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/app/components/AuthContext";
@@ -11,7 +11,7 @@ export default function SignedInHomeRedirect() {
   const router = useRouter();
   useEffect(() => {
     if (isLoading || !user || window.location.hash) return;
-    router.replace(getKidSession() ? "/leaderboard" : "/dashboard");
+    router.replace(getKidSession() ? "/progress" : "/dashboard");
   }, [user, isLoading, router]);
   return null;
 }

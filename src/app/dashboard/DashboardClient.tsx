@@ -113,7 +113,7 @@ export default function DashboardClient() {
                 hint={data.family.active_packages ? (zh ? `${data.family.active_packages} 組套票` : `${data.family.active_packages} active package${data.family.active_packages === 1 ? "" : "s"}`) : (zh ? "尚無套票" : "No package yet")}
                 href={data.family.active_packages ? "#tracker" : "/packages"} />}
               <Tile icon={<BookOpen size={15} />} label={zh ? "本月上課" : "Lessons this month"} value={data.kids.reduce((n, k) => n + k.lessons_this_month, 0)} hint={zh ? "所有孩子" : "All kids"} />
-              <Tile icon={<Sparkles size={15} />} label={zh ? "本月 XP" : "XP this month"} value={data.kids.reduce((n, k) => n + k.xp_month, 0)} hint={zh ? "所有孩子" : "All kids"} href="/leaderboard" />
+              <Tile icon={<Sparkles size={15} />} label={zh ? "本月 XP" : "XP this month"} value={data.kids.reduce((n, k) => n + k.xp_month, 0)} hint={zh ? "所有孩子" : "All kids"} href="/progress" />
               <Tile icon={<Ticket size={15} />} label={zh ? "商店折扣券" : "Store coupons"} value={data.family.active_coupons ?? 0}
                 hint={zh ? "在 Artecks 商店使用" : "Use them at the Artecks Store"} href="https://store.artecks.com/coupons" />
             </section>
@@ -127,8 +127,8 @@ export default function DashboardClient() {
 
             {data.kids.length === 0 ? (
               <section className={card}>
-                <p className="text-sm text-gray-700">{zh ? "還沒有孩子的資料。孩子上過第一堂課後會自動出現，也可以到排行榜頁新增。" : "No kids yet. A child appears here after their first lesson, or you can add one on the leaderboard page."}</p>
-                <Link href="/leaderboard" className="mt-3 inline-block text-sm font-bold text-[#A07C34]">{zh ? "新增孩子 →" : "Add a child →"}</Link>
+                <p className="text-sm text-gray-700">{zh ? "還沒有孩子的資料。孩子上過第一堂課後會自動出現，也可以自行新增。" : "No kids yet. A child appears here after their first lesson, or you can add one now."}</p>
+                <Link href="/progress" className="mt-3 inline-block text-sm font-bold text-[#A07C34]">{zh ? "新增孩子 →" : "Add a child →"}</Link>
               </section>
             ) : (
               data.kids.map((k) => <KidCard key={k.id} kid={k} zh={zh} fmtDay={fmtDay} fmtTime={fmtTime} homework={homework[k.id] ?? []} words={words[k.id]} coupon={data.family.xp_coupon} />)

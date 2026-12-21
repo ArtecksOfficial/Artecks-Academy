@@ -66,7 +66,7 @@ export default function JoinClient({ token }: { token: string }) {
       body: JSON.stringify({ kids: Object.entries(picks).map(([id, p]) => ({ id: Number(id), ...p })) }),
     }).catch(() => null);
     setBusy(false);
-    if (r?.ok) { router.push("/leaderboard?welcome=1"); return; }
+    if (r?.ok) { router.push("/progress?welcome=1"); return; }
     setErr(r?.status === 409
       ? (zh ? "這個邀請已被其他帳號使用。請用 LINE 聯絡我們。" : "This invite was already used by another account. Message us on LINE.")
       : (zh ? "出了點問題，請再試一次。" : "Something went wrong. Please try again."));
@@ -94,15 +94,15 @@ export default function JoinClient({ token }: { token: string }) {
               </h1>
               <p className="text-sm text-gray-600 mt-3 leading-relaxed">
                 {zh
-                  ? "我們已為您的孩子準備好帳戶，包含過去上課累積的經驗值。登入後即可查看排行榜、課程與寶石。"
-                  : "Your kids' profiles are ready, with XP for the lessons they've already taken. Log in to see the leaderboard, your lessons and your gems."}
+                  ? "我們已為您的孩子準備好帳戶，包含過去上課累積的經驗值。登入後即可查看孩子的 XP、課程與寶石。"
+                  : "Your kids' profiles are ready, with XP for the lessons they've already taken. Log in to see their XP, your lessons and your gems."}
               </p>
             </div>
 
             {inv.claimed && !inv.claimed_by_me ? (
               <p className="rounded-2xl bg-white border border-[#E2DDD2] p-5 text-sm text-gray-700">
                 {zh ? "這個邀請已經使用過了。如果是您本人，請登入原本的帳號。" : "This invite has already been used. If that was you, log in with the same account."}
-                <Link href="/leaderboard" className="block mt-3 font-bold text-[#A07C34]">{zh ? "前往排行榜 →" : "Go to the leaderboard →"}</Link>
+                <Link href="/progress" className="block mt-3 font-bold text-[#A07C34]">{zh ? "查看孩子的 XP →" : "See your kids' XP →"}</Link>
               </p>
             ) : (
               <section className="rounded-3xl bg-white border border-[#E2DDD2] p-5 flex flex-col gap-4">
@@ -125,7 +125,7 @@ export default function JoinClient({ token }: { token: string }) {
                 ) : user ? (
                   <button type="button" onClick={claim} disabled={busy}
                     className="rounded-xl bg-[#0E1E3A] hover:bg-[#1C3157] disabled:opacity-60 text-white text-sm font-bold py-3">
-                    {busy ? "…" : zh ? "完成，帶我去排行榜" : "Done — take me to the leaderboard"}
+                    {busy ? "…" : zh ? "完成，查看孩子的 XP" : "Done — show me my kids' XP"}
                   </button>
                 ) : null}
                 {err && <p role="alert" className="text-xs text-red-600">{err}</p>}
