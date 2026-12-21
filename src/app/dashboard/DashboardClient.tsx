@@ -114,8 +114,10 @@ export default function DashboardClient() {
                 href={data.family.active_packages ? "#tracker" : "/packages"} />}
               <Tile icon={<BookOpen size={15} />} label={zh ? "本月上課" : "Lessons this month"} value={data.kids.reduce((n, k) => n + k.lessons_this_month, 0)} hint={zh ? "所有孩子" : "All kids"} />
               <Tile icon={<Sparkles size={15} />} label={zh ? "本月金幣" : "Coins this month"} value={data.kids.reduce((n, k) => n + k.xp_month, 0)} hint={zh ? "所有孩子" : "All kids"} href="/progress" />
+              {((data.family.active_coupons ?? 0) > 0 || (data.family.xp_coupon?.step ?? 0) > 0) && (
               <Tile icon={<Ticket size={15} />} label={zh ? "商店折扣券" : "Store coupons"} value={data.family.active_coupons ?? 0}
                 hint={zh ? "在 Artecks 商店使用" : "Use them at the Artecks Store"} href="https://store.artecks.com/coupons" />
+              )}
             </section>
 
             {/* Referrals page: share link, NT$300 per class coupons (Dec 9 2026), older bars, My coupons */}

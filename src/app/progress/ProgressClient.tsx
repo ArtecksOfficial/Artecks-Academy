@@ -2,6 +2,7 @@
 // ─── My kids' XP — a family sees only its own children ───────────────────────
 // Replaced the public leaderboard (owner, Dec 21 2026). Children are never ranked or listed to others.
 
+import { coinRule, type CoinDeal } from "@/lib/coins";
 import CoinIcon from "@/app/components/CoinIcon";
 import SiteHeader from "@/app/components/SiteHeader";
 import AuthButton from "@/app/components/AuthButton";
@@ -14,7 +15,7 @@ import { authHeaders } from "@/lib/auth-client";
 import LineLoginButton from "@/app/components/LineLoginButton";
 import { DEFAULT_RULES, type LingoRules } from "@/lib/lingo";
 
-interface Rules { lesson_xp: number; arena_xp?: { participation: number; win: number; podium: number[] }; effort_xp?: number; chess_daily_xp_cap?: number }
+interface Rules { coin_deal?: CoinDeal | null; lesson_xp: number; arena_xp?: { participation: number; win: number; podium: number[] }; effort_xp?: number; chess_daily_xp_cap?: number }
 interface Kid {
   id: number; first_name: string; last_name?: string; nickname: string; leaderboard_opt_in: boolean;
   age: number; age_group: string; display_name: string; xp_month: number; xp_total: number;
@@ -23,7 +24,8 @@ interface Kid {
 const input = "w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm focus:outline-none focus:border-[#C49A4A]";
 
 export default function ProgressClient() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
+  const zh = locale !== "en";
   const { user, isLoading } = useAuth();
   const [rules, setRules] = useState<Rules | null>(null);
   const [kids, setKids] = useState<Kid[] | null>(null);
@@ -56,7 +58,7 @@ export default function ProgressClient() {
             <CoinIcon className="h-9 w-9" /> {t("lbTitle")}
           </h1>
           <p className="text-sm sm:text-base text-gray-600 mt-3 leading-relaxed">{t("lbSub")}</p>
-          <p className="mt-3 inline-block rounded-full bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1.5">🎁 {t("lbPrize")}</p>
+          <p className="mt-3 inline-block rounded-full bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1.5">🎁 {coinRule(rules?.coin_deal, zh)}</p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start">
@@ -98,7 +100,7 @@ export default function ProgressClient() {
               <li className="flex justify-between"><span>{t("lbHowChess")}</span><b className="text-[#A07C34]">{t("lbHowChessCap").replace("{n}", String(rules?.chess_daily_xp_cap))}</b></li>
             )}
           </ul>
-          <p className="mt-3 rounded-xl bg-amber-50 text-amber-800 text-xs font-bold px-3 py-2">🎁 {t("lbHowCoupon")}</p>
+          <p className="mt-3 rounded-xl bg-amber-50 text-amber-800 text-xs font-bold px-3 py-2">🎁 {coinRule(rules?.coin_deal, zh)}</p>
         </section>
         </div>
         </div>

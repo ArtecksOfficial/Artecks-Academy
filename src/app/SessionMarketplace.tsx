@@ -823,8 +823,8 @@ export default function SessionMarketplace({ sessions, provider: initialProvider
         <section className="rounded-2xl border border-[#E7C98A] bg-gradient-to-br from-[#FBF5E8] to-[#F6F4EF] p-5">
           <p className="text-sm font-black text-[#A07C34] mb-1">🎮 {zh ? "Artecks 生態系獎勵" : "Artecks Ecosystem Rewards"}</p>
           <p className="text-sm text-gray-700 leading-relaxed">
-            {zh ? <>連結 Artecks 帳號，每堂課後自動獲得 <strong className="text-[#A07C34]">金幣</strong>，累積後可獲得 Artecks 商店折扣券。</>
-                : <>Link your Artecks account and earn <strong className="text-[#A07C34]">coins</strong> automatically after every session. They add up to Artecks Store coupons.</>}
+            {zh ? <>連結 Artecks 帳號，每堂課後自動獲得 <strong className="text-[#A07C34]">金幣</strong>，累積後可在 Artecks 商店享有折扣。</>
+                : <>Link your Artecks account and earn <strong className="text-[#A07C34]">coins</strong> automatically after every session. They add up to discounts at the Artecks Store.</>}
           </p>
         </section>
 

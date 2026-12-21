@@ -107,7 +107,7 @@ const terms: LegalDoc = {
     {
       heading: { zh: "四、金幣與寶石", en: "4. Coins and gems" },
       body: [
-        { zh: "金幣用於記錄學習進度，累積後可依網站規則獲得商店折扣券。金幣不具現金價值，不得兌換現金或轉讓。", en: "Coins record learning progress and add up to store coupons, under the rules shown on the site. Coins have no cash value and cannot be exchanged for cash or transferred." },
+        { zh: "金幣用於記錄學習進度，累積後可依網站規則折抵商店訂單。金幣不具現金價值，不得兌換現金或轉讓。", en: "Coins record learning progress and can be used for store discounts, under the rules shown on the site. Coins have no cash value and cannot be exchanged for cash or transferred." },
         { zh: "寶石是折扣點數，可依網站上顯示的規則折抵課程的部分金額。寶石不具現金價值，不得兌換現金、轉讓或買賣。", en: "Gems are discount points that can reduce part of the price of a lesson, under the rules shown on the site. Gems have no cash value and cannot be exchanged for cash, transferred or traded." },
         { zh: "我們可能調整金幣與寶石的取得與使用規則，調整前會在網站上公告。以不正當方式（例如利用程式或漏洞）取得的金幣或寶石，我們得予以扣除。", en: "We may adjust how coins and gems are earned and used, and will post a notice on the site before we do. Coins or gems obtained improperly, for example with scripts or by exploiting a bug, may be removed." },
       ],

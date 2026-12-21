@@ -148,7 +148,7 @@ export default function VerifyEmailPage() {
           <NextStep
             icon={<Sparkles size={16} />}
             title={zh ? "累積金幣" : "Earn coins"}
-            text={zh ? "每堂課都能賺金幣，累積到里程碑還有商店優惠券。" : "Every lesson earns coins, and milestones unlock store coupons."}
+            text={zh ? "每堂課都能賺金幣，累積後可在商店享有折扣。" : "Every lesson earns coins, and they add up to store discounts."}
           />
         </ul>
       </div>

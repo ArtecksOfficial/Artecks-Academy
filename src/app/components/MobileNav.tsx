@@ -136,7 +136,7 @@ export default function MobileNav() {
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#C49A4A] text-sm font-black text-[#0E1E3A]">{name[0]?.toUpperCase() ?? "?"}</span>
                   <div className="min-w-0">
                     <p className="truncate text-sm font-bold">{name}</p>
-                    {wallet && <p className="text-xs text-white/60"><CoinIcon /> {wallet.xp.toLocaleString()} {zh ? "金幣" : "coins"} · <span className="text-[#E7C98A]">🎟 {wallet.coupons.toLocaleString()}</span></p>}
+                    {wallet && <p className="text-xs text-white/60"><CoinIcon /> {wallet.xp.toLocaleString()} {zh ? "金幣" : "coins"}{wallet.coupons > 0 && <> · <span className="text-[#E7C98A]">🎟 {wallet.coupons.toLocaleString()}</span></>}</p>}
                   </div>
                 </div>
               ) : (
