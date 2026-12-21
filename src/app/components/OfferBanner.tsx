@@ -16,7 +16,7 @@ const INTERVAL_MS = 7000;
 
 interface Slide { key: string; href: string; cls: string; btn: string; kicker: string; title: string; line: ReactNode; note: string; cta: string; art: ReactNode }
 
-export default function OfferBanner({ zh, kids = [] }: { zh: boolean; kids?: PackKid[] }) {
+export default function OfferBanner({ zh, kids = [], chessFirst = false }: { zh: boolean; kids?: PackKid[]; chessFirst?: boolean }) {
   const [ai, setAi] = useState<boolean | null>(null); // null = still checking
   const [page, setPage] = useState(0);
   const [held, setHeld] = useState(false);
@@ -51,6 +51,7 @@ export default function OfferBanner({ zh, kids = [] }: { zh: boolean; kids?: Pac
       art: <Knight className={artCls} />,
     },
   ];
+  if (chessFirst) slides.reverse();
   const n = slides.length;
   const current = page % n;
 

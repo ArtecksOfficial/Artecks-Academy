@@ -4,10 +4,8 @@
 
 import SiteHeader from "@/app/components/SiteHeader";
 import TeachWithUs from "@/app/components/TeachWithUs";
-import HeroBoard from "./HeroBoard";
 import AuthButton from "./AuthButton";
 import BrochureBanner from "./BrochureBanner";
-import AIBanner from "./AIBanner";
 import OfferBanner from "./OfferBanner";
 import { MapPin, Clock, Users, Crown, ChevronRight, ChevronDown } from "lucide-react";
 import { useState } from "react";
@@ -240,61 +238,35 @@ export default function HomePageContent({ sessions, provider }: Props) {
 
       <SiteHeader />
 
-      {/* ── Hero: the board is the one bold element ── */}
-      <section id="home" className="relative overflow-hidden" style={{ background: "#0E1E3A" }}>
-        <div aria-hidden="true" className="absolute inset-0 opacity-[0.07]"
-          style={{ backgroundImage: "repeating-conic-gradient(#C49A4A 0% 25%, transparent 0% 50%)", backgroundSize: "72px 72px" }} />
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-14 pb-10 sm:pt-20 sm:pb-14 grid lg:grid-cols-[1.1fr_0.9fr] gap-12 items-center">
-          <div className="flex flex-col gap-7">
-            <p className="text-sm text-[#C49A4A] font-semibold">
-              {zh ? "林口 · 台北 · 1–9 年級" : "Linkou & Taipei · Grades 1–9"}
-            </p>
-            <h1 className="font-serif-tc text-[2.15rem] leading-[1.2] sm:text-6xl sm:leading-[1.1] font-black text-white tracking-tight">
-              {t("heroTitle1")}
-              <span className="block font-bold text-[#E9DCC0]">{t("heroTitle2")}</span>
-            </h1>
-            <p className="text-base sm:text-lg text-[#C9D2E3] max-w-md leading-relaxed">{t("whyChessSub")}</p>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <a href="/book"
-                className="inline-flex justify-center items-center rounded-xl px-6 py-3.5 text-base font-black text-[#0E1E3A] bg-[#C49A4A] hover:bg-[#D3AB5C] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E9DCC0]">
-                {t("heroTrialCta")}
-              </a>
-              <a href="/book"
-                className="inline-flex justify-center items-center rounded-xl px-6 py-3.5 text-base font-bold text-white border border-white/30 hover:bg-white/10 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E9DCC0]">
-                {t("heroBookCta")}
-              </a>
+      {/* ── Top: what this is, the offer banners, then the facts ── */}
+      <section id="home" className="max-w-5xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
+        <p className="text-sm text-[#A07C34] font-semibold">
+          {zh ? "林口 · 台北 · 1–9 年級" : "Linkou & Taipei · Grades 1–9"}
+        </p>
+        <h1 className="mt-2 mb-6 font-serif-tc text-3xl sm:text-5xl leading-tight font-black text-[#13223F] tracking-tight">
+          {zh ? "用英文上課，孩子真正愛上學習" : "Classes in English that kids actually love"}
+        </h1>
+        <OfferBanner zh={zh} chessFirst />
+        <dl className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-y-4 text-[#13223F]">
+          {[
+            { v: "40+", l: zh ? "位學員" : "students taught" },
+            { v: zh ? "2024 全國冠軍" : "2024 champion", l: zh ? "創辦人（西洋棋公開組）" : "founder, national chess open" },
+            { v: zh ? "一對一 · 小班" : "1-on-1 & groups", l: zh ? "依年齡與程度配對" : "matched by age & level" },
+            { v: "100%", l: zh ? "英語授課" : "taught in English" },
+          ].map(({ v, l }) => (
+            <div key={l} className="sm:border-l sm:first:border-l-0 border-[#E2DDD2] sm:pl-6 sm:first:pl-0">
+              <dt className="sr-only">{l}</dt>
+              <dd className="font-serif-tc text-xl font-bold">{v}</dd>
+              <dd className="text-xs text-[#5B6478] mt-0.5">{l}</dd>
             </div>
-            <p className="text-xs text-[#9FAAC0] -mt-3">{t("heroTrialNote")}</p>
-          </div>
-          <HeroBoard caption={zh ? "每一步都用英文說出來——孩子邊下棋邊學英文。" : "Every move is said in English — kids learn the language while they play."} />
-        </div>
-        {/* Facts, folded into the hero instead of a row of cards */}
-        <div className="relative border-t border-white/10">
-          <dl className="max-w-6xl mx-auto px-4 sm:px-6 py-5 grid grid-cols-2 sm:grid-cols-4 gap-y-4 text-white">
-            {[
-              { v: "40+", l: zh ? "位學員" : "students taught" },
-              { v: zh ? "2024 全國冠軍" : "2024 champion", l: zh ? "創辦人（公開組）" : "founder, national open" },
-              { v: zh ? "一對一 · 小班" : "1-on-1 & groups", l: zh ? "依年齡與程度配對" : "matched by age & level" },
-              { v: "100%", l: zh ? "英語授課" : "taught in English" },
-            ].map(({ v, l }) => (
-              <div key={l} className="sm:border-l sm:first:border-l-0 border-white/10 sm:pl-6 sm:first:pl-0">
-                <dt className="sr-only">{l}</dt>
-                <dd className="font-serif-tc text-xl font-bold text-[#E9DCC0]">{v}</dd>
-                <dd className="text-xs text-[#9FAAC0] mt-0.5">{l}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+          ))}
+        </dl>
       </section>
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-14 flex flex-col gap-20">
 
         {/* ── Coaches & programs (from the printed brochure) ── */}
-        <OfferBanner zh={locale === "zh"} />
         <BrochureBanner locale={locale} />
-
-        {/* ── AI for kids (Dec 2026): hidden until AI can be booked ── */}
-        <AIBanner locale={locale} />
 
         {/* ── Why chess: a plain list, each point marked by a piece ── */}
         <section id="why-chess" style={{ scrollMarginTop: "120px" }}>
