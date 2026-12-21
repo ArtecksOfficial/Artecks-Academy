@@ -8,8 +8,8 @@ export async function GET() {
   try {
     const res = await fetch(`${BACKEND}/api/academy/leaderboard/`, { cache: "no-store" });
     if (!res.ok) return NextResponse.json({ detail: "Unavailable." }, { status: res.status });
-    const { lesson_xp, effort_xp, chess_daily_xp_cap, arena_xp } = await res.json();
-    return NextResponse.json({ lesson_xp, effort_xp, chess_daily_xp_cap, arena_xp });
+    const { lesson_xp, effort_xp, chess_daily_xp_cap, arena_xp, coin_deal } = await res.json();
+    return NextResponse.json({ lesson_xp, effort_xp, chess_daily_xp_cap, arena_xp, coin_deal: coin_deal ?? null });
   } catch {
     return NextResponse.json({ detail: "Backend unreachable." }, { status: 502 });
   }

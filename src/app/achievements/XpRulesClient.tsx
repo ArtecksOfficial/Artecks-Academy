@@ -3,6 +3,7 @@
 // Shown at /achievements while parent achievements are paused. Numbers come from
 // the public XP rules API, so they always match what the backend awards.
 
+import { coinRule, type CoinDeal } from "@/lib/coins";
 import CoinIcon from "@/app/components/CoinIcon";
 import SiteHeader from "@/app/components/SiteHeader";
 import { useEffect, useState } from "react";
@@ -11,6 +12,7 @@ import { BookOpen, CalendarCheck, Crown, Loader2, Sparkles, Star, Swords, Trophy
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 interface Rules {
+  coin_deal?: CoinDeal | null;
   lesson_xp: number;
   effort_xp?: number;
   chess_daily_xp_cap?: number;
@@ -60,8 +62,8 @@ export default function XpRulesClient() {
           </h1>
           <p className="text-sm sm:text-base text-gray-600 mt-3 leading-relaxed">
             {zh
-              ? "孩子上課、課堂上努力表現、下棋和參加 Arena 都能賺金幣。金幣代表孩子自己的努力和進步，每累積 1,000 金幣還能獲得商店優惠券。"
-              : "Kids earn coins for lessons, great effort in class, playing chess and the Arena. Coins show your child's own effort and progress, and every 1,000 coins earns a store coupon."}
+              ? "孩子上課、課堂上努力表現、下棋和參加 Arena 都能賺金幣。金幣代表孩子自己的努力和進步，累積後可在 Artecks 商店享有折扣。"
+              : "Kids earn coins for lessons, great effort in class, playing chess and the Arena. Coins show your child's own effort and progress, and they add up to discounts at the Artecks Store."}
           </p>
         </div>
 
@@ -111,11 +113,11 @@ export default function XpRulesClient() {
                 <Sparkles size={16} className="text-amber-500" /> {zh ? "關於金幣" : "Good to know"}
               </h2>
               <ul className="mt-3 flex flex-col gap-2 text-sm text-gray-700 list-disc pl-5">
-                <li>{zh ? "累積的金幣會一直保留。" : "Coins are kept: they never reset."}</li>
+                <li>{zh ? "金幣不會過期。" : "Coins don't expire."}</li>
                 <li>{zh ? "孩子的金幣不會公開，也不會和其他孩子排名。" : "Your child's coins aren't public, and kids aren't ranked against each other."}</li>
               </ul>
               <p className="mt-4 inline-block rounded-full bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1.5">
-                🎁 {zh ? "每累積 1,000 金幣，家長可獲得 Artecks 商店 9 折優惠券" : "Every 1,000 coins earns your family a 10% Artecks Store coupon"}
+                🎁 {coinRule(rules.coin_deal, zh)}
               </p>
             </section>
 
