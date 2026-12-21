@@ -5,14 +5,21 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import CoinIcon from "@/app/components/CoinIcon";
 import { useAuth } from "@/app/components/AuthContext";
-import { claimPack, loadPack, packBookUrl, type Pack, type PackKid } from "@/lib/starter-pack";
+import { claimPack, loadPack, packBookUrl, type English, type Pack, type PackKid } from "@/lib/starter-pack";
 
 const btn = "inline-block rounded-2xl bg-[#13223F] px-5 py-3 text-center text-sm font-bold text-white hover:bg-[#1C3157] transition-colors";
+
+const ENGLISH: { key: English; en: string; zh: string }[] = [
+  { key: "beginner", en: "Beginner: knows some words", zh: "初學：認識一些單字" },
+  { key: "ok", en: "Okay: reads simple sentences", zh: "普通：能讀簡單的句子" },
+  { key: "strong", en: "Strong: reads books in English", zh: "很好：能讀英文書" },
+];
 
 export default function StarterPackCard({ zh }: { zh: boolean }) {
   const { user, isLoading } = useAuth();
   const [pack, setPack] = useState<Pack | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
+  const [asking, setAsking] = useState<number | null>(null); // the child whose English level we ask for
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (isLoading) return;
@@ -27,10 +34,10 @@ export default function StarterPackCard({ zh }: { zh: boolean }) {
     });
     return () => { alive = false; };
   }, [user, isLoading]);
-  async function claim(k: PackKid) {
+  async function claim(k: PackKid, english: English) {
     setBusy(k.id); setFailed(false);
-    const p = await claimPack(k);
-    if (p) setPack(p); else setFailed(true);
+    const p = await claimPack(k, english);
+    if (p) { setPack(p); setAsking(null); } else setFailed(true);
     setBusy(null);
   }
   if (!pack) return null;
@@ -45,10 +52,10 @@ export default function StarterPackCard({ zh }: { zh: boolean }) {
         <CoinIcon /> {zh ? `AI 入門組合：${price}` : `AI Starter Pack: ${price}`}
       </h2>
       <ul className="mt-3 flex flex-col gap-1.5 text-sm text-gray-800 list-disc pl-5">
-        <li>{zh ? "包含第一堂一對一 AI 課（60 分鐘）和 AI 練習本" : "Includes the first 1-on-1 AI lesson (60 minutes) and the AI workbook"}</li>
+        <li>{zh ? "包含第一堂一對一 AI 課（60 分鐘）和一本 AI 練習本，依孩子的年齡和英文程度挑選" : "Includes the first 1-on-1 AI lesson (60 minutes) and an AI workbook chosen for your child's age and English"}</li>
         <li>{zh ? `孩子累積 ${offer.coins} 金幣即可解鎖。金幣不會被扣除，可以繼續累積` : `Unlocks when your child reaches ${offer.coins} coins. The coins aren't used up, so your child keeps saving`}</li>
         <li>{zh ? "每位孩子限用一次，兄弟姊妹可各用一次" : "Once per child. Brothers and sisters can each use it once"}</li>
-        <li>{zh ? "領取後，我們會用 LINE 通知您選擇上課時間，之後才付款" : "After you claim it, we message you on LINE to pick a time. You pay after that"}</li>
+        <li>{zh ? "領取後選擇上課時間，確認地點後才付款" : "Claim it, then pick a lesson time. You pay after we confirm the place"}</li>
       </ul>
 
       {!user ? (
@@ -67,12 +74,26 @@ export default function StarterPackCard({ zh }: { zh: boolean }) {
                 <b className="font-black">{k.name}</b>
                 <span className="ml-2 whitespace-nowrap"><CoinIcon /> {k.coins.toLocaleString("en-US")} {zh ? "金幣" : "coins"}</span>
               </p>
-              {k.status === "unlocked" ? (
-                <button type="button" onClick={() => claim(k)} disabled={busy !== null} className={`${btn} disabled:opacity-60`}>
-                  {busy === k.id ? "…" : zh ? `為 ${k.name} 領取` : `Claim for ${k.name}`}
+              {k.status === "unlocked" && asking === k.id ? (
+                <fieldset className="w-full" disabled={busy !== null}>
+                  <legend className="text-sm font-bold text-[#13223F]">{zh ? `${k.name} 的英文程度如何？` : `How is ${k.name}'s English?`}</legend>
+                  <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                    {ENGLISH.map((e) => (
+                      <button key={e.key} type="button" onClick={() => claim(k, e.key)}
+                        className="rounded-xl border-2 border-[#13223F] px-3 py-3 text-left text-sm font-bold text-[#13223F] hover:bg-[#13223F] hover:text-white disabled:opacity-60 transition-colors">
+                        {zh ? e.zh : e.en}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+              ) : k.status === "unlocked" ? (
+                <button type="button" onClick={() => { setAsking(k.id); setFailed(false); }} disabled={busy !== null} className={`${btn} disabled:opacity-60`}>
+                  {zh ? `為 ${k.name} 領取` : `Claim for ${k.name}`}
                 </button>
               ) : k.status === "ready" ? (
-                <Link href={packBookUrl(k)} className={btn}>{zh ? "選擇上課時間" : "Pick a time"}</Link>
+                <p className="flex flex-wrap items-center gap-3 text-sm font-bold text-[#13223F]">
+                  {zh ? "✓ 已領取！" : "✓ Claimed!"} <Link href={packBookUrl(k)} className={btn}>{zh ? "選擇上課時間" : "Pick a time"}</Link>
+                </p>
               ) : k.status === "claimed" ? (
                 <p role="status" className="w-full text-sm text-[#13223F]">
                   <b>{zh ? "✓ 已領取！" : "✓ Claimed!"}</b>{" "}

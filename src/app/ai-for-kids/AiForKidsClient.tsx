@@ -34,6 +34,14 @@ const LEVELS = [
   },
 ] as const;
 
+const EXPLORERS = [
+  { en: "What AI is, and why it isn't a person", zh: "AI 是什麼，為什麼它不是真人" },
+  { en: "How machines learn, by teaching a \"robot\" to tell cats from dogs", zh: "機器怎麼學習：教「機器人」分辨貓和狗" },
+  { en: "Catching silly AI mistakes", zh: "抓出 AI 的可笑錯誤" },
+  { en: "Keeping private things private, and asking a parent first", zh: "保護個人資料，使用前先問爸爸媽媽" },
+  { en: "Making a story with AI, with your child deciding what to change", zh: "和 AI 一起編故事，由孩子決定要改哪裡" },
+] as const;
+
 export default function AiForKidsClient() {
   const { locale } = useLanguage();
   const zh = locale !== "en";
@@ -59,7 +67,7 @@ export default function AiForKidsClient() {
 
   const months = founding ? Math.round(founding.days / 30) : 0;
   const rows: [string, string][] = [
-    [zh ? "年齡" : "Ages", zh ? "9–12 歲" : "9–12"],
+    [zh ? "年齡" : "Ages", zh ? "6–12 歲" : "6–12"],
     [zh ? "上課方式" : "Format", zh ? "一對一，60 分鐘，林口實體上課" : "1-on-1, 60 minutes, in person in Linkou"],
     [zh ? "語言" : "Language", zh ? "英文（卡住時用中文協助）" : "English (Chinese help when your child is stuck)"],
     [zh ? "上課頻率" : "Schedule", zh ? "每週一堂。每堂課分開付款，不需預購" : "One lesson a week. Pay one lesson at a time, nothing to buy in advance"],
@@ -77,7 +85,7 @@ export default function AiForKidsClient() {
       <main className="w-full max-w-3xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 flex flex-col gap-5">
         <div>
           <p className="text-xs font-bold tracking-[0.2em] uppercase" style={{ color: GOLD }}>
-            {zh ? "一對一 · 9–12 歲 · 全英語" : "1-on-1 · Ages 9–12 · In English"}
+            {zh ? "一對一 · 6–12 歲 · 全英語" : "1-on-1 · Ages 6–12 · In English"}
           </p>
           <h1 className="mt-2 font-serif-tc text-3xl sm:text-4xl font-black text-gray-900 tracking-tight">
             {zh ? "AI 兒童課程：用 AI 思考與創作" : "AI for kids: Think & Build with AI"}
@@ -106,7 +114,18 @@ export default function AiForKidsClient() {
         </section>
 
         <section className={card}>
-          <h2 className="text-sm font-black text-gray-900">{zh ? "學習階段" : "Levels"}</h2>
+          <h2 className="text-sm font-black text-gray-900">{zh ? "6–8 歲：AI 小探險家" : "Ages 6–8: AI Explorers"}</h2>
+          <p className="mt-1 text-sm text-gray-600">
+            {zh ? "多聊天、玩遊戲和畫畫，由老師負責打字。孩子會了解 AI 是人做出來的工具，也會出錯，並學會安全使用。"
+                : "Lots of talking, games and drawing, and the teacher does the typing. Your child learns that AI is a tool made by people, that it can be wrong, and how to stay safe with it."}
+          </p>
+          <ul className="mt-3 flex flex-col gap-2 text-sm text-gray-700 list-disc pl-5">
+            {EXPLORERS.map((x) => <li key={x.en}>{zh ? x.zh : x.en}</li>)}
+          </ul>
+        </section>
+
+        <section className={card}>
+          <h2 className="text-sm font-black text-gray-900">{zh ? "9–12 歲：學習階段" : "Ages 9–12: Levels"}</h2>
           <p className="mt-1 text-sm text-gray-600">
             {zh ? "先練思考，再動手做。孩子的提問紀錄、抓到的 AI 錯誤和修正都會給您看。孩子準備好了就升級，不是上滿幾堂課才升。"
                 : "Thinking first, building second. You see your child's prompts, the AI mistakes they caught and what they fixed. Your child moves up when they're ready, not after a set number of lessons."}
@@ -138,7 +157,8 @@ export default function AiForKidsClient() {
             {zh ? "和西洋棋課一樣，AI 課使用練習本加上 Artecks 課堂單。" : "Like our chess classes, the AI class uses a workbook plus Artecks lesson sheets."}
           </p>
           <ul className="mt-3 flex flex-col gap-2 text-sm text-gray-700 list-disc pl-5">
-            <li>{zh ? "練習本：一本適合 8–12 歲的英文 AI 練習本（書名待定），透過我們購買，這是唯一的一次性費用。" : "Workbook: an English AI workbook for ages 8–12 (title to be confirmed), bought through us. This is the only one-time cost."}</li>
+            <li>{zh ? "練習本：依孩子的年齡和英文程度挑選，可以直接寫在上面。透過我們購買，AI 入門組合已包含一本。" : "Workbook: chosen for your child's age and English level, and theirs to write in. Bought through us, or included in the AI Starter Pack."}</li>
+            <li>{zh ? "課本：老師上課時和孩子一起讀，不需購買。" : "Textbook: the teacher reads from it with your child in class. You don't need to buy it."}</li>
             <li>{zh ? "Artecks 課堂單：提問紀錄、「我抓到的 AI 錯誤」、小作業單，每堂課後給您看。" : "Artecks lesson sheets: a prompt log, \"AI mistakes I caught\" and a short homework sheet, which you see after each lesson."}</li>
             <li>{zh ? "上課時孩子使用老師的筆電和 AI 帳號。" : "In class, your child uses the teacher's laptop and AI account."}</li>
             <li>{zh ? "如果希望孩子在家繼續做，也可以帶自己的筆電或平板。" : "Optional: their own laptop or tablet, if you'd like them to keep building at home."}</li>

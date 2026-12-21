@@ -45,7 +45,7 @@ export default function OfferBanner({ zh, chessFirst = false }: { zh: boolean; c
   const slides: Slide[] = [
     ...(pack && showPack ? [{
       key: "ai", href: kid?.status === "ready" ? packBookUrl(kid) : "/ai-for-kids#starter-pack", cls: "bg-[#FFD43B] text-[#13223F]", btn: "bg-[#13223F] text-white",
-      kicker: zh ? "AI 兒童課程 · 9–12 歲" : "AI for kids · Ages 9–12",
+      kicker: zh ? "AI 兒童課程 · 6–12 歲" : "AI for kids · Ages 6–12",
       title: zh ? "AI 入門組合" : "AI Starter Pack",
       line: <>{zh ? "第一堂 AI 課＋練習本" : "First AI lesson + workbook"} <b className="whitespace-nowrap font-black">NT${(kid?.price_twd ?? pack.offer.price_twd).toLocaleString("en-US")}</b></>,
       note: !kid ? (zh ? `累積 ${pack.offer.coins} 金幣即可解鎖` : `Reach ${pack.offer.coins} coins to unlock it`)
