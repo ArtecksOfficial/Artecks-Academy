@@ -1,17 +1,15 @@
 "use client";
-// ─── Left sidebar (desktop) — the main navigation on wide screens ────────────
-// Same shape as the other Artecks sites (chess.artecks.com): brand at the top,
-// grouped links with icons, account and earned XP + store coupons at the bottom.
+// ─── Main menu on wide screens: a slim top bar + a panel that slides in ──────
+// The panel starts closed on every page. ☰ opens it; while it is open the page
+// behind is dimmed and can't be used. ✕, the dimmed area, Esc or picking a link
+// closes it. Below `lg`, SiteHeader and MobileNav do this job instead.
 // Language is changed in Settings (and in the top bar on phones), not here.
-// Below the `lg` breakpoint the sidebar is hidden and SiteHeader (the top bar)
-// takes over; on `lg` and up SiteHeader hides and the page is shifted right
-// by the sidebar's width (see globals.css, --sidebar-w).
 
 import CoinIcon from "@/app/components/CoinIcon";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { ArrowLeftRight, LogOut } from "lucide-react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { ArrowLeftRight, LogOut, Menu, X } from "lucide-react";
 import { useAuth } from "./AuthContext";
 import { getAccessToken } from "@/lib/auth-client";
 import { getKidSession } from "@/lib/kid-mode";
@@ -54,26 +52,88 @@ export default function SiteSidebar() {
   const name = user ? (user.first_name || user.username || user.email) : "";
   const show = useShowSidebar();
 
-  // The page is shifted right only while the sidebar is shown (see globals.css).
+  const [open, setOpen] = useState(false);
+  const panel = useRef<HTMLElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => { setOpen(false); }, [path]);
+
   useEffect(() => {
-    document.body.classList.toggle("has-sidebar", show);
-    return () => document.body.classList.remove("has-sidebar");
-  }, [show]);
+    if (!open) return;
+    const button = opener.current;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    // Made narrower than `lg` while open: the panel is hidden there, so the page must scroll again.
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const onSize = () => { if (!wide.matches) setOpen(false); };
+    document.addEventListener("keydown", onKey);
+    wide.addEventListener("change", onSize);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    panel.current?.querySelector("button")?.focus();
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", onSize);
+      document.body.style.overflow = prev;
+      button?.focus();
+    };
+  }, [open]);
+
+  // Tab stays inside the open menu.
+  function keepFocus(e: ReactKeyboardEvent) {
+    if (e.key !== "Tab" || !panel.current) return;
+    const all = panel.current.querySelectorAll<HTMLElement>("a[href], button");
+    const first = all[0], last = all[all.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
 
   if (!show) return null;
+  const home = user ? (kidMode ? "/progress" : "/dashboard") : "/";
 
   return (
-    <aside
-      aria-label={zh ? "主選單" : "Main navigation"}
-      className="hidden lg:flex fixed inset-y-0 left-0 z-40 w-[var(--sidebar-w)] flex-col bg-[#0E1E3A] text-white border-r border-white/10"
-    >
-      <Link href={user ? (kidMode ? "/progress" : "/dashboard") : "/"} className="flex items-center gap-3 px-5 pt-6 pb-5">
-        <img src="/logo.png" alt="" className="h-9 w-auto rounded bg-white p-1" />
-        <span className="flex flex-col leading-none">
-          <span className="text-xs font-bold tracking-[0.22em] uppercase">Artecks</span>
-          <span className="mt-1 text-xs font-bold tracking-[0.22em] uppercase text-[#E7C98A]">Academy</span>
-        </span>
+    <>
+    <div className="hidden lg:flex sticky top-0 z-40 h-14 items-center gap-3 border-b border-[#E2DDD2] bg-white/95 px-4 backdrop-blur">
+      <button ref={opener} type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-haspopup="dialog"
+        className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-bold text-[#13223F] hover:bg-[#F6F4EF]">
+        <Menu size={20} aria-hidden /> {zh ? "選單" : "Menu"}
+      </button>
+      <Link href={home} className="flex items-center gap-2.5">
+        <img src="/logo.png" alt="" className="h-8 w-auto" />
+        <span className="text-sm font-black text-[#13223F]">Artecks Academy</span>
       </Link>
+      <span className="flex-1" />
+      {wallet && mode !== "coach" && (
+        <Link href="/progress" className="rounded-full border border-[#E7C98A] bg-[#FBF5E8] px-3 py-1.5 text-xs font-bold text-[#13223F] hover:border-[#C49A4A]">
+          <CoinIcon /> {wallet.xp.toLocaleString()} {zh ? "金幣" : "coins"}
+        </Link>
+      )}
+      {user && !kidMode && <NotificationBell />}
+    </div>
+
+    {open && (
+    <div className="hidden lg:block fixed inset-0 z-[70] bg-[#0E1E3A]/60" onClick={() => setOpen(false)}>
+    <aside
+      ref={panel}
+      role="dialog"
+      aria-modal="true"
+      aria-label={zh ? "主選單" : "Main menu"}
+      onKeyDown={keepFocus}
+      onClick={(e) => { e.stopPropagation(); if ((e.target as HTMLElement).closest("a")) setOpen(false); }}
+      className="menu-slide flex h-full w-72 flex-col bg-[#0E1E3A] text-white shadow-2xl"
+    >
+      <div className="flex items-center justify-between pl-5 pr-3 pt-5 pb-4">
+        <Link href={home} className="flex items-center gap-3">
+          <img src="/logo.png" alt="" className="h-9 w-auto rounded bg-white p-1" />
+          <span className="flex flex-col leading-none">
+            <span className="text-xs font-bold tracking-[0.22em] uppercase">Artecks</span>
+            <span className="mt-1 text-xs font-bold tracking-[0.22em] uppercase text-[#E7C98A]">Academy</span>
+          </span>
+        </Link>
+        <button type="button" onClick={() => setOpen(false)} aria-label={zh ? "關閉選單" : "Close menu"}
+          className="rounded-full p-2 text-white/80 hover:bg-white/10 hover:text-white">
+          <X size={22} aria-hidden />
+        </button>
+      </div>
 
       <nav className="flex-1 overflow-y-auto px-3 pb-4">
         {mode === "coach" && (
@@ -121,7 +181,7 @@ export default function SiteSidebar() {
         ) : user ? (
           <>
             {isCoach && !kidMode && (
-              <button type="button" onClick={() => switchTo(mode === "coach" ? "parent" : "coach")}
+              <button type="button" onClick={() => { setOpen(false); switchTo(mode === "coach" ? "parent" : "coach"); }}
                 className="flex items-center justify-center gap-2 rounded-lg border border-[#C49A4A]/50 py-2 text-xs font-bold text-[#E7C98A] hover:bg-[#C49A4A]/10">
                 <ArrowLeftRight size={14} aria-hidden />
                 {mode === "coach" ? (zh ? "切換到學習" : "Switch to learning") : (zh ? "切換到教學" : "Switch to teaching")}
@@ -132,7 +192,6 @@ export default function SiteSidebar() {
                 {name[0]?.toUpperCase() ?? "?"}
               </span>
               <span className="min-w-0 flex-1 truncate text-sm font-semibold">{name}</span>
-              {!kidMode && <NotificationBell variant="dark" align="left" />}
               {!kidMode && (
                 <button type="button" onClick={async () => { await logout(); router.push("/"); }}
                   className="rounded-lg p-2 text-white/50 hover:bg-white/10 hover:text-white" aria-label={zh ? "登出" : "Log out"} title={zh ? "登出" : "Log out"}>
@@ -161,5 +220,8 @@ export default function SiteSidebar() {
         )}
       </div>
     </aside>
+    </div>
+    )}
+    </>
   );
 }

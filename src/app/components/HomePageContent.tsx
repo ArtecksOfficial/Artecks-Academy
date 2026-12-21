@@ -8,6 +8,7 @@ import HeroBoard from "./HeroBoard";
 import AuthButton from "./AuthButton";
 import BrochureBanner from "./BrochureBanner";
 import AIBanner from "./AIBanner";
+import StarterPackBanner from "./StarterPackBanner";
 import { MapPin, Clock, Users, Crown, ChevronRight, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import type { AcademySession, Coach, Provider } from "@/lib/types";
@@ -289,6 +290,7 @@ export default function HomePageContent({ sessions, provider }: Props) {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-14 flex flex-col gap-20">
 
         {/* ── Coaches & programs (from the printed brochure) ── */}
+        <StarterPackBanner zh={locale === "zh"} />
         <BrochureBanner locale={locale} />
 
         {/* ── AI for kids (Dec 2026): hidden until AI can be booked ── */}
