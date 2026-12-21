@@ -3,7 +3,8 @@
 // The panel starts closed on every page. ☰ opens it; while it is open the page
 // behind is dimmed and can't be used. ✕, the dimmed area, Esc or picking a link
 // closes it. Below `lg`, SiteHeader and MobileNav do this job instead.
-// Language is changed in Settings (and in the top bar on phones), not here.
+// The same bar for everyone. Visitors also get log in and language buttons here;
+// signed-in parents change the language in Settings.
 
 import CoinIcon from "@/app/components/CoinIcon";
 import Link from "next/link";
@@ -13,12 +14,12 @@ import { ArrowLeftRight, LogOut, Menu, X } from "lucide-react";
 import { useAuth } from "./AuthContext";
 import { getAccessToken } from "@/lib/auth-client";
 import { getKidSession } from "@/lib/kid-mode";
-import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { LanguageToggle, useLanguage } from "@/lib/i18n/LanguageContext";
 import LegalLinks from "./LegalLinks";
 import NotificationBell from "./NotificationBell";
 import { COACH_GROUPS, GROUPS, type Item } from "@/lib/nav";
 import { useMode } from "./ModeContext";
-import { useShowSidebar } from "./useShowSidebar";
+import AuthButton from "./AuthButton";
 
 export default function SiteSidebar() {
   const { locale } = useLanguage();
@@ -50,7 +51,6 @@ export default function SiteSidebar() {
     : GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => !(isCoach && i.href === "/coach")) }));
 
   const name = user ? (user.first_name || user.username || user.email) : "";
-  const show = useShowSidebar();
 
   const [open, setOpen] = useState(false);
   const panel = useRef<HTMLElement>(null);
@@ -87,7 +87,6 @@ export default function SiteSidebar() {
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   }
 
-  if (!show) return null;
   const home = user ? (kidMode ? "/progress" : "/dashboard") : "/";
 
   return (
@@ -108,6 +107,7 @@ export default function SiteSidebar() {
         </Link>
       )}
       {user && !kidMode && <NotificationBell />}
+      {!user && <><AuthButton locale={locale} /><LanguageToggle /></>}
     </div>
 
     {open && (

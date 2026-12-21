@@ -1,148 +1,31 @@
 "use client";
-// ─── HomePageContent ──────────────────────────────────────────────────────────
-// Client component — receives server-fetched data and renders with live i18n.
+// ─── Homepage for visitors ────────────────────────────────────────────────────
+// Looks like the parents' dashboard on purpose: same bar, same banner, same light
+// cards. The log-in card sits where a signed-in parent sees their kids, and what a
+// new parent needs (prices, why us, FAQ) follows. Signed-in parents only see this
+// through /#faq and /#line-contact.
 
-import SiteHeader from "@/app/components/SiteHeader";
-import TeachWithUs from "@/app/components/TeachWithUs";
-import AuthButton from "./AuthButton";
-import BrochureBanner from "./BrochureBanner";
-import OfferBanner from "./OfferBanner";
-import { MapPin, Clock, Users, Crown, ChevronRight, ChevronDown } from "lucide-react";
-import { useState } from "react";
-import type { AcademySession, Coach, Provider } from "@/lib/types";
-import HomeSubscribeButton from "./HomeSubscribeButton";
-import { useLanguage, LanguageToggle } from "@/lib/i18n/LanguageContext";
-import type { DictionaryKey } from "@/lib/i18n/dictionaries";
-import { routes } from "@/lib/platform";
-import CoachAvatar from "./CoachAvatar";
 import Link from "next/link";
-import { PACKAGES_ENABLED } from "@/lib/features";
+import { useState, type ReactNode } from "react";
+import { ChevronDown, GraduationCap } from "lucide-react";
+import SiteHeader from "@/app/components/SiteHeader";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+import type { DictionaryKey } from "@/lib/i18n/dictionaries";
+import { TEACH_URL } from "@/lib/teach";
+import { useAuth } from "./AuthContext";
+import { PROGRAMS, WHY } from "./BrochureBanner";
+import LoginCard from "./LoginCard";
+import OfferBanner from "./OfferBanner";
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
+const card = "rounded-3xl bg-white border border-[#E2DDD2] p-5 sm:p-6 shadow-sm";
 
-function fmtDate(iso: string, locale: string) {
-  return new Date(iso).toLocaleDateString(locale === "zh" ? "zh-TW" : "en-US", {
-    timeZone: "Asia/Taipei", weekday: "short", month: "short", day: "numeric",
-  });
-}
-function fmtTime(iso: string, locale: string) {
-  return new Date(iso).toLocaleTimeString(locale === "zh" ? "zh-TW" : "en-US", {
-    timeZone: "Asia/Taipei", hour: "numeric", minute: "2-digit", hour12: true,
-  });
-}
-function durationMins(start: string, end: string | null) {
-  if (!end) return null;
-  return Math.round((new Date(end).getTime() - new Date(start).getTime()) / 60000);
-}
-function uniqueCoaches(sessions: AcademySession[]): Coach[] {
-  const seen = new Set<number>();
-  const coaches: Coach[] = [];
-  for (const s of sessions) {
-    if (s.coach && !seen.has(s.coach.id)) { seen.add(s.coach.id); coaches.push(s.coach); }
-  }
-  return coaches;
-}
-
-function scrollTo(id: string) {
-  if (id === "home") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-// ── Session Card ──────────────────────────────────────────────────────────────
-
-function SessionCard({ session, locale, t }: {
-  session: AcademySession;
-  locale: string;
-  t: (k: DictionaryKey) => string;
-}) {
-  const canBook = session.booking_open && !session.is_full && session.status === "open";
-  const dur = durationMins(session.start_time, session.end_time);
-
+function Card({ id, title, sub, children }: { id?: string; title: string; sub?: string; children: ReactNode }) {
   return (
-    <a
-      href={routes.session(session.id)}
-      className="group bg-white rounded-2xl border border-gray-200 p-5 flex flex-col gap-3 hover:shadow-md hover:border-[#C49A4A] transition-all"
-    >
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-black text-[#A07C34] bg-[#FBF5E8] px-2.5 py-1 rounded-lg">
-            {fmtDate(session.start_time, locale)}
-          </span>
-          <span className="text-xs text-gray-400 font-medium">{fmtTime(session.start_time, locale)}</span>
-        </div>
-        {session.is_full ? (
-          <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">{t("statusFull")}</span>
-        ) : session.status === "cancelled" ? (
-          <span className="text-[10px] font-bold text-red-600 bg-red-50 border border-red-100 px-2 py-0.5 rounded-full">{t("statusCancelled")}</span>
-        ) : canBook ? (
-          <span className="text-[10px] font-bold text-green-700 bg-green-50 border border-green-200 px-2 py-0.5 rounded-full">{t("statusOpen")}</span>
-        ) : null}
-      </div>
-      <div>
-        <p className="font-bold text-gray-900 text-sm group-hover:text-[#8A6A2C] transition-colors">{session.title}</p>
-        {session.topic && <p className="text-xs text-gray-400 mt-0.5 line-clamp-2">{session.topic}</p>}
-      </div>
-      <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500">
-        {dur && (
-          <span className="flex items-center gap-1"><Clock size={11} className="text-gray-400" />{dur} {t("durationMin")}</span>
-        )}
-        <span className="flex items-center gap-1"><MapPin size={11} className="text-gray-400" />{session.location_name ?? "TBD"}</span>
-        {!session.is_full && (
-          <span className="flex items-center gap-1">
-            <Users size={11} className="text-gray-400" />
-            {locale === "zh"
-              ? `剩 ${session.available_spots} 個名額`
-              : `${session.available_spots} spot${session.available_spots !== 1 ? "s" : ""} left`}
-          </span>
-        )}
-      </div>
-      <div className="flex items-center justify-between pt-1 border-t border-gray-100">
-        {session.coach ? (
-          <span className="text-xs text-gray-500 font-medium">
-            {t("withCoach")}{locale === "zh" ? "：" : " "}
-            <span className="text-gray-800 font-bold">
-              {locale === "zh" && session.coach.name_zh ? session.coach.name_zh : session.coach.name}
-            </span>
-          </span>
-        ) : <span />}
-        <span className="text-sm font-black text-[#A07C34]">
-          {session.price_twd ? `NT$${session.price_twd.toLocaleString()}` : t("priceFree")}
-        </span>
-      </div>
-    </a>
-  );
-}
-
-// ── Coach Card ────────────────────────────────────────────────────────────────
-
-function CoachCard({ coach, locale, t }: { coach: Coach; locale: string; t: (k: DictionaryKey) => string }) {
-  return (
-    <div className="bg-white rounded-2xl border border-gray-200 p-6 flex flex-col gap-4 hover:shadow-md transition-shadow">
-      <div className="flex items-center gap-4">
-        <CoachAvatar coach={coach} className="w-16 h-16 rounded-full" initialsClassName="text-white text-xl font-black"
-          style={{ background: "linear-gradient(135deg,#34497A,#1C3157)" }} />
-        <div>
-          <p className="font-black text-gray-900 text-base">
-            <Link href={routes.coach(coach)} className="hover:underline">
-              {locale === "zh" && coach.name_zh ? coach.name_zh : coach.name}
-            </Link>
-          </p>
-          {coach.name_zh && locale === "en" && (
-            <p className="text-xs text-gray-400 font-medium">{coach.name_zh}</p>
-          )}
-          <p className="text-xs text-[#A07C34] font-semibold mt-0.5">{coach.title}</p>
-        </div>
-      </div>
-      {coach.bio && (
-        <p className="text-sm text-gray-500 leading-relaxed flex-1">{coach.bio}</p>
-      )}
-      <a
-        href="/sessions"
-        className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#FBF5E8] hover:bg-[#FBF5E8] text-[#A07C34] text-sm font-bold py-2.5 transition-colors"
-      >
-        {t("viewSessions")} <ChevronRight size={14} />
-      </a>
-    </div>
+    <section id={id} className={`${card} scroll-mt-24`}>
+      <h2 className="font-serif-tc text-2xl font-black text-[#13223F]">{title}</h2>
+      {sub && <p className="mt-1 text-sm text-[#5B6478]">{sub}</p>}
+      <div className="mt-5">{children}</div>
+    </section>
   );
 }
 
@@ -187,9 +70,10 @@ function FaqItem({ q, a }: { q: string; a: string }) {
   };
 
   return (
-    <div className="border border-gray-200 rounded-2xl bg-white overflow-hidden">
+    <div className="border border-[#E2DDD2] rounded-2xl bg-[#F6F4EF] overflow-hidden">
       <button
-        className="w-full flex items-center justify-between gap-4 px-6 py-4 text-left hover:bg-gray-50 transition-colors"
+        className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left hover:bg-[#FBF5E8] transition-colors"
+        aria-expanded={open}
         onClick={() => setOpen(o => !o)}
       >
         <span className="font-bold text-gray-900 text-sm">{q}</span>
@@ -199,7 +83,7 @@ function FaqItem({ q, a }: { q: string; a: string }) {
         />
       </button>
       {open && (
-        <div className="px-6 pb-4">
+        <div className="px-5 pb-4">
           <div className="text-sm text-gray-600 leading-relaxed">{renderAnswer(a)}</div>
         </div>
       )}
@@ -209,154 +93,118 @@ function FaqItem({ q, a }: { q: string; a: string }) {
 
 // ── Main Component ────────────────────────────────────────────────────────────
 
-interface Props {
-  sessions: AcademySession[];
-  provider: Provider | null;
-}
-
-export default function HomePageContent({ sessions, provider }: Props) {
+export default function HomePageContent() {
   const { locale, t } = useLanguage();
-
-  const coaches = uniqueCoaches(sessions);
-  const upcoming = sessions
-    .filter(s => s.status !== "cancelled" && s.booking_open)
-    .slice(0, 9);
-  const plan = provider?.plans[0] ?? null;
-
+  const { user } = useAuth();
   const zh = locale === "zh";
-  const navLinks: { label: string; href?: string; id?: string }[] = [
-    { label: zh ? "教練與課程" : "Coaches & programs", href: "/coaches" },
-    { label: zh ? "預約課程" : "Book", href: "/book" },
-    ...(PACKAGES_ENABLED ? [{ label: zh ? "課程套票" : "Packages", href: "/packages" }] : []),
-    { label: zh ? "金幣怎麼賺" : "How coins work", href: "/achievements" },
-    { label: t("navFaq"), id: "faq" },
-    { label: zh ? "聯絡我們" : "Contact", id: "line-contact" },
-  ];
+  const l = zh ? "zh" : "en";
+  const tx = (v: string | { en: string; zh: string }) => (typeof v === "string" ? v : v[l]);
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: "#F6F4EF", fontFamily: "var(--font-inter), system-ui, sans-serif" }}>
-
+    <div className="min-h-screen bg-[#F6F4EF]">
       <SiteHeader />
+      <main id="home" className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 flex flex-col gap-5">
+        <div>
+          <h1 className="font-serif-tc text-3xl font-black text-[#13223F]">{zh ? "歡迎來到 Artecks Academy" : "Welcome to Artecks Academy"}</h1>
+          <p className="mt-1 text-sm text-gray-600">{zh ? "全英語授課的兒童課程 · 林口 · 台北 · 6–12 歲" : "Classes for kids, taught in English · Linkou & Taipei · Ages 6–12"}</p>
+        </div>
 
-      {/* ── Top: what this is, the offer banners, then the facts ── */}
-      <section id="home" className="max-w-5xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12">
-        <p className="text-sm text-[#A07C34] font-semibold">
-          {zh ? "林口 · 台北 · 6–12 歲" : "Linkou & Taipei · Ages 6–12"}
-        </p>
-        <h1 className="mt-2 mb-6 font-serif-tc text-3xl sm:text-5xl leading-tight font-black text-[#13223F] tracking-tight">
-          {zh ? "用英文上課，孩子真正愛上學習" : "Classes in English that kids actually love"}
-        </h1>
         <OfferBanner zh={zh} chessFirst />
-        <dl className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-y-4 text-[#13223F]">
+
+        {!user && <LoginCard />}
+
+        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[
             { v: "40+", l: zh ? "位學員" : "students taught" },
             { v: zh ? "2024 全國冠軍" : "2024 champion", l: zh ? "創辦人（西洋棋公開組）" : "founder, national chess open" },
             { v: zh ? "一對一 · 小班" : "1-on-1 & groups", l: zh ? "依年齡與程度配對" : "matched by age & level" },
             { v: "100%", l: zh ? "英語授課" : "taught in English" },
           ].map(({ v, l }) => (
-            <div key={l} className="sm:border-l sm:first:border-l-0 border-[#E2DDD2] sm:pl-6 sm:first:pl-0">
+            <div key={l} className="rounded-2xl bg-white border border-[#E2DDD2] p-4 shadow-sm">
               <dt className="sr-only">{l}</dt>
-              <dd className="font-serif-tc text-xl font-bold">{v}</dd>
-              <dd className="text-xs text-[#5B6478] mt-0.5">{l}</dd>
+              <dd className="text-xl font-black text-[#13223F] leading-tight">{v}</dd>
+              <dd className="mt-1.5 text-[11px] text-gray-500">{l}</dd>
             </div>
           ))}
         </dl>
-      </section>
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-14 flex flex-col gap-20">
-
-        {/* ── Coaches & programs (from the printed brochure) ── */}
-        <BrochureBanner locale={locale} />
-
-        {/* ── Why chess: a plain list, each point marked by a piece ── */}
-        <section id="why-chess" style={{ scrollMarginTop: "120px" }}>
-          <h2 className="font-serif-tc text-3xl font-black text-[#13223F]">{t("whyChessTitle")}</h2>
-          <p className="mt-2 text-sm text-[#5B6478] max-w-lg">{t("whyChessSub")}</p>
-          <ul className="mt-8 grid sm:grid-cols-2 gap-x-12 gap-y-8">
-            {(["♙", "♘", "♗", "♖", "♕", "♔"] as const).map((piece, i) => {
-              const n = i + 1;
-              return (
-                <li key={n} className="flex gap-4">
-                  <span aria-hidden="true" className="text-3xl leading-none text-[#C49A4A] w-8 flex-shrink-0">{piece}</span>
-                  <div>
-                    <p className="font-bold text-[#13223F]">{t(`whyChess${n}Title` as DictionaryKey)}</p>
-                    <p className="mt-1 text-sm text-[#5B6478] leading-relaxed">{t(`whyChess${n}Desc` as DictionaryKey)}</p>
-                  </div>
-                </li>
-              );
-            })}
+        <Card title={zh ? "西洋棋課程與價格" : "Chess lessons and prices"} sub={zh ? "每堂 60 分鐘，每堂課分開付款，不需預付。" : "60-minute lessons. Pay one lesson at a time, nothing upfront."}>
+          <ul className="grid gap-3 sm:grid-cols-3">
+            {PROGRAMS.map((p) => (
+              <li key={p.title.en} className="rounded-2xl bg-[#F6F4EF] px-4 py-3">
+                <p className="font-bold text-[#13223F]">{tx(p.title)}</p>
+                <p className="text-xs text-[#5B6478]">{tx(p.fmt)}</p>
+                <p className="mt-2 font-black text-[#13223F]">{tx(p.price)}</p>
+              </li>
+            ))}
           </ul>
-        </section>
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <Link href="/book" className="rounded-full bg-[#13223F] px-5 py-2.5 text-sm font-bold text-white hover:opacity-90">{zh ? "預約課程" : "Book a lesson"}</Link>
+            <Link href="/coaches" className="text-sm font-bold text-[#A07C34]">{zh ? "認識我們的教練 →" : "Meet our coaches →"}</Link>
+            <Link href="/ai-for-kids" className="text-sm font-bold text-[#A07C34]">{zh ? "AI 兒童課程 →" : "AI for kids →"}</Link>
+          </div>
+        </Card>
 
-        {/* ── Roadmap: a real sequence, so it is numbered ── */}
-        <section>
-          <h2 className="font-serif-tc text-3xl font-black text-[#13223F]">{t("roadmapTitle")}</h2>
-          <p className="mt-2 text-sm text-[#5B6478]">{t("roadmapSub")}</p>
-          <ol className="mt-8 grid sm:grid-cols-4 gap-6 relative">
-            <span aria-hidden="true" className="hidden sm:block absolute top-5 left-5 right-5 h-px bg-[#C49A4A]/40" />
-            {[1, 2, 3, 4].map((n) => (
-              <li key={n} className="relative flex sm:flex-col gap-4">
-                <span className="relative z-10 w-10 h-10 flex-shrink-0 rounded-full flex items-center justify-center font-serif-tc font-black text-[#0E1E3A] bg-[#E9DCC0] ring-4 ring-[#F6F4EF]">{n}</span>
+        <Card title={zh ? "為什麼選擇 Artecks Academy？" : "Why Artecks Academy?"}>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {WHY.map((w) => (
+              <li key={w.en} className="flex items-center gap-3 rounded-2xl bg-[#F6F4EF] px-4 py-3">
+                <span className="text-xl" aria-hidden="true">{w.icon}</span>
+                <p className="text-sm font-semibold text-[#13223F]">{w[l]}</p>
+              </li>
+            ))}
+          </ul>
+        </Card>
+
+        <Card title={t("whyChessTitle")} sub={t("whyChessSub")}>
+          <ul className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
+            {(["♙", "♘", "♗", "♖", "♕", "♔"] as const).map((piece, i) => (
+              <li key={piece} className="flex gap-3">
+                <span aria-hidden="true" className="w-8 shrink-0 text-3xl leading-none text-[#C49A4A]">{piece}</span>
                 <div>
-                  <p className="text-xs font-semibold text-[#A07C34]">{t(`roadmapL${n}Badge` as DictionaryKey)}</p>
-                  <p className="mt-0.5 font-bold text-[#13223F]">{t(`roadmapL${n}Title` as DictionaryKey)}</p>
-                  <p className="mt-1 text-sm text-[#5B6478] leading-relaxed">{t(`roadmapL${n}Desc` as DictionaryKey)}</p>
-                  <p className="mt-2 text-xs text-[#8A92A3]">{t(`roadmapL${n}Skills` as DictionaryKey).split(" · ").join("、")}</p>
+                  <p className="font-bold text-[#13223F]">{t(`whyChess${i + 1}Title` as DictionaryKey)}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-[#5B6478]">{t(`whyChess${i + 1}Desc` as DictionaryKey)}</p>
                 </div>
               </li>
             ))}
+          </ul>
+        </Card>
+
+        <Card title={t("roadmapTitle")} sub={t("roadmapSub")}>
+          <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[1, 2, 3, 4].map((n) => (
+              <li key={n} className="rounded-2xl bg-[#F6F4EF] px-4 py-3">
+                <p className="text-xs font-bold text-[#A07C34]">{t(`roadmapL${n}Badge` as DictionaryKey)}</p>
+                <p className="mt-0.5 font-bold text-[#13223F]">{t(`roadmapL${n}Title` as DictionaryKey)}</p>
+                <p className="mt-1 text-sm leading-relaxed text-[#5B6478]">{t(`roadmapL${n}Desc` as DictionaryKey)}</p>
+                <p className="mt-2 text-xs text-gray-500">{t(`roadmapL${n}Skills` as DictionaryKey)}</p>
+              </li>
+            ))}
           </ol>
-        </section>
+        </Card>
 
-        {/* ── LINE Contact ── */}
-        <section id="line-contact" className="rounded-2xl overflow-hidden" style={{ scrollMarginTop: "120px", background: "#06C755" }}>
-          <div className="p-8 sm:p-10 flex flex-col gap-6">
-            <div className="text-center">
-              <h2 className="font-serif-tc text-3xl font-black text-white">{t("lineTitle")}</h2>
-              <p className="text-sm text-green-100/80 mt-1">{t("lineSub")}</p>
-            </div>
-            <div className="mx-auto grid max-w-md grid-cols-1 gap-4">
-              {([
-                { labelKey: "linePrivateLabel" as DictionaryKey, descKey: "linePrivateDesc" as DictionaryKey, href: "https://lin.ee/6cna1xVd", btnKey: "lineContact" as DictionaryKey },
-              ]).map(({ labelKey, descKey, href, btnKey }) => (
-                <a key={labelKey} href={href} target="_blank" rel="noopener noreferrer"
-                  className="bg-white/15 hover:bg-white/25 border border-white/30 rounded-2xl p-5 flex flex-col gap-3 transition-all group">
-                  <p className="font-black text-white text-base">{t(labelKey)}</p>
-                  <p className="text-sm text-green-100/80 leading-relaxed flex-1">{t(descKey)}</p>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-black text-green-900 bg-white px-4 py-2 rounded-xl w-fit group-hover:bg-green-50 transition-colors">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63.349 0 .631.285.631.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>
-                    {t(btnKey)}
-                  </span>
-                </a>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ── Teach with us ── */}
-        <TeachWithUs />
-
-        {/* ── FAQ ── */}
-        <section id="faq" style={{ scrollMarginTop: "120px" }}>
-          <div className="mb-8 text-center">
-            <h2 className="font-serif-tc text-3xl font-black text-[#13223F]">{t("faqTitle")}</h2>
-            <p className="text-sm text-gray-500 mt-1">{t("faqSub")}</p>
-          </div>
-          <div className="flex flex-col gap-3 max-w-2xl mx-auto">
-            {([
-              { qKey: "faq1Q" as DictionaryKey, aKey: "faq1A" as DictionaryKey },
-              { qKey: "faq2Q" as DictionaryKey, aKey: "faq2A" as DictionaryKey },
-                        { qKey: "faq3Q" as DictionaryKey, aKey: "faq3A" as DictionaryKey },
-              { qKey: "faq4Q" as DictionaryKey, aKey: "faq4A" as DictionaryKey },
-              { qKey: "faq5Q" as DictionaryKey, aKey: "faq5A" as DictionaryKey },
-              { qKey: "faq6Q" as DictionaryKey, aKey: "faq6A" as DictionaryKey },
-            ]).map(({ qKey, aKey }) => (
-              <FaqItem key={qKey} q={t(qKey)} a={t(aKey)} />
+        <Card id="faq" title={t("faqTitle")} sub={t("faqSub")}>
+          <div className="flex flex-col gap-3">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <FaqItem key={n} q={t(`faq${n}Q` as DictionaryKey)} a={t(`faq${n}A` as DictionaryKey)} />
             ))}
           </div>
-        </section>
+        </Card>
 
-      </div>
+        <Card id="line-contact" title={zh ? "有問題嗎？" : "Questions?"} sub={zh ? "在 LINE 上問我們排課、程度或費用。" : "Ask us on LINE about times, levels or prices."}>
+          <a href="https://lin.ee/6cna1xVd" target="_blank" rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#06C755] px-6 py-3 text-sm font-bold text-white hover:bg-[#05b34c]">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63.349 0 .631.285.631.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.281.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>
+            {zh ? "在 LINE 上聯絡我們" : "Message us on LINE"}
+          </a>
+        </Card>
+
+        <Link href={TEACH_URL}
+          className="flex items-center gap-2 rounded-2xl bg-[#FBF5E8] border border-[#E7C98A] px-4 py-3 text-sm font-bold text-[#13223F] hover:border-[#C49A4A] transition-colors">
+          <GraduationCap size={17} className="text-[#A07C34] flex-shrink-0" aria-hidden />
+          {zh ? "想用英文教孩子嗎？成為我們的老師 →" : "Want to teach kids in English? Become a teacher →"}
+        </Link>
+      </main>
     </div>
   );
 }

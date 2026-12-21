@@ -1,20 +1,16 @@
-// ─── Artecks Academy — Home / Landing Page ───────────────────────────────────
-// Server Component: fetches data, delegates all rendering to HomePageContent.
+// ─── Artecks Academy — homepage for visitors ─────────────────────────────────
+// Signed-in people are sent to their dashboard before this page is drawn.
 
-import { fetchSessions, fetchProviderPlans } from "@/lib/api";
 import HomePageContent from "@/app/components/HomePageContent";
 import SignedInHomeRedirect from "@/app/components/SignedInHomeRedirect";
+import { HOME_REDIRECT_JS } from "@/lib/home-redirect";
 
-export default async function HomePage() {
-  const [sessions, provider] = await Promise.all([
-    fetchSessions(),
-    fetchProviderPlans("issac"),
-  ]);
-
+export default function HomePage() {
   return (
     <>
+      <script dangerouslySetInnerHTML={{ __html: HOME_REDIRECT_JS }} />
       <SignedInHomeRedirect />
-      <HomePageContent sessions={sessions} provider={provider} />
+      <HomePageContent />
     </>
   );
 }

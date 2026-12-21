@@ -9,7 +9,7 @@ import { PACKAGES_ENABLED } from "@/lib/features";
 
 const GOLD = "#C9A35F";
 
-const PROGRAMS = [
+export const PROGRAMS = [
   { icon: "♟\uFE0E", title: { en: "Private coaching", zh: "一對一" }, fmt: "1-on-1", price: { en: "from NT$1,200", zh: "NT$1,200 起" } },
   { icon: "♞", title: { en: "Paired lessons", zh: "一對二" }, fmt: "1-on-2", price: { en: "from NT$1,000 each", zh: "每人 NT$1,000 起" } },
   { icon: "♜", title: { en: "Small-group classes", zh: "小班團體課" }, fmt: { en: "3+ kids", zh: "3 人以上" }, price: { en: "from NT$800 each", zh: "每人 NT$800 起" } },
@@ -18,7 +18,7 @@ const PROGRAMS = [
 type L = "en" | "zh";
 const tx = (v: string | { en: string; zh: string }, l: L) => (typeof v === "string" ? v : v[l]);
 
-const WHY = [
+export const WHY = [
   { icon: "🇬🇧", en: "Chess lessons taught fully in English", zh: "全英語授課的西洋棋課" },
   { icon: "♞", en: "Chess instruction tailored to each student's level", zh: "依每位學生程度量身教學" },
   { icon: "👥", en: "Individual attention and small-group learning", zh: "一對一關注與小班學習" },
