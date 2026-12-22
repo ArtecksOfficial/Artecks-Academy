@@ -49,20 +49,30 @@ export default function StarterPackCard({ zh }: { zh: boolean }) {
 
   return (
     <section id="starter-pack" className="scroll-mt-20 rounded-3xl bg-[#FFF6D1] border-2 border-[#FFD43B] p-5 sm:p-6">
-      <h2 className="text-xl font-black text-[#13223F]">
-        <CoinIcon /> {zh ? `AI 入門組合：${price}` : `AI Starter Pack: ${price}`}
-      </h2>
-      <ul className="mt-3 flex flex-col gap-1.5 text-sm text-gray-800 list-disc pl-5">
-        <li>{zh ? "包含第一堂一對一 AI 課（60 分鐘）和一本 AI 練習本，依孩子的年齡和英文程度挑選" : "Includes the first 1-on-1 AI lesson (60 minutes) and an AI workbook chosen for your child's age and English"}</li>
-        <li>{zh ? `孩子累積 ${offer.coins} 金幣即可解鎖。金幣不會被扣除，可以繼續累積` : `Unlocks when your child reaches ${offer.coins} coins. The coins aren't used up, so your child keeps saving`}</li>
-        {full && <li>{zh ? `還沒有 ${offer.coins} 金幣？也可以用原價 ${full} 參加` : `Not at ${offer.coins} coins yet? Join at the regular price, ${full}`}</li>}
-        <li>{zh ? "每位孩子限用一次，兄弟姊妹可各用一次" : "Once per child. Brothers and sisters can each use it once"}</li>
-        <li>{zh ? "領取後選擇上課時間，確認地點後才付款" : "Claim it, then pick a lesson time. You pay after we confirm the place"}</li>
-      </ul>
+      <h2 className="text-xl font-black text-[#13223F]">{zh ? "AI 入門組合" : "AI Starter Pack"}</h2>
+      <p className="mt-1 text-sm font-semibold text-gray-800">
+        {zh ? "第一堂一對一 AI 課（60 分鐘）＋一本 AI 練習本" : "First 1-on-1 AI lesson (60 minutes) + an AI workbook"}
+      </p>
+      <dl className={`mt-4 grid gap-2.5 ${full ? "grid-cols-2" : ""}`}>
+        <div className="rounded-2xl bg-[#13223F] px-3 py-3.5 text-center text-white">
+          <dt className="text-xs font-bold"><CoinIcon /> {zh ? `滿 ${offer.coins} 金幣` : `With ${offer.coins} coins`}</dt>
+          <dd className="mt-1 text-2xl font-black">{price}</dd>
+        </div>
+        {full && (
+          <div className="rounded-2xl bg-white px-3 py-3.5 text-center text-[#13223F]">
+            <dt className="text-xs font-bold">{zh ? `未滿 ${offer.coins} 金幣` : `Under ${offer.coins} coins`}</dt>
+            <dd className="mt-1 text-2xl font-black">{full}</dd>
+          </div>
+        )}
+      </dl>
+      <p className="mt-3 text-sm text-gray-800">
+        {zh ? "金幣不會被扣除。每位孩子限用一次，兄弟姊妹可各用一次。領取時不用付款，選好時間並確認地點後才付款。"
+            : "Coins aren't used up. Once per child, and brothers and sisters can each use it. Claiming is free: you pay after picking a time and once we confirm the place."}
+      </p>
 
       {!user ? (
         <div className="mt-4">
-          <Link href="/login?next=/ai-for-kids" className={btn}>{zh ? "登入查看孩子是否已解鎖" : "Log in to see if your child has unlocked it"}</Link>
+          <Link href="/login?next=/ai-for-kids" className={btn}>{zh ? "登入領取" : "Log in to claim it"}</Link>
         </div>
       ) : kids.length === 0 ? (
         <div className="mt-4">
