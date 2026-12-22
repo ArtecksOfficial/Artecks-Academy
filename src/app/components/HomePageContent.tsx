@@ -113,6 +113,21 @@ export default function HomePageContent() {
 
         <OfferBanner zh={zh} chessFirst />
 
+        <nav aria-label={zh ? "課程" : "Our classes"} className="grid grid-cols-2 gap-3">
+          {[
+            { href: "#chess-lessons", icon: "♞", name: zh ? "西洋棋" : "Chess", line: zh ? "課程與價格" : "Lessons and prices" },
+            { href: "/ai-for-kids", icon: "🤖", name: zh ? "AI 兒童課程" : "AI for kids", line: zh ? "新課程 · 看內容" : "New · See the class" },
+          ].map((c) => (
+            <Link key={c.href} href={c.href} className="flex items-center gap-3 rounded-2xl border border-[#E2DDD2] bg-white p-4 shadow-sm transition-colors hover:border-[#C49A4A]">
+              <span aria-hidden="true" className="text-2xl leading-none text-[#13223F]">{c.icon}</span>
+              <span className="min-w-0">
+                <span className="block font-black leading-tight text-[#13223F]">{c.name}</span>
+                <span className="mt-0.5 block text-xs font-bold text-[#A07C34]">{c.line} →</span>
+              </span>
+            </Link>
+          ))}
+        </nav>
+
         {!user && <LoginCard />}
 
         <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -130,7 +145,7 @@ export default function HomePageContent() {
           ))}
         </dl>
 
-        <Card title={zh ? "西洋棋課程與價格" : "Chess lessons and prices"} sub={zh ? "每堂 60 分鐘，每堂課分開付款，不需預付。" : "60-minute lessons. Pay one lesson at a time, nothing upfront."}>
+        <Card id="chess-lessons" title={zh ? "西洋棋課程與價格" : "Chess lessons and prices"} sub={zh ? "每堂 60 分鐘，每堂課分開付款，不需預付。" : "60-minute lessons. Pay one lesson at a time, nothing upfront."}>
           <ul className="grid gap-3 sm:grid-cols-3">
             {PROGRAMS.map((p) => (
               <li key={p.title.en} className="rounded-2xl bg-[#F6F4EF] px-4 py-3">
@@ -143,7 +158,6 @@ export default function HomePageContent() {
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
             <Link href="/book" className="rounded-full bg-[#13223F] px-5 py-2.5 text-sm font-bold text-white hover:opacity-90">{zh ? "預約課程" : "Book a lesson"}</Link>
             <Link href="/coaches" className="text-sm font-bold text-[#A07C34]">{zh ? "認識我們的教練 →" : "Meet our coaches →"}</Link>
-            <Link href="/ai-for-kids" className="text-sm font-bold text-[#A07C34]">{zh ? "AI 兒童課程 →" : "AI for kids →"}</Link>
           </div>
         </Card>
 

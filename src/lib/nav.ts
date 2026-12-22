@@ -1,7 +1,7 @@
 // ─── Site navigation: one list for the desktop sidebar and the phone menu ────
 import {
   BookOpenCheck, CalendarDays, ClipboardList, MessageSquareHeart, UserCog,
-  Award, BookOpen, CalendarPlus, GraduationCap, HelpCircle, Home, LayoutDashboard, MessageCircle,
+  Award, BookOpen, Bot, CalendarPlus, GraduationCap, HelpCircle, Home, LayoutDashboard, MessageCircle,
   Languages, Package, SpellCheck, Settings, ShoppingBag, Sparkles, Star, Trophy, Users, type LucideIcon,
 } from "lucide-react";
 import { STORE_URL } from "@/lib/store";
@@ -30,6 +30,7 @@ export const GROUPS: Group[] = [
     items: [
       { href: "/", en: "Home", zh: "首頁", icon: Home, guestOnly: true },
       { href: "/coaches", en: "Coaches & programs", zh: "教練與課程", icon: Users, guestOnly: true },
+      { href: "/ai-for-kids", en: "AI for kids", zh: "AI 兒童課程", icon: Bot, guardianOnly: true },
       { href: "/book", en: "Book a lesson", zh: "預約課程", icon: CalendarPlus, guardianOnly: true },
       ...(PACKAGES_ENABLED ? [{ href: "/packages", en: "Lesson packages", zh: "課程套票", icon: Package, guardianOnly: true }] : []),
       ...(ACHIEVEMENTS_ENABLED ? [] : [{ href: "/achievements", en: "How coins work", zh: "金幣怎麼賺", icon: Sparkles }]),
