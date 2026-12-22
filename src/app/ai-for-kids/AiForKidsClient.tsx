@@ -69,7 +69,7 @@ export default function AiForKidsClient() {
   const rows: [string, string][] = [
     [zh ? "年齡" : "Ages", zh ? "6–12 歲" : "6–12"],
     [zh ? "上課方式" : "Format", zh ? "一對一，60 分鐘，林口實體上課" : "1-on-1, 60 minutes, in person in Linkou"],
-    [zh ? "語言" : "Language", zh ? "英文（卡住時用中文協助）" : "English (Chinese help when your child is stuck)"],
+    [zh ? "語言" : "Language", zh ? "英文" : "English"],
     [zh ? "上課頻率" : "Schedule", zh ? "每週一堂。每堂課分開付款，不需預購" : "One lesson a week. Pay one lesson at a time, nothing to buy in advance"],
     ...(price != null ? [[zh ? "費用" : "Price", zh ? `每堂 NT$ ${price.toLocaleString()}` : `NT$ ${price.toLocaleString()} per lesson`] as [string, string]] : []),
     ...(founding ? [[zh ? "創始家庭優惠" : "Founding families", zh
