@@ -36,7 +36,7 @@ export default function StarterPackCard({ zh }: { zh: boolean }) {
   }, [user, isLoading]);
   async function claim(k: PackKid, english: English) {
     setBusy(k.id); setFailed(false);
-    const p = await claimPack(k, english);
+    const p = await claimPack(k, english, k.status === "locked");
     if (p) { setPack(p); setAsking(null); } else setFailed(true);
     setBusy(null);
   }
@@ -45,6 +45,7 @@ export default function StarterPackCard({ zh }: { zh: boolean }) {
   const { offer, kids } = pack;
   const price = `NT$${offer.price_twd.toLocaleString("en-US")}`;
   const [min, max] = offer.ages;
+  const full = offer.full_price_twd ? `NT$${offer.full_price_twd.toLocaleString("en-US")}` : "";
 
   return (
     <section id="starter-pack" className="scroll-mt-20 rounded-3xl bg-[#FFF6D1] border-2 border-[#FFD43B] p-5 sm:p-6">
@@ -54,6 +55,7 @@ export default function StarterPackCard({ zh }: { zh: boolean }) {
       <ul className="mt-3 flex flex-col gap-1.5 text-sm text-gray-800 list-disc pl-5">
         <li>{zh ? "包含第一堂一對一 AI 課（60 分鐘）和一本 AI 練習本，依孩子的年齡和英文程度挑選" : "Includes the first 1-on-1 AI lesson (60 minutes) and an AI workbook chosen for your child's age and English"}</li>
         <li>{zh ? `孩子累積 ${offer.coins} 金幣即可解鎖。金幣不會被扣除，可以繼續累積` : `Unlocks when your child reaches ${offer.coins} coins. The coins aren't used up, so your child keeps saving`}</li>
+        {full && <li>{zh ? `還沒有 ${offer.coins} 金幣？也可以用原價 ${full} 參加` : `Not at ${offer.coins} coins yet? Join at the regular price, ${full}`}</li>}
         <li>{zh ? "每位孩子限用一次，兄弟姊妹可各用一次" : "Once per child. Brothers and sisters can each use it once"}</li>
         <li>{zh ? "領取後選擇上課時間，確認地點後才付款" : "Claim it, then pick a lesson time. You pay after we confirm the place"}</li>
       </ul>
@@ -74,7 +76,7 @@ export default function StarterPackCard({ zh }: { zh: boolean }) {
                 <b className="font-black">{k.name}</b>
                 <span className="ml-2 whitespace-nowrap"><CoinIcon /> {k.coins.toLocaleString("en-US")} {zh ? "金幣" : "coins"}</span>
               </p>
-              {k.status === "unlocked" && asking === k.id ? (
+              {(k.status === "unlocked" || (k.status === "locked" && full)) && asking === k.id ? (
                 <fieldset className="w-full" disabled={busy !== null}>
                   <legend className="text-sm font-bold text-[#13223F]">{zh ? `${k.name} 的英文程度如何？` : `How is ${k.name}'s English?`}</legend>
                   <div className="mt-2 grid gap-2 sm:grid-cols-3">
@@ -90,6 +92,13 @@ export default function StarterPackCard({ zh }: { zh: boolean }) {
                 <button type="button" onClick={() => { setAsking(k.id); setFailed(false); }} disabled={busy !== null} className={`${btn} disabled:opacity-60`}>
                   {zh ? `為 ${k.name} 領取` : `Claim for ${k.name}`}
                 </button>
+              ) : k.status === "locked" && full ? (
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="text-sm font-semibold text-gray-600">{zh ? `再 ${offer.coins - k.coins} 金幣` : `${offer.coins - k.coins} more coins`}</span>
+                  <button type="button" onClick={() => { setAsking(k.id); setFailed(false); }} disabled={busy !== null} className={`${btn} disabled:opacity-60`}>
+                    {zh ? `原價 ${full} 參加` : `Join at ${full}`}
+                  </button>
+                </div>
               ) : k.status === "ready" ? (
                 <p className="flex flex-wrap items-center gap-3 text-sm font-bold text-[#13223F]">
                   {zh ? "✓ 已領取！" : "✓ Claimed!"} <Link href={packBookUrl(k)} className={btn}>{zh ? "選擇上課時間" : "Pick a time"}</Link>

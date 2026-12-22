@@ -9,7 +9,8 @@ import { packPlace } from "@/lib/pack-link";
 /** unlocked: can claim. claimed: we are getting the workbook. ready: can pick a time. used: booked. */
 export type PackStatus = "unlocked" | "claimed" | "ready" | "locked" | "used" | "age";
 export interface PackKid { id: number; name: string; age: number; coins: number; status: PackStatus; price_twd: number }
-export interface PackOffer { price_twd: number; coins: number; ages: [number, number] }
+/** full_price_twd: what a child without enough coins pays (null: coins only). */
+export interface PackOffer { price_twd: number; coins: number; ages: [number, number]; full_price_twd?: number | null }
 /** The pack a private LINE link is for. Enough to show the deal, not to book it. */
 export interface SharedPack { id: number; name: string; price_twd: number; status: PackStatus }
 /** The signed-in parent's name and phone from their last booking, to fill in the form. */
@@ -30,8 +31,9 @@ export const loadPack = (code = "") => request({ headers: authHeaders() }, code 
 /** Claims the pack for one child. Returns the updated list, or null if it didn't work. */
 export type English = "beginner" | "ok" | "strong";
 
-export const claimPack = (kid: PackKid, english: English) => request({
-  method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() }, body: JSON.stringify({ student: kid.id, english }),
+/** full: the child hasn't reached the coins and the parent pays the full price. */
+export const claimPack = (kid: PackKid, english: English, full = false) => request({
+  method: "POST", headers: { "Content-Type": "application/json", ...authHeaders() }, body: JSON.stringify({ student: kid.id, english, full }),
 });
 
 export const packBookUrl = (kid: PackKid) => packPlace({ pack: kid.id });
