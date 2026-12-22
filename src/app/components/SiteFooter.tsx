@@ -32,6 +32,7 @@ interface FooterLink { href: string; en: string; zh: string; external?: boolean 
 
 const LESSONS: FooterLink[] = [
   { href: "/coaches", en: "Coaches & programs", zh: "教練與課程" },
+  { href: "/ai-for-kids", en: "AI for kids", zh: "AI 兒童課程" },
   { href: "/book", en: "Book a lesson", zh: "預約課程" },
   ...(PACKAGES_ENABLED ? [{ href: "/packages", en: "Lesson packages", zh: "課程套票" }] : []),
   { href: "/achievements", en: "How coins work", zh: "金幣怎麼賺" },
