@@ -12,13 +12,15 @@ export interface PackKid { id: number; name: string; age: number; coins: number;
 export interface PackOffer { price_twd: number; coins: number; ages: [number, number] }
 /** The pack a private LINE link is for. Enough to show the deal, not to book it. */
 export interface SharedPack { id: number; name: string; price_twd: number; status: PackStatus }
-export interface Pack { offer: PackOffer; kids: PackKid[]; shared: SharedPack | null }
+/** The signed-in parent's name and phone from their last booking, to fill in the form. */
+export interface PackContact { name: string; phone: string }
+export interface Pack { offer: PackOffer; kids: PackKid[]; shared: SharedPack | null; me: PackContact | null }
 
 async function request(init: RequestInit, query = ""): Promise<Pack | null> {
   try {
     const r = await fetch(`/api/starter-pack${query}`, init);
     const d = r.ok ? await r.json() : null;
-    return d?.offer ? { offer: d.offer, kids: Array.isArray(d.kids) ? d.kids : [], shared: d.shared ?? null } : null;
+    return d?.offer ? { offer: d.offer, kids: Array.isArray(d.kids) ? d.kids : [], shared: d.shared ?? null, me: d.me ?? null } : null;
   } catch { return null; }
 }
 

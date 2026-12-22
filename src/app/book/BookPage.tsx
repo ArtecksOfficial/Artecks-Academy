@@ -17,7 +17,7 @@ import { ReferralWelcome } from "@/app/components/Referral";
 import { captureRef, myReferral, type MyReferral } from "@/lib/referral";
 import { IS_NATIVE_BUILD, webUrl } from "@/lib/platform";
 import { PACKAGES_ENABLED } from "@/lib/features";
-import { loadPack } from "@/lib/starter-pack";
+import { loadPack, type PackContact } from "@/lib/starter-pack";
 import { packPlace } from "@/lib/pack-link";
 import LineLoginButton from "@/app/components/LineLoginButton";
 
@@ -126,6 +126,9 @@ export default function BookPage() {
   const [packWanted, setPackWanted] = useState<{ id: number; code: string } | null>(null);
   const [pack, setPack] = useState<{ id: number; name: string; age: number; price: number; mine: boolean } | null>(null);
   const [packError, setPackError] = useState<"" | "login" | "booked" | "unavailable">("");
+  // The pack form only asks for name and phone, filled in from the parent's last booking. We reach them on
+  // the LINE they came from, so no contact question.
+  const [me, setMe] = useState<PackContact | null>(null);
   const [credits, setCredits] = useState(0);
   const [useCredit, setUseCredit] = useState(true);
   const [gems, setGems] = useState(0);
@@ -152,6 +155,7 @@ export default function BookPage() {
       const shared = p?.shared?.id === id ? p.shared : null;
       const found = kid ?? shared;
       const ready = found?.status === "ready";
+      setMe(p?.me ?? null);
       setPack(ready ? { id, name: found.name, age: kid?.age ?? 0, price: found.price_twd, mine: !!kid } : null);
       setPackError(ready ? "" : found?.status === "used" ? "booked" : user ? "unavailable" : "login");
     });
@@ -286,8 +290,7 @@ export default function BookPage() {
           area,
           parent_name: String(f.get("parent_name") || "").trim(),
           parent_phone: String(f.get("parent_phone") || "").trim(),
-          contact_method: contactMethod,
-          contact_value: String(f.get("contact_value") || "").trim(),
+          ...(pack ? {} : { contact_method: contactMethod, contact_value: String(f.get("contact_value") || "").trim() }),
           student_name: pack ? pack.name : String(f.get("student_name") || "").trim(),
           student_age: pack ? pack.age : Number(f.get("student_age") || 0),
           chess_experience_level: level,
@@ -575,13 +578,14 @@ export default function BookPage() {
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
                     <label className={label} htmlFor="parent_name">{t("reqParentName")} *</label>
-                    <input id="parent_name" name="parent_name" required maxLength={100} className={input} autoComplete="name" />
+                    <input id="parent_name" name="parent_name" required maxLength={100} className={input} autoComplete="name" defaultValue={pack ? me?.name : undefined} key={`n${me?.name ?? ""}`} />
                   </div>
                   <div>
                     <label className={label} htmlFor="parent_phone">{t("reqPhone")} *</label>
-                    <input id="parent_phone" name="parent_phone" required maxLength={30} inputMode="tel" autoComplete="tel" placeholder="0912 345 678" className={input} />
+                    <input id="parent_phone" name="parent_phone" required maxLength={30} inputMode="tel" autoComplete="tel" placeholder="0912 345 678" className={input} defaultValue={pack ? me?.phone : undefined} key={`p${me?.phone ?? ""}`} />
                   </div>
                 </div>
+                {!pack && <>
                 <div>
                   <span className={label}>{t("reqContactHow")} *</span>
                   <div className="grid grid-cols-4 gap-2">
@@ -599,6 +603,7 @@ export default function BookPage() {
                   <input id="contact_value" name="contact_value" required maxLength={200}
                     type={contactMethod === "email" ? "email" : "text"} placeholder={t(contact.placeholder)} className={input} />
                 </div>
+                </>}
                 {!pack && <div className="grid grid-cols-[1fr_96px] gap-4">
                   <div>
                     <label className={label} htmlFor="student_name">{t("reqStudentName")} *</label>
@@ -625,10 +630,11 @@ export default function BookPage() {
                   <label className={label} htmlFor="notes">{t("reqNotes")}</label>
                   <textarea id="notes" name="notes" rows={2} maxLength={2000} className={input} />
                 </div>
-                <label className="flex items-start gap-3 rounded-2xl bg-gray-50 border border-gray-200 px-4 py-3 text-xs text-gray-700 leading-relaxed cursor-pointer">
+                {/* An Artecks Chess account is only for chess lessons. */}
+                {subject === "chess" && <label className="flex items-start gap-3 rounded-2xl bg-gray-50 border border-gray-200 px-4 py-3 text-xs text-gray-700 leading-relaxed cursor-pointer">
                   <input type="checkbox" name="account_consent" required className="mt-0.5 accent-[#13223F] w-4 h-4 flex-shrink-0" />
                   <span>{t("consentLabel")}</span>
-                </label>
+                </label>}
 
                 {subject === "chess" && credits > 0 && (
                   <label className="flex items-center gap-3 rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-900 cursor-pointer">
