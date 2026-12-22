@@ -8,6 +8,7 @@ import SiteHeader from "@/app/components/SiteHeader";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import StarterPackCard from "./StarterPackCard";
+import WorkbookCovers from "./WorkbookCovers";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 const KEY = "ai_for_kids";
@@ -97,6 +98,8 @@ export default function AiForKidsClient() {
         </div>
 
         <StarterPackCard zh={zh} />
+
+        <WorkbookCovers zh={zh} />
 
         <section className={card}>
           <h2 className="text-sm font-black text-gray-900">{zh ? "上課方式" : "How it works"}</h2>
