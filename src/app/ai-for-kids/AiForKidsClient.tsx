@@ -124,7 +124,7 @@ export default function AiForKidsClient() {
           ) : (
             <>
               <p className="mt-4 text-sm text-gray-700">
-                {zh ? "先練思考，再動手做。準備好了就升級。" : "Thinking first, then building. Your child moves up when they're ready."}
+                {zh ? "先練思考，再動手做。孩子準備好了就升級，不是上滿幾堂課才升。孩子的提問紀錄、抓到的 AI 錯誤和修正都會給您看。" : "Thinking first, then building. Your child moves up when they're ready, not after a set number of lessons. You see their prompts, the AI mistakes they caught and what they fixed."}
               </p>
               <ol className="mt-3 flex flex-col gap-2.5">
                 {LEVELS.map((lv) => {

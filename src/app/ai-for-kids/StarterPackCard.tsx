@@ -66,8 +66,8 @@ export default function StarterPackCard({ zh }: { zh: boolean }) {
         )}
       </dl>
       <p className="mt-3 text-sm text-gray-800">
-        {zh ? "金幣不會被扣除。每位孩子限一次。領取時不用付款，選好時間並確認地點後才付款。"
-            : "Coins aren't used up. Once per child. Claiming is free: you pay after picking a time and once we confirm the place."}
+        {zh ? "金幣不會被扣除。每位孩子限用一次，兄弟姊妹可各用一次。領取時不用付款，選好時間並確認地點後才付款。"
+            : "Coins aren't used up. Once per child, and brothers and sisters can each use it. Claiming is free: you pay after picking a time and once we confirm the place."}
       </p>
 
       {!user ? (
