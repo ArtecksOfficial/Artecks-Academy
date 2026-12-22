@@ -11,7 +11,7 @@ const BOOKS = [
 export default function WorkbookCovers({ zh }: { zh: boolean }) {
   return (
     <section className="rounded-3xl bg-white border border-gray-200 p-5 sm:p-6 shadow-sm">
-      <h2 className="text-sm font-black text-gray-900">{zh ? "AI 練習本" : "The AI workbooks"}</h2>
+      <h2 className="text-lg font-black text-gray-900">{zh ? "AI 練習本" : "The AI workbooks"}</h2>
       <p className="mt-1 text-sm text-gray-600">
         {zh ? "AI 入門組合包含其中一本，依孩子的年齡和英文程度挑選。練習本為英文。"
             : "The Starter Pack includes one of these, chosen for your child's age and English level."}
