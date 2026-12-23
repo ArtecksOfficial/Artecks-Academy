@@ -72,7 +72,7 @@ export default function BrochureBanner({ locale }: { locale: string }) {
       label: l === "zh" ? "課程" : "Programs",
       node: (
         <div className="flex flex-col gap-6 max-w-3xl mx-auto w-full">
-          <Title kicker={l === "zh" ? "每堂 60 分鐘 · 6–12 歲" : "60-minute lessons · Ages 6–12"}
+          <Title kicker={l === "zh" ? "每堂 60 分鐘 · 5–12 歲" : "60-minute lessons · Ages 5–12"}
             gold={l === "zh" ? "課程" : "Our "} rest={l === "zh" ? "方案" : "Programs"} />
           <div className="flex flex-col gap-3">
             {PROGRAMS.map((p) => (

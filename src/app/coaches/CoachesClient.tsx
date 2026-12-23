@@ -69,7 +69,7 @@ export default function CoachesClient({ coaches }: { coaches: Omit<Coach, "line_
       <SiteHeader />
       <main className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 flex flex-col gap-12">
         <header>
-          <p className="text-sm font-semibold text-[#A07C34]">{zh ? "林口 · 台北 · 6–12 歲" : "Linkou & Taipei · Ages 6–12"}</p>
+          <p className="text-sm font-semibold text-[#A07C34]">{zh ? "林口 · 台北 · 5–12 歲" : "Linkou & Taipei · Ages 5–12"}</p>
           <h1 className="mt-1 font-serif-tc text-3xl sm:text-4xl font-black text-[#13223F]">{zh ? "教練與課程" : "Coaches & programs"}</h1>
           <p className="mt-2 max-w-2xl text-sm text-[#5B6478]">
             {zh

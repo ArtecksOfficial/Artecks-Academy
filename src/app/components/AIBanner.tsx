@@ -56,7 +56,7 @@ export default function AIBanner({ locale }: { locale: string }) {
       <div className="p-6 sm:p-10 flex flex-col gap-7 max-w-3xl mx-auto">
         <header className="text-center">
           <p className="text-xs font-bold tracking-[0.2em] uppercase" style={{ color: GOLD }}>
-            {zh ? "新課程 · 一對一 · 6–12 歲" : "New · 1-on-1 · Ages 6–12"}
+            {zh ? "新課程 · 一對一 · 5–12 歲" : "New · 1-on-1 · Ages 5–12"}
           </p>
           <h2 className="mt-2 text-2xl sm:text-3xl font-black">
             <span style={{ color: GOLD }}>{zh ? "AI 兒童課程" : "AI for kids"}</span>

@@ -4,7 +4,7 @@
 // To change a book, replace its image in public/ai-books and its title here.
 
 const BOOKS = [
-  { ages: "6–8", title: "AI for Kids: Learn, Play, Create!", by: "WizKidz", cover: "/ai-books/ages-6-8.jpg" },
+  { ages: "5–8", title: "AI for Kids: Learn, Play, Create!", by: "WizKidz", cover: "/ai-books/ages-6-8.jpg" },
   { ages: "9–10", title: "AI For Kids Workbook", by: "Vercey", cover: "/ai-books/ages-9-10.jpg" },
   { ages: "11–12", title: "The Ultimate AI Workbook for Kids", by: "The Future Lab", cover: "/ai-books/ages-11-12.jpg" },
 ] as const;
