@@ -85,7 +85,7 @@ export default function AiForKidsClient() {
       <main className="w-full max-w-3xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 flex flex-col gap-5">
         <div>
           <p className="text-xs font-bold tracking-[0.2em] uppercase" style={{ color: GOLD }}>
-            {zh ? "一對一 · 6–12 歲 · 全英語" : "1-on-1 · Ages 6–12 · In English"}
+            {zh ? "一對一 · 5–12 歲 · 全英語" : "1-on-1 · Ages 5–12 · In English"}
           </p>
           <h1 className="mt-2 font-serif-tc text-3xl sm:text-4xl font-black text-gray-900 tracking-tight">
             {zh ? "AI 兒童課程：用 AI 思考與創作" : "AI for kids: Think & Build with AI"}
@@ -103,7 +103,7 @@ export default function AiForKidsClient() {
         <section className={card}>
           <h2 className="text-lg font-black text-gray-900">{zh ? "孩子會學什麼？" : "What will my child learn?"}</h2>
           <div role="group" aria-label={zh ? "孩子的年齡" : "Your child's age"} className="mt-3 grid grid-cols-2 gap-1 rounded-2xl bg-gray-100 p-1">
-            {([["young", zh ? "6–8 歲" : "Ages 6–8"], ["older", zh ? "9–12 歲" : "Ages 9–12"]] as const).map(([k, label]) => (
+            {([["young", zh ? "5–8 歲" : "Ages 5–8"], ["older", zh ? "9–12 歲" : "Ages 9–12"]] as const).map(([k, label]) => (
               <button key={k} type="button" aria-pressed={age === k} onClick={() => setAge(k)}
                 className={`rounded-xl py-2.5 text-sm font-bold transition-colors ${age === k ? "bg-[#13223F] text-white" : "text-gray-600 hover:text-gray-900"}`}>
                 {label}

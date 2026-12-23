@@ -22,7 +22,7 @@ const zh = {
 
   // Trust pills
   trustCoaches: "專業教練",
-  trustAges: "6–12 歲",
+  trustAges: "5–12 歲",
   trustGroups: "小班教學",
   trustRewards: "金幣與寶石獎勵",
 
@@ -185,7 +185,7 @@ const zh = {
   faq1Q: "課程全程用英語嗎？",
   faq1A: "是的。教練每堂課 100% 以英語授課。我們以西洋棋為媒介，讓孩子在自然情境中學習英語 — 沒有翻譯，沒有中英混雜。",
   faq2Q: "幾歲適合開始？",
-  faq2A: "我們歡迎 6–12 歲的孩子參加。初學者也非常歡迎 — 大多數孩子報名時都是完全的零基礎。",
+  faq2A: "我們歡迎 5–12 歲的孩子參加。初學者也非常歡迎 — 大多數孩子報名時都是完全的零基礎。",
   faq3Q: "孩子需要自備棋組嗎？",
   faq3A: "完全不需要。課程現場提供所有器材。若孩子想在家練習，我們很樂意推薦合適的棋組。",
   faq4Q: "孩子完全沒接觸過西洋棋沒關係嗎？",
@@ -684,7 +684,7 @@ const en: typeof zh = {
 
   // Trust pills
   trustCoaches: "Expert Coaches",
-  trustAges: "Ages 6–12",
+  trustAges: "Ages 5–12",
   trustGroups: "Small Groups",
   trustRewards: "Coin & Gem Rewards",
 
@@ -847,7 +847,7 @@ const en: typeof zh = {
   faq1Q: "Is the entire lesson conducted in English?",
   faq1A: "Yes. Our coaches teach every class 100% in English. We use chess as the medium for natural English acquisition — no translation, no code-switching.",
   faq2Q: "What age is ideal to start?",
-  faq2A: "We welcome kids ages 6–12. Beginners are warmly received — most students start with zero experience.",
+  faq2A: "We welcome kids ages 5–12. Beginners are warmly received — most students start with zero experience.",
   faq3Q: "Does my child need their own chess set?",
   faq3A: "Not at all. We provide everything at the venue. If your child wants to practise at home, we're happy to recommend a set.",
   faq4Q: "What if my child has never touched a chess piece?",

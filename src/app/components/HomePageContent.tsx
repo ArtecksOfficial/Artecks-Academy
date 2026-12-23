@@ -108,7 +108,7 @@ export default function HomePageContent() {
       <main id="home" className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 flex flex-col gap-5">
         <div>
           <h1 className="font-serif-tc text-3xl font-black text-[#13223F]">{zh ? "歡迎來到 Artecks Academy" : "Welcome to Artecks Academy"}</h1>
-          <p className="mt-1 text-sm text-gray-600">{zh ? "全英語授課的兒童課程 · 林口 · 台北 · 6–12 歲" : "Classes for kids, taught in English · Linkou & Taipei · Ages 6–12"}</p>
+          <p className="mt-1 text-sm text-gray-600">{zh ? "全英語授課的兒童課程 · 林口 · 台北 · 5–12 歲" : "Classes for kids, taught in English · Linkou & Taipei · Ages 5–12"}</p>
         </div>
 
         <OfferBanner zh={zh} chessFirst />

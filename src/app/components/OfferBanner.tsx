@@ -45,7 +45,7 @@ export default function OfferBanner({ zh, chessFirst = false }: { zh: boolean; c
   const slides: Slide[] = [
     ...(pack && showPack ? [{
       key: "ai", href: kid?.status === "ready" ? packBookUrl(kid) : "/ai-for-kids#starter-pack", cls: "bg-[#FFD43B] text-[#13223F]", btn: "bg-[#13223F] text-white",
-      kicker: zh ? "AI 兒童課程 · 6–12 歲" : "AI for kids · Ages 6–12",
+      kicker: zh ? "AI 兒童課程 · 5–12 歲" : "AI for kids · Ages 5–12",
       title: zh ? "AI 入門組合" : "AI Starter Pack",
       line: <>{zh ? "第一堂 AI 課＋練習本" : "First AI lesson + workbook"} <b className="whitespace-nowrap font-black">NT${(kid?.price_twd ?? pack.offer.price_twd).toLocaleString("en-US")}</b></>,
       note: !kid ? (zh ? `累積 ${pack.offer.coins} 金幣即可解鎖` : `Reach ${pack.offer.coins} coins to unlock it`)
@@ -58,7 +58,7 @@ export default function OfferBanner({ zh, chessFirst = false }: { zh: boolean; c
     }] : []),
     {
       key: "chess", href: "/book", cls: "bg-[#13223F] text-white", btn: "bg-[#FFD43B] text-[#13223F]",
-      kicker: zh ? "西洋棋 · 6–12 歲" : "Chess · Ages 6–12",
+      kicker: zh ? "西洋棋 · 5–12 歲" : "Chess · Ages 5–12",
       title: zh ? "全英語西洋棋課" : "Chess lessons in English",
       line: zh ? "一對一、一對二或小班" : "1-on-1, in pairs or small groups",
       note: zh ? "每堂課分開付款" : "Pay one lesson at a time",
