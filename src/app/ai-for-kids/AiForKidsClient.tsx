@@ -94,14 +94,6 @@ export default function AiForKidsClient() {
             {zh ? "孩子學會誠實使用 AI、檢查 AI 說的對不對，並做出自己的小遊戲。"
                 : "Your child learns to use AI honestly, check what it says, and build games of their own."}
           </p>
-          <div className="mt-4 border-l-4 border-[#FFD43B] pl-3.5">
-            <p className="text-base sm:text-lg font-black text-[#13223F]">
-              {zh ? "林口正在成為 AI 重鎮，您的孩子準備好了嗎？" : "Linkou is becoming an AI hub. Is your child ready for it?"}
-            </p>
-            <p className="mt-0.5 text-sm text-gray-600">
-              {zh ? "新北市正在林口打造「國際 AI+ 智慧園區」。" : "New Taipei City is building an international AI and smart-tech park right here in Linkou."}
-            </p>
-          </div>
         </div>
 
         <StarterPackCard zh={zh} />

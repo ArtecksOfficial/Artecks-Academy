@@ -49,6 +49,14 @@ export default function StarterPackCard({ zh }: { zh: boolean }) {
 
   return (
     <section id="starter-pack" className="scroll-mt-20 rounded-3xl bg-[#FFF6D1] border-2 border-[#FFD43B] p-5 sm:p-6">
+      <div className="mb-4 border-b border-[#FFD43B] pb-4">
+        <p className="text-base sm:text-lg font-black text-[#13223F] text-balance">
+          {zh ? "林口正在成為 AI 重鎮，您的孩子準備好了嗎？" : "Linkou is becoming an AI hub. Is your child ready for it?"}
+        </p>
+        <p className="mt-0.5 text-sm text-gray-800">
+          {zh ? "新北市正在林口打造「國際 AI+ 智慧園區」。" : "New Taipei City is building an international AI and smart-tech park right here in Linkou."}
+        </p>
+      </div>
       <h2 className="text-xl font-black text-[#13223F]">{zh ? "AI 入門組合" : "AI Starter Pack"}</h2>
       <p className="mt-1 text-sm font-semibold text-gray-800">
         {zh ? "第一堂一對一 AI 課（60 分鐘）＋一本 AI 練習本" : "First 1-on-1 AI lesson (60 minutes) + an AI workbook"}
