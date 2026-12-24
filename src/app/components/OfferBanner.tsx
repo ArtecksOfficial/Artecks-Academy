@@ -12,7 +12,7 @@ import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import CoinIcon from "./CoinIcon";
 import { useAuth } from "./AuthContext";
-import { loadPack, packBookUrl, packKid, type Pack } from "@/lib/starter-pack";
+import { hasClaimed, loadPack, packBookUrl, packKid, type Pack } from "@/lib/starter-pack";
 
 const INTERVAL_MS = 7000;
 
@@ -38,10 +38,11 @@ export default function OfferBanner({ zh, chessFirst = false }: { zh: boolean; c
   }, []);
 
   const artCls = "h-36 w-28 shrink-0 self-end sm:h-52 sm:w-60";
-  const kid = pack ? packKid(pack.kids) : null;
+  const closed = pack?.offer.claims_open === false; // then only families who claimed in time still see it
+  const kid = pack ? packKid(closed ? pack.kids.filter(hasClaimed) : pack.kids) : null;
   const left = pack && kid ? pack.offer.coins - kid.coins : 0;
   // Families whose children have all had the pack don't need it advertised.
-  const showPack = !!pack && !(pack.kids.length > 0 && !kid && pack.kids.some((k) => k.status === "used"));
+  const showPack = !!pack && !(closed && !kid) && !(pack.kids.length > 0 && !kid && pack.kids.some((k) => k.status === "used"));
   const slides: Slide[] = [
     ...(pack && showPack ? [{
       key: "ai", href: kid?.status === "ready" ? packBookUrl(kid) : "/ai-for-kids#starter-pack", cls: "bg-[#FFD43B] text-[#13223F]", btn: "bg-[#13223F] text-white",
