@@ -10,7 +10,9 @@ import { packPlace } from "@/lib/pack-link";
 export type PackStatus = "unlocked" | "claimed" | "ready" | "locked" | "used" | "age";
 export interface PackKid { id: number; name: string; age: number; coins: number; status: PackStatus; price_twd: number }
 /** full_price_twd: what a child without enough coins pays (null: coins only). */
-export interface PackOffer { price_twd: number; coins: number; ages: [number, number]; full_price_twd?: number | null }
+export interface PackOffer { price_twd: number; coins: number; ages: [number, number]; full_price_twd?: number | null;
+  /** When claims close (null: no last day), whether they are open, and the day lessons start. */
+  claims_end?: string | null; claims_open?: boolean; starts_on?: string | null }
 /** The pack a private LINE link is for. Enough to show the deal, not to book it. */
 export interface SharedPack { id: number; name: string; price_twd: number; status: PackStatus }
 /** The signed-in parent's name and phone from their last booking, to fill in the form. */
@@ -37,6 +39,9 @@ export const claimPack = (kid: PackKid, english: English, full = false) => reque
 });
 
 export const packBookUrl = (kid: PackKid) => packPlace({ pack: kid.id });
+
+/** A child who claimed in time keeps the pack after claims close. */
+export const hasClaimed = (k: PackKid) => k.status === "claimed" || k.status === "ready" || k.status === "used";
 
 /** The child to talk about in a banner: something to do now first, then the one closest to unlocking it. */
 export function packKid(kids: PackKid[]): PackKid | null {

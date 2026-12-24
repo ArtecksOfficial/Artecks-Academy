@@ -2,10 +2,11 @@
 // The AI Starter Pack: what it includes, and where a parent claims it for each child.
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import CoinIcon from "@/app/components/CoinIcon";
 import { useAuth } from "@/app/components/AuthContext";
-import { claimPack, loadPack, packBookUrl, type English, type Pack, type PackKid } from "@/lib/starter-pack";
+import PackCountdown from "./PackCountdown";
+import { claimPack, hasClaimed, loadPack, packBookUrl, type English, type Pack, type PackKid } from "@/lib/starter-pack";
 
 const btn = "inline-block rounded-2xl bg-[#13223F] px-5 py-3 text-center text-sm font-bold text-white hover:bg-[#1C3157] transition-colors";
 
@@ -21,6 +22,8 @@ export default function StarterPackCard({ zh }: { zh: boolean }) {
   const [busy, setBusy] = useState<number | null>(null);
   const [asking, setAsking] = useState<number | null>(null); // the child whose English level we ask for
   const [failed, setFailed] = useState(false);
+  const [ended, setEnded] = useState(false); // the countdown reached zero while the page was open
+  const onEnd = useCallback(() => setEnded(true), []);
   useEffect(() => {
     if (isLoading) return;
     let alive = true;
@@ -45,6 +48,7 @@ export default function StarterPackCard({ zh }: { zh: boolean }) {
   const { offer, kids } = pack;
   const price = `NT$${offer.price_twd.toLocaleString("en-US")}`;
   const [min, max] = offer.ages;
+  const closed = ended || offer.claims_open === false;
   const full = offer.full_price_twd ? `NT$${offer.full_price_twd.toLocaleString("en-US")}` : "";
 
   return (
@@ -73,6 +77,11 @@ export default function StarterPackCard({ zh }: { zh: boolean }) {
           </div>
         )}
       </dl>
+      {closed ? (
+        <p role="status" className="mt-4 rounded-2xl bg-white px-4 py-3 text-sm font-bold text-[#13223F]">
+          {zh ? "領取已截止。已領取的家庭不受影響。" : "Claims have closed. Families who already claimed keep their pack."}
+        </p>
+      ) : offer.claims_end && <PackCountdown zh={zh} end={offer.claims_end} startsOn={offer.starts_on} onEnd={onEnd} />}
       <p className="mt-3 text-sm text-gray-800">
         {zh ? "金幣不會被扣除。每位孩子限用一次，兄弟姊妹可各用一次。領取時不用付款，選好時間並確認地點後才付款。"
             : "Coins aren't used up. Once per child, and brothers and sisters can each use it. Claiming is free: you pay after picking a time and once we confirm the place."}
@@ -80,7 +89,7 @@ export default function StarterPackCard({ zh }: { zh: boolean }) {
 
       {!user ? (
         <div className="mt-4">
-          <Link href="/login?next=/ai-for-kids" className={btn}>{zh ? "登入領取" : "Log in to claim it"}</Link>
+          <Link href="/login?next=/ai-for-kids" className={btn}>{closed ? (zh ? "登入查看" : "Log in to see yours") : zh ? "登入領取" : "Log in to claim it"}</Link>
         </div>
       ) : kids.length === 0 ? (
         <div className="mt-4">
@@ -94,7 +103,9 @@ export default function StarterPackCard({ zh }: { zh: boolean }) {
                 <b className="font-black">{k.name}</b>
                 <span className="ml-2 whitespace-nowrap"><CoinIcon /> {k.coins.toLocaleString("en-US")} {zh ? "金幣" : "coins"}</span>
               </p>
-              {(k.status === "unlocked" || (k.status === "locked" && full)) && asking === k.id ? (
+              {closed && !hasClaimed(k) ? (
+                <p className="text-sm font-semibold text-gray-600">{zh ? "已截止" : "Closed"}</p>
+              ) : (k.status === "unlocked" || (k.status === "locked" && full)) && asking === k.id ? (
                 <fieldset className="w-full" disabled={busy !== null}>
                   <legend className="text-sm font-bold text-[#13223F]">{zh ? `${k.name} 的英文程度如何？` : `How is ${k.name}'s English?`}</legend>
                   <div className="mt-2 grid gap-2 sm:grid-cols-3">
