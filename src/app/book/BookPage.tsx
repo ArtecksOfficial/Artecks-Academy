@@ -20,6 +20,7 @@ import { PACKAGES_ENABLED } from "@/lib/features";
 import { loadPack, type PackContact } from "@/lib/starter-pack";
 import { packPlace } from "@/lib/pack-link";
 import { timesByDay, tpeDayKey, type TakenTime } from "@/lib/lesson-times";
+import TimePicker from "./TimePicker";
 import LineLoginButton from "@/app/components/LineLoginButton";
 
 interface SlotResp {
@@ -63,15 +64,6 @@ const input =
   "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#C49A4A] focus:ring-2 focus:ring-[#E7C98A]";
 const label = "block text-xs font-semibold text-gray-600 mb-1.5";
 
-function fmtDay(key: string, locale: string) {
-  const d = new Date(`${key}T12:00:00+08:00`);
-  return d.toLocaleDateString(locale === "en" ? "en-US" : "zh-TW", {
-    timeZone: "Asia/Taipei", weekday: "short", month: "numeric", day: "numeric",
-  });
-}
-function fmtTime(iso: string) {
-  return new Date(iso).toLocaleTimeString("en-GB", { timeZone: "Asia/Taipei", hour: "2-digit", minute: "2-digit" });
-}
 function fmtFull(iso: string, locale: string) {
   return new Date(iso).toLocaleString(locale === "en" ? "en-US" : "zh-TW", {
     timeZone: "Asia/Taipei", weekday: "short", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit",
@@ -81,7 +73,7 @@ function fmtFull(iso: string, locale: string) {
 /** Log in to go on with the AI Starter Pack, then come back to `next`. */
 function PackLogin({ title, text, next, zh, user }: { title: string; text: string; next: string; zh: boolean; user: boolean }) {
   return (
-    <section className="rounded-3xl bg-white border border-[#E7C98A] p-5 sm:p-6 shadow-sm">
+    <section id="book-details" className="scroll-mt-20 rounded-3xl bg-white border border-[#E7C98A] p-5 sm:p-6 shadow-sm">
       <h2 className="text-lg font-black text-[#13223F]">{title}</h2>
       <p className="mt-1.5 mb-4 text-sm text-gray-700">{text}</p>
       <LineLoginButton large next={next} label={zh ? "使用 LINE 登入" : "Continue with LINE"} />
@@ -506,7 +498,7 @@ export default function BookPage() {
               <section className="rounded-3xl bg-white border border-gray-200 p-5 shadow-sm">
                 <div className="flex items-center justify-between gap-3 mb-3">
                   <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400">{t("bookPickTime")}</h2>
-                  {data && <span className="text-xs text-gray-500">{coachName ? `${coachName} · ` : ""}NT$ {basePrice.toLocaleString()} {t("bookPerLesson")} · {data.slot_minutes} min</span>}
+                  {data && <span className="text-xs text-gray-500">{coachName ? `${coachName} · ` : ""}{basePrice < data.price_twd && <><s>NT$ {data.price_twd.toLocaleString()}</s>{" "}</>}NT$ {basePrice.toLocaleString()} {t("bookPerLesson")} · {data.slot_minutes} {zh ? "分鐘" : "min"}</span>}
                 </div>
 
                 {loading && <Loader2 className="animate-spin text-gray-300 my-4" size={20} />}
@@ -515,38 +507,13 @@ export default function BookPage() {
                 )}
 
                 {!loading && byDay.size > 0 && (
-                  <>
-                    <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1" role="tablist">
-                      {[...byDay.keys()].map((k) => (
-                        <button key={k} type="button" role="tab" aria-selected={day === k} onClick={() => { setDay(k); setSlot(""); }}
-                          className={`flex-shrink-0 rounded-2xl px-3.5 py-2 text-xs font-bold transition-colors ${
-                            day === k ? "bg-[#13223F] text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}>
-                          {fmtDay(k, locale)}
-                          <span className={`block text-[10px] font-semibold ${day === k ? "text-[#E7C98A]" : "text-gray-400"}`}>
-                            {byDay.get(k)!.filter((s) => !s.taken).length || (zh ? "棋課" : "Chess")}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 mt-3">
-                      {(byDay.get(day) ?? []).map((s) => s.taken ? (
-                        <div key={`taken-${s.start}`} className="rounded-xl border border-gray-200 bg-gray-100 py-1.5 text-center text-sm font-bold text-gray-500">
-                          <span className="line-through">{fmtTime(s.start)}</span>
-                          <span className="block text-[11px] font-semibold">{zh ? "已排西洋棋課" : "Taken for chess"}</span>
-                        </div>
-                      ) : (
-                        <button key={s.start} type="button" onClick={() => setSlot(s.start)} aria-pressed={slot === s.start}
-                          className={`rounded-xl py-3 text-sm font-bold transition-colors border ${
-                            slot === s.start ? "bg-[#13223F] text-white border-[#13223F]"
-                              : "bg-white text-[#A07C34] border-[#E7C98A] hover:border-[#C49A4A]"}`}>
-                          {fmtTime(s.start)}
-                        </button>
-                      ))}
-                    </div>
-                  </>
+                  <TimePicker days={byDay} day={day} slot={slot} zh={zh}
+                    summary={`${coachName ? `${coachName} · ` : ""}NT$ ${basePrice.toLocaleString()}`}
+                    onDay={(k) => { setDay(k); setSlot(""); }} onSlot={setSlot}
+                    onContinue={() => document.getElementById("book-details")?.scrollIntoView({ behavior: "smooth" })} />
                 )}
 
-                <Link href="/request" className="block mt-3 text-xs font-semibold text-gray-500 hover:text-[#8A6A2C]">
+                <Link href="/request" className="mt-4 inline-block text-sm font-semibold text-gray-600 underline underline-offset-2 hover:text-[#8A6A2C]">
                   {t("bookCantFind")}
                 </Link>
                 {PACKAGES_ENABLED && subject === "chess" && credits === 0 && (
@@ -565,7 +532,7 @@ export default function BookPage() {
                   : (zh ? "登入後會直接回到這個時間，完成預約。" : "Log in to finish booking. We'll bring you back to this time.")} />
             )}
             {!packOnly && slot && (!pack || pack.mine) && (
-              <form ref={details} onSubmit={submit} className="scroll-mt-20 rounded-3xl bg-white border border-gray-200 p-5 sm:p-6 shadow-sm flex flex-col gap-4">
+              <form id="book-details" ref={details} onSubmit={submit} className="scroll-mt-20 rounded-3xl bg-white border border-gray-200 p-5 sm:p-6 shadow-sm flex flex-col gap-4">
                 <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#FBF5E8] px-4 py-3">
                   <span className="flex items-center gap-2 text-sm font-bold text-[#13223F]">
                     <Clock size={15} /> {fmtFull(slot, locale)} · {area}{coachName ? ` · ${coachName}` : ""}
