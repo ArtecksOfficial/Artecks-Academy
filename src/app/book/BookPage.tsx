@@ -19,6 +19,7 @@ import { IS_NATIVE_BUILD, webUrl } from "@/lib/platform";
 import { PACKAGES_ENABLED } from "@/lib/features";
 import { loadPack, type PackContact } from "@/lib/starter-pack";
 import { packPlace } from "@/lib/pack-link";
+import { timesByDay, tpeDayKey, type TakenTime } from "@/lib/lesson-times";
 import LineLoginButton from "@/app/components/LineLoginButton";
 
 interface SlotResp {
@@ -28,6 +29,8 @@ interface SlotResp {
   gem_value_twd?: number;
   coaches: { id: number; name: string; title: string; price_twd?: number }[];
   slots: { start: string; end: string; price_twd?: number }[];
+  // On another subject's times: when this coach is teaching chess.
+  taken_for_chess?: TakenTime[];
   // First chess lesson of a first-time family is a trial; first_time is null for guests.
   trial_price_twd?: number | null;
   first_time?: boolean | null;
@@ -60,9 +63,6 @@ const input =
   "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-[#C49A4A] focus:ring-2 focus:ring-[#E7C98A]";
 const label = "block text-xs font-semibold text-gray-600 mb-1.5";
 
-function tpeDayKey(iso: string) {
-  return new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" }); // YYYY-MM-DD
-}
 function fmtDay(key: string, locale: string) {
   const d = new Date(`${key}T12:00:00+08:00`);
   return d.toLocaleDateString(locale === "en" ? "en-US" : "zh-TW", {
@@ -245,7 +245,8 @@ export default function BookPage() {
       const wantStart = new URLSearchParams(window.location.search).get("start");
       const picked = wantStart ? d.slots?.find((s) => new Date(s.start).getTime() === new Date(wantStart).getTime()) : undefined;
       const first = picked ?? d.slots?.[0];
-      setDay(first ? tpeDayKey(first.start) : "");
+      const firstDay = first ?? d.taken_for_chess?.[0];
+      setDay(firstDay ? tpeDayKey(firstDay.start) : "");
       if (picked) setSlot(picked.start);
     }).catch(() => setData(null)).finally(() => setLoading(false));
   }, [area, subject, user, coach]);
@@ -262,14 +263,7 @@ export default function BookPage() {
   const packOnly = !!packWanted && !pack && packError !== "unavailable";
   const packBack = packWanted ? packPlace({ pack: packWanted.id, code: packWanted.code, area, coach, start: slot }) : "/book";
 
-  const byDay = useMemo(() => {
-    const m = new Map<string, { start: string; end: string }[]>();
-    for (const s of data?.slots ?? []) {
-      const k = tpeDayKey(s.start);
-      m.set(k, [...(m.get(k) ?? []), s]);
-    }
-    return m;
-  }, [data]);
+  const byDay = useMemo(() => timesByDay(data?.slots ?? [], data?.taken_for_chess ?? []), [data]);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -529,13 +523,18 @@ export default function BookPage() {
                             day === k ? "bg-[#13223F] text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}>
                           {fmtDay(k, locale)}
                           <span className={`block text-[10px] font-semibold ${day === k ? "text-[#E7C98A]" : "text-gray-400"}`}>
-                            {byDay.get(k)!.length}
+                            {byDay.get(k)!.filter((s) => !s.taken).length || (zh ? "棋課" : "Chess")}
                           </span>
                         </button>
                       ))}
                     </div>
                     <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 mt-3">
-                      {(byDay.get(day) ?? []).map((s) => (
+                      {(byDay.get(day) ?? []).map((s) => s.taken ? (
+                        <div key={`taken-${s.start}`} className="rounded-xl border border-gray-200 bg-gray-100 py-1.5 text-center text-sm font-bold text-gray-500">
+                          <span className="line-through">{fmtTime(s.start)}</span>
+                          <span className="block text-[11px] font-semibold">{zh ? "已排西洋棋課" : "Taken for chess"}</span>
+                        </div>
+                      ) : (
                         <button key={s.start} type="button" onClick={() => setSlot(s.start)} aria-pressed={slot === s.start}
                           className={`rounded-xl py-3 text-sm font-bold transition-colors border ${
                             slot === s.start ? "bg-[#13223F] text-white border-[#13223F]"
