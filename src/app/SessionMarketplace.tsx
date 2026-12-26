@@ -17,6 +17,7 @@ import type { AcademySession, PriceVariant, Provider, MembershipCheckResult } fr
 import { bookSession, checkMembership, type BookingState, type ContactMethod } from "@/lib/academy-client";
 import MemberBanner from "./components/MemberBanner";
 import { createSubscriptionCheckoutAction } from "@/lib/academy-client";
+import { pick } from "@/lib/coach-profile";
 import { publicOrigin, routes, webUrl } from "@/lib/platform";
 import AuthButton from "./components/AuthButton";
 import CoachAvatar from "./components/CoachAvatar";
@@ -547,7 +548,7 @@ function InfoPanel({
             style={{ backgroundColor: "#1C3157" }} />
           <div>
             <p className="text-sm font-bold text-gray-900">{session.coach.name}</p>
-            <p className="text-xs text-gray-400">{session.coach.title}</p>
+            <p className="text-xs text-gray-400"><L en={pick(session.coach.title, session.coach.title_zh, false)} zh={pick(session.coach.title, session.coach.title_zh, true)} /></p>
           </div>
         </div>
       )}

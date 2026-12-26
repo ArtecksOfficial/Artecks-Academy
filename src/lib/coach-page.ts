@@ -1,5 +1,6 @@
 // Shape of GET /api/academy/coaches/<slug>/ (a coach's public page).
 import type { Coach } from "./types";
+import type { CoachProfileDetails, CoachRatings } from "./coach-profile";
 import type { CoachStats } from "./coach-stats";
 
 export interface CoachPageData {
@@ -9,4 +10,6 @@ export interface CoachPageData {
   open_times: { area: string; days: { date: string; times: string[] }[] }[];
   open_days: number;
   stats?: CoachStats;
+  profile?: CoachProfileDetails;
+  ratings?: CoachRatings;
 }

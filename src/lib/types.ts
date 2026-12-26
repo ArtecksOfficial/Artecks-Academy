@@ -8,12 +8,14 @@ export interface Coach {
   name: string;
   name_zh: string;
   title: string;
+  title_zh?: string;
   bio: string;
   avatar_initials: string;
   photo_url?: string;
   slug?: string | null;
   line_id: string;
   subjects?: string;
+  top_achievement?: { text: string; text_zh: string } | null;   // list endpoint only
   stats?: CoachStats;   // Dec 2026: counted from real lessons (list + page endpoints)
 }
 
