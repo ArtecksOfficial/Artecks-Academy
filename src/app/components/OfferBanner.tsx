@@ -72,7 +72,7 @@ export default function OfferBanner({ zh, chessFirst = false }: { zh: boolean; c
     },
   ];
   if (chessFirst) offers.reverse();
-  const aboutTitle = zh ? ["思辨思考。", "自信創造。", "用英文學習。"] : ["Think critically.", "Create confidently.", "Learn in English."];
+  const aboutTitle = zh ? ["獨立思考。", "自信創造。", "用英文學習。"] : ["Think critically.", "Create confidently.", "Learn in English."];
   const slides: Slide[] = [{
     key: "about", href: "/about", cls: "bg-[#0E1E3A] text-white", btn: "bg-[#E7C98A] text-[#0E1E3A]", wordy: true,
     kicker: zh ? "Artecks Academy · 林口" : "Artecks Academy · Linkou",
