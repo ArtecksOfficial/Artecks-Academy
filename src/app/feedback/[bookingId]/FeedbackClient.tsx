@@ -42,6 +42,7 @@ export default function FeedbackClient({ bookingId, token, initialStars = 0 }: {
   const [rating, setRating] = useState(initialStars);
   const [enjoyment, setEnjoyment] = useState(0);
   const [comment, setComment] = useState("");
+  const [publicOk, setPublicOk] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<{ credited: number; needsLogin: boolean } | null>(null);
@@ -76,7 +77,7 @@ export default function FeedbackClient({ bookingId, token, initialStars = 0 }: {
       const r = await fetch(`/api/feedback/${bookingId}`, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(user ? authHeaders() : {}) },
-        body: JSON.stringify({ t: token, rating, ...(enjoyment ? { enjoyment } : {}), comment: comment.trim() }),
+        body: JSON.stringify({ t: token, rating, ...(enjoyment ? { enjoyment } : {}), comment: comment.trim(), public_ok: publicOk }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.detail ?? String(r.status));
@@ -149,6 +150,12 @@ export default function FeedbackClient({ bookingId, token, initialStars = 0 }: {
             placeholder={t("fbCommentPlaceholder")}
             className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm focus:outline-none focus:border-[#C49A4A]" />
         </label>
+        {comment.trim() && (
+          <label className="flex items-start gap-2.5 text-sm text-gray-700">
+            <input type="checkbox" checked={publicOk} onChange={(e) => setPublicOk(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#13223F]" />
+            {t("fbPublicOk")}
+          </label>
+        )}
         <p className="text-xs text-gray-500">{t("fbPrivacy")}</p>
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         <button type="submit" disabled={sending}

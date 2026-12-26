@@ -14,6 +14,7 @@ export interface Coach {
   slug?: string | null;
   line_id: string;
   subjects?: string;
+  top_achievement?: { text: string; text_zh: string } | null;   // list endpoint only
   stats?: CoachStats;   // Dec 2026: counted from real lessons (list + page endpoints)
 }
 

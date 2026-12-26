@@ -5,6 +5,7 @@ import { useEffect, useState, FormEvent } from "react";
 import { Loader2 } from "lucide-react";
 import { authHeaders } from "@/lib/auth-client";
 import { CONTACT_ERROR, contactError } from "@/lib/contact-guard";
+import DetailsCard from "./DetailsCard";
 import LineAlertsCard from "./LineAlertsCard";
 import PhotoCard from "./PhotoCard";
 import PriceCard from "./PriceCard";
@@ -64,6 +65,7 @@ export default function ProfilePanel({ zh, onSaved }: { zh: boolean; onSaved: (n
         {msg && <p role={msg.ok ? "status" : "alert"} className={`text-sm font-semibold ${msg.ok ? "text-emerald-700" : "text-red-600"}`}>{msg.text}</p>}
       </div>
     </form>
+    <DetailsCard zh={zh} />
     </div>
   );
 }

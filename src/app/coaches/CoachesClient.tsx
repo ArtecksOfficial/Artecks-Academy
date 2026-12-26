@@ -8,7 +8,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { CalendarClock, CalendarPlus, MessageCircle, Package } from "lucide-react";
+import { Award, CalendarClock, CalendarPlus, MessageCircle, Package } from "lucide-react";
 import SiteHeader from "@/app/components/SiteHeader";
 import BrochureBanner from "@/app/components/BrochureBanner";
 import AIBanner from "@/app/components/AIBanner";
@@ -19,6 +19,7 @@ import type { Coach } from "@/lib/types";
 import CoachAvatar from "../components/CoachAvatar";
 import { routes } from "@/lib/platform";
 import { PACKAGES_ENABLED } from "@/lib/features";
+import { bioFor, pick as inLanguage } from "@/lib/coach-profile";
 import { fromPriceLabel, nextOpenLabel, statLines, subjectChips } from "@/lib/coach-stats";
 
 const FILTER_MIN_COACHES = 4;
@@ -111,6 +112,7 @@ export default function CoachesClient({ coaches }: { coaches: Omit<Coach, "line_
                 const lines = statLines(c.stats, zh);
                 const price = fromPriceLabel(c.stats?.from_price_twd, zh);
                 const next = nextOpenLabel(c.stats?.next_open, zh);
+                const best = inLanguage(c.top_achievement?.text, c.top_achievement?.text_zh, zh);
                 return (
                   <li key={c.id} className="relative flex flex-col rounded-3xl border border-[#E2DDD2] bg-white p-5 shadow-sm hover:shadow-md transition-shadow">
                     <div className="flex items-center gap-3">
@@ -135,13 +137,18 @@ export default function CoachesClient({ coaches }: { coaches: Omit<Coach, "line_
                         ))}
                       </div>
                     )}
+                    {best && (
+                      <p className="mt-3 flex items-start gap-1.5 text-sm font-bold text-[#13223F]">
+                        <Award size={16} className="mt-0.5 shrink-0 text-[#A07C34]" aria-hidden /> {best}
+                      </p>
+                    )}
                     {(lines.length > 0 || price) && (
                       <ul className="mt-3 flex flex-col gap-0.5 text-xs text-[#3A4256]">
                         {price && <li className="font-black text-[#13223F]">{price}</li>}
                         {lines.map((x) => <li key={x}>✓ {x}</li>)}
                       </ul>
                     )}
-                    {c.bio && <p className="mt-3 line-clamp-4 whitespace-pre-line text-sm leading-relaxed text-[#5B6478]">{c.bio}</p>}
+                    {c.bio && <p className="mt-3 line-clamp-4 whitespace-pre-line text-sm leading-relaxed text-[#5B6478]">{bioFor(c.bio, zh)}</p>}
                     <p className="mt-auto pt-3 flex items-center gap-1.5 text-xs font-bold text-[#13223F]">
                       <CalendarClock size={14} className="text-[#A07C34]" aria-hidden />
                       {next ?? (zh ? "沒有近期空檔，歡迎留言詢問" : "Message to ask")}

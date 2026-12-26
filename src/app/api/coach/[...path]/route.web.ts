@@ -9,6 +9,7 @@ const BACKEND = process.env.ARTECKS_CORE_API_URL ?? "http://localhost:8000";
 const ALLOWED = [
   /^me$/,
   /^me\/photo$/,
+  /^me\/details$/,
   /^apply$/,
   /^agreement$/,
   /^onboarding$/,
@@ -73,5 +74,6 @@ async function proxy(req: NextRequest, ctx: Ctx) {
 
 export const GET = proxy;
 export const POST = proxy;
+export const PUT = proxy;
 export const PATCH = proxy;
 export const DELETE = proxy;
