@@ -16,6 +16,7 @@ import { authHeaders } from "@/lib/auth-client";
 import { ReferralWelcome } from "@/app/components/Referral";
 import { captureRef, myReferral, type MyReferral } from "@/lib/referral";
 import { IS_NATIVE_BUILD, webUrl } from "@/lib/platform";
+import { pick } from "@/lib/coach-profile";
 import { PACKAGES_ENABLED } from "@/lib/features";
 import { loadPack, type PackContact } from "@/lib/starter-pack";
 import { packPlace } from "@/lib/pack-link";
@@ -28,7 +29,7 @@ interface SlotResp {
   slot_minutes: number;
   max_gems?: number;
   gem_value_twd?: number;
-  coaches: { id: number; name: string; title: string; price_twd?: number }[];
+  coaches: { id: number; name: string; title: string; title_zh?: string; price_twd?: number }[];
   slots: { start: string; end: string; price_twd?: number }[];
   // On another subject's times: when this coach is teaching chess.
   taken_for_chess?: TakenTime[];
@@ -481,7 +482,7 @@ export default function BookPage() {
                       className={`rounded-2xl px-4 py-2.5 text-left transition-colors ${
                         coach === c.id ? "bg-[#13223F] text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}>
                       <span className="block text-sm font-bold">{c.name}</span>
-                      {c.title && <span className={`block text-[11px] ${coach === c.id ? "text-[#E7C98A]" : "text-gray-500"}`}>{c.title}</span>}
+                      {(c.title || c.title_zh) && <span className={`block text-[11px] ${coach === c.id ? "text-[#E7C98A]" : "text-gray-500"}`}>{pick(c.title, c.title_zh, zh)}</span>}
                       {!pack && c.price_twd != null && (
                         <span className={`mt-0.5 block text-xs font-bold ${coach === c.id ? "text-white" : "text-[#13223F]"}`}>
                           NT$ {c.price_twd.toLocaleString()} {zh ? "／堂" : "/ lesson"}

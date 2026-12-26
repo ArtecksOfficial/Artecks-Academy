@@ -8,6 +8,7 @@ export interface Coach {
   name: string;
   name_zh: string;
   title: string;
+  title_zh?: string;
   bio: string;
   avatar_initials: string;
   photo_url?: string;

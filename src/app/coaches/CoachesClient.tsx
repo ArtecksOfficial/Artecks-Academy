@@ -123,7 +123,7 @@ export default function CoachesClient({ coaches }: { coaches: Omit<Coach, "line_
                           <Link href={routes.coach(c)} className="after:absolute after:inset-0 after:rounded-3xl hover:underline">{c.name}</Link>
                           {c.name_zh && <span className="ml-1.5 font-semibold text-[#5B6478]">{c.name_zh}</span>}
                         </p>
-                        {c.title && <p className="text-xs font-semibold text-[#A07C34]">{c.title}</p>}
+                        {(c.title || c.title_zh) && <p className="text-xs font-semibold text-[#A07C34]">{inLanguage(c.title, c.title_zh, zh)}</p>}
                       </div>
                     </div>
                     {subjectChips(c.subjects).length > 0 && (

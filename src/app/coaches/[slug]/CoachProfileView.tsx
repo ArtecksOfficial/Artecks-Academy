@@ -90,7 +90,7 @@ export default function CoachProfileView({ data, sessions }: { data: CoachPageDa
               <h1 className="flex flex-wrap items-baseline gap-x-2 font-serif-tc text-2xl sm:text-4xl font-black leading-tight text-[#13223F]">
                 {coach.name}{coach.name_zh && <span className="text-lg sm:text-xl font-semibold text-[#5B6478]">{coach.name_zh}</span>}
               </h1>
-              {coach.title && <p className="mt-1 text-sm sm:text-base font-semibold text-[#A07C34]">{coach.title}</p>}
+              {(coach.title || coach.title_zh) && <p className="mt-1 text-sm sm:text-base font-semibold text-[#A07C34]">{pick(coach.title, coach.title_zh, zh)}</p>}
               {ratings?.average != null && (
                 <a href="#ratings" className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-[#13223F] hover:underline">
                   <Star size={16} className="fill-[#C49A4A] text-[#C49A4A]" aria-hidden /> {ratings.average.toFixed(1)}

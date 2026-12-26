@@ -8,6 +8,7 @@ import BookingSection from "./BookingSection";
 import type { AcademySession } from "@/lib/types";
 import CoachAvatar from "../../components/CoachAvatar";
 import Link from "next/link";
+import { bioFor, pick } from "@/lib/coach-profile";
 import { routes } from "@/lib/platform";
 
 export default function SessionView({ session }: { session: AcademySession }) {
@@ -112,8 +113,8 @@ export default function SessionView({ session }: { session: AcademySession }) {
                   <Link href={routes.coach(session.coach)} className="hover:underline">{session.coach.name}</Link>
                 </p>
                 {session.coach.name_zh && <p className="text-xs text-gray-400">{session.coach.name_zh}</p>}
-                <p className="text-xs text-[#A07C34] font-medium mb-1">{session.coach.title}</p>
-                {session.coach.bio && <p className="text-sm text-gray-500 leading-relaxed">{session.coach.bio}</p>}
+                <p className="text-xs text-[#A07C34] font-medium mb-1"><L en={pick(session.coach.title, session.coach.title_zh, false)} zh={pick(session.coach.title, session.coach.title_zh, true)} /></p>
+                {session.coach.bio && <p className="text-sm text-gray-500 leading-relaxed"><L en={bioFor(session.coach.bio, false)} zh={bioFor(session.coach.bio, true)} /></p>}
               </div>
             </div>
           </div>
