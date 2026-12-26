@@ -40,7 +40,7 @@ const LESSONS: FooterLink[] = [
 ];
 
 const ARTECKS: FooterLink[] = [
-  { href: "/about", en: "What we believe", zh: "我們的理念" },
+  { href: "/about", en: "Our courses", zh: "我們的課程" },
   { href: STORE_URL, en: "Artecks Store", zh: "Artecks 商店", external: true },
   { href: CHESS_URL, en: "Artecks Chess", zh: "Artecks Chess", external: true },
   { href: TEACH_URL, en: "Teach with us", zh: "成為老師" },

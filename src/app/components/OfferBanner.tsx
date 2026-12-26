@@ -1,7 +1,7 @@
 "use client";
-// ─── Banners: what we believe, AI Starter Pack and chess lessons, taking turns ──
+// ─── Banners: our courses, AI Starter Pack and chess lessons, taking turns ──
 // Each one is short: one message, few words, one button; the whole banner is the
-// link. "What we believe" (/about) always comes first. Shown on the dashboard (with the family's own coin progress) and the
+// link. "Our courses" (/about) always comes first. Shown on the dashboard (with the family's own coin progress) and the
 // guest homepage. Changes every 7 seconds; stops while it is touched, hovered or
 // focused, when paused, after an arrow is used, and for people who turned
 // animations off. Arrows show on wide screens; phones and small tablets swipe.
@@ -9,7 +9,7 @@
 
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import CoinIcon from "./CoinIcon";
 import { useAuth } from "./AuthContext";
 import { hasClaimed, loadPack, packBookUrl, packKid, type Pack } from "@/lib/starter-pack";
@@ -18,7 +18,9 @@ const INTERVAL_MS = 7000;
 
 interface Slide { key: string; href: string; cls: string; btn: string; kicker: string; title: string; line: ReactNode; note?: string; cta: string; art: ReactNode;
   /** More words than the others: smaller type, and on phones the picture sits beside the button. */
-  wordy?: boolean }
+  wordy?: boolean;
+  /** The title in short sentences: a line may only break between them. */
+  sentences?: string[] }
 
 export default function OfferBanner({ zh, chessFirst = false }: { zh: boolean; chessFirst?: boolean }) {
   const { user, isLoading } = useAuth();
@@ -70,13 +72,14 @@ export default function OfferBanner({ zh, chessFirst = false }: { zh: boolean; c
     },
   ];
   if (chessFirst) offers.reverse();
+  const aboutTitle = zh ? ["思辨思考。", "自信創造。", "用英文學習。"] : ["Think critically.", "Create confidently.", "Learn in English."];
   const slides: Slide[] = [{
     key: "about", href: "/about", cls: "bg-[#0E1E3A] text-white", btn: "bg-[#E7C98A] text-[#0E1E3A]", wordy: true,
     kicker: zh ? "Artecks Academy · 林口" : "Artecks Academy · Linkou",
-    title: zh ? "用英文學會思考、創造與表達" : "Learn to think, create and speak up, in English",
-    line: zh ? "熱愛教學的老師，帶孩子學會真正用得上的能力。從西洋棋和 AI 開始，更多課程即將推出。"
-      : "Real skills, taught by people who love what they teach. Starting with chess and AI, with more subjects to come.",
-    cta: zh ? "我們的理念" : "What we believe",
+    title: aboutTitle.join(zh ? "" : " "), sentences: aboutTitle,
+    line: zh ? "生動有趣的全英語課程，培養真正用得上的能力，從西洋棋和 AI 開始。"
+      : "Engaging English-taught classes that build real skills, starting with chess and AI.",
+    cta: zh ? "探索課程" : "Explore our courses",
     art: <LearningTogether className="h-24 w-28 shrink-0 max-[389px]:h-20 max-[389px]:w-20 sm:h-52 sm:w-60" />,
   }, ...offers];
   const n = slides.length;
@@ -106,7 +109,9 @@ export default function OfferBanner({ zh, chessFirst = false }: { zh: boolean; c
             className={`group relative [grid-area:1/1] flex items-center justify-between gap-4 overflow-hidden transition-opacity duration-500 motion-reduce:transition-none ${s.cls} ${i === current ? "opacity-100" : "opacity-0"}`}>
             <div className={`min-w-0 flex-1 p-5 pb-9 sm:p-8 sm:pb-10 ${s.wordy ? "lg:pt-7" : ""} ${n > 1 ? "lg:pl-20" : ""}`}>
               <p className="text-xs font-bold">{s.kicker}</p>
-              <h2 className={`mt-1 font-black ${s.wordy ? "text-balance text-xl leading-tight sm:text-2xl sm:leading-tight lg:text-[28px] lg:leading-[1.1]" : "text-2xl sm:text-4xl leading-tight"}`}>{s.title}</h2>
+              <h2 className={`mt-1 font-black ${s.wordy ? "text-balance text-xl leading-tight sm:text-2xl sm:leading-tight lg:text-[28px] lg:leading-[1.1]" : "text-2xl sm:text-4xl leading-tight"}`}>
+                {s.sentences ? s.sentences.map((x) => <Fragment key={x}><span className="inline-block whitespace-nowrap">{x}</span>{zh ? "" : " "}</Fragment>) : s.title}
+              </h2>
               <p className={`mt-1.5 font-semibold ${s.wordy ? "text-[13px] leading-snug sm:text-[15px]" : "text-sm sm:text-lg"}`}>{s.line}</p>
               {s.note && <p className="mt-1.5 text-xs sm:text-sm font-semibold">{s.note}</p>}
               <span className={`${s.wordy ? "mt-4 sm:mt-3" : "mt-4"} inline-block rounded-full px-5 py-2.5 text-sm font-bold group-hover:opacity-90 ${s.btn}`}>{s.cta}</span>
