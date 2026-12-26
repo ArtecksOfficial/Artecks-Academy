@@ -21,7 +21,7 @@ const BELIEFS = [
     dzh: "勇於提問，自己找出答案，而不只是把答案背下來。" },
   { icon: Hammer, en: "Make something of your own", zh: "做出自己的作品",
     den: "Every subject should lead to something you can do or show.",
-    dzh: "不管學什麼，最後都要能實際做出來，或展示給別人看。" },
+    dzh: "不管學什麼，最後都能做出成果，展現給大家看。" },
   { icon: MessagesSquare, en: "Use English for real", zh: "真正把英文用出來",
     den: "Learn through it, not just about it.",
     dzh: "用英文來學習，而不只是學英文。" },

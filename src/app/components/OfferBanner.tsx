@@ -74,7 +74,7 @@ export default function OfferBanner({ zh, chessFirst = false }: { zh: boolean; c
     key: "about", href: "/about", cls: "bg-[#0E1E3A] text-white", btn: "bg-[#E7C98A] text-[#0E1E3A]", wordy: true,
     kicker: zh ? "Artecks Academy · 林口" : "Artecks Academy · Linkou",
     title: zh ? "用英文學會思考、創造與表達" : "Learn to think, create and speak up, in English",
-    line: zh ? "由熱愛教學的老師，教孩子和大人真正用得上的能力。從西洋棋和 AI 開始，更多課程即將推出。"
+    line: zh ? "熱愛教學的老師，帶孩子學會真正用得上的能力。從西洋棋和 AI 開始，更多課程即將推出。"
       : "Real skills, taught by people who love what they teach. Starting with chess and AI, with more subjects to come.",
     cta: zh ? "我們的理念" : "What we believe",
     art: <LearningTogether className="h-24 w-28 shrink-0 max-[389px]:h-20 max-[389px]:w-20 sm:h-52 sm:w-60" />,
