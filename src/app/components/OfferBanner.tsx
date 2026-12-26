@@ -1,7 +1,7 @@
 "use client";
-// ─── Offer banners: AI Starter Pack and chess lessons, taking turns ──────────
-// Each one is short: one offer, few words, one button; the whole banner is the
-// link. Shown on the dashboard (with the family's own coin progress) and the
+// ─── Banners: what we believe, AI Starter Pack and chess lessons, taking turns ──
+// Each one is short: one message, few words, one button; the whole banner is the
+// link. "What we believe" (/about) always comes first. Shown on the dashboard (with the family's own coin progress) and the
 // guest homepage. Changes every 7 seconds; stops while it is touched, hovered or
 // focused, when paused, after an arrow is used, and for people who turned
 // animations off. Arrows show on wide screens; phones and small tablets swipe.
@@ -16,7 +16,9 @@ import { hasClaimed, loadPack, packBookUrl, packKid, type Pack } from "@/lib/sta
 
 const INTERVAL_MS = 7000;
 
-interface Slide { key: string; href: string; cls: string; btn: string; kicker: string; title: string; line: ReactNode; note: string; cta: string; art: ReactNode }
+interface Slide { key: string; href: string; cls: string; btn: string; kicker: string; title: string; line: ReactNode; note?: string; cta: string; art: ReactNode;
+  /** More words than the others: smaller type, and on phones the picture sits beside the button. */
+  wordy?: boolean }
 
 export default function OfferBanner({ zh, chessFirst = false }: { zh: boolean; chessFirst?: boolean }) {
   const { user, isLoading } = useAuth();
@@ -43,7 +45,7 @@ export default function OfferBanner({ zh, chessFirst = false }: { zh: boolean; c
   const left = pack && kid ? pack.offer.coins - kid.coins : 0;
   // Families whose children have all had the pack don't need it advertised.
   const showPack = !!pack && !(closed && !kid) && !(pack.kids.length > 0 && !kid && pack.kids.some((k) => k.status === "used"));
-  const slides: Slide[] = [
+  const offers: Slide[] = [
     ...(pack && showPack ? [{
       key: "ai", href: kid?.status === "ready" ? packBookUrl(kid) : "/ai-for-kids#starter-pack", cls: "bg-[#FFD43B] text-[#13223F]", btn: "bg-[#13223F] text-white",
       kicker: zh ? "AI 兒童課程 · 5–12 歲" : "AI for kids · Ages 5–12",
@@ -67,7 +69,16 @@ export default function OfferBanner({ zh, chessFirst = false }: { zh: boolean; c
       art: <Knight className={artCls} />,
     },
   ];
-  if (chessFirst) slides.reverse();
+  if (chessFirst) offers.reverse();
+  const slides: Slide[] = [{
+    key: "about", href: "/about", cls: "bg-[#0E1E3A] text-white", btn: "bg-[#E7C98A] text-[#0E1E3A]", wordy: true,
+    kicker: zh ? "Artecks Academy · 林口" : "Artecks Academy · Linkou",
+    title: zh ? "用英文學會思考、創造與表達" : "Learn to think, create and speak up, in English",
+    line: zh ? "由熱愛教學的老師，教孩子和大人真正用得上的能力。從西洋棋和 AI 開始，更多課程即將推出。"
+      : "Real skills, taught by people who love what they teach. Starting with chess and AI, with more subjects to come.",
+    cta: zh ? "我們的理念" : "What we believe",
+    art: <LearningTogether className="h-24 w-28 shrink-0 max-[389px]:h-20 max-[389px]:w-20 sm:h-52 sm:w-60" />,
+  }, ...offers];
   const n = slides.length;
   const current = page % n;
 
@@ -92,15 +103,15 @@ export default function OfferBanner({ zh, chessFirst = false }: { zh: boolean; c
       <div className="grid overflow-hidden rounded-3xl shadow-sm">
         {slides.map((s, i) => (
           <Link key={s.key} href={s.href} inert={i !== current}
-            className={`group [grid-area:1/1] flex items-center justify-between gap-4 overflow-hidden transition-opacity duration-500 motion-reduce:transition-none ${s.cls} ${i === current ? "opacity-100" : "opacity-0"}`}>
-            <div className={`min-w-0 flex-1 p-5 pb-9 sm:p-8 sm:pb-10 ${n > 1 ? "lg:pl-20" : ""}`}>
+            className={`group relative [grid-area:1/1] flex items-center justify-between gap-4 overflow-hidden transition-opacity duration-500 motion-reduce:transition-none ${s.cls} ${i === current ? "opacity-100" : "opacity-0"}`}>
+            <div className={`min-w-0 flex-1 p-5 pb-9 sm:p-8 sm:pb-10 ${s.wordy ? "lg:pt-7" : ""} ${n > 1 ? "lg:pl-20" : ""}`}>
               <p className="text-xs font-bold">{s.kicker}</p>
-              <h2 className="mt-1 text-2xl sm:text-4xl font-black leading-tight">{s.title}</h2>
-              <p className="mt-1.5 text-sm sm:text-lg font-semibold">{s.line}</p>
-              <p className="mt-1.5 text-xs sm:text-sm font-semibold">{s.note}</p>
-              <span className={`mt-4 inline-block rounded-full px-5 py-2.5 text-sm font-bold group-hover:opacity-90 ${s.btn}`}>{s.cta}</span>
+              <h2 className={`mt-1 font-black ${s.wordy ? "text-balance text-xl leading-tight sm:text-2xl sm:leading-tight lg:text-[28px] lg:leading-[1.1]" : "text-2xl sm:text-4xl leading-tight"}`}>{s.title}</h2>
+              <p className={`mt-1.5 font-semibold ${s.wordy ? "text-[13px] leading-snug sm:text-[15px]" : "text-sm sm:text-lg"}`}>{s.line}</p>
+              {s.note && <p className="mt-1.5 text-xs sm:text-sm font-semibold">{s.note}</p>}
+              <span className={`${s.wordy ? "mt-4 sm:mt-3" : "mt-4"} inline-block rounded-full px-5 py-2.5 text-sm font-bold group-hover:opacity-90 ${s.btn}`}>{s.cta}</span>
             </div>
-            <span className={`self-end ${n > 1 ? "lg:mr-14" : ""}`}>{s.art}</span>
+            <span className={`self-end ${s.wordy ? "absolute bottom-0 right-2 sm:static" : ""} ${n > 1 ? "lg:mr-14" : ""}`}>{s.art}</span>
           </Link>
         ))}
       </div>
@@ -113,7 +124,7 @@ export default function OfferBanner({ zh, chessFirst = false }: { zh: boolean; c
       ))}
 
       {n > 1 && (
-        <div className={`absolute inset-x-0 bottom-0.5 mx-auto flex w-fit items-center ${slides[current].key === "chess" ? "text-white" : "text-[#13223F]"}`}>
+        <div className={`absolute inset-x-0 bottom-0.5 mx-auto flex w-fit items-center ${slides[current].key === "ai" ? "text-[#13223F]" : "text-white"}`}>
           {slides.map((s, i) => (
             <button key={s.key} type="button" onClick={() => setPage(i)} aria-label={s.title} aria-current={i === current} className="p-2.5">
               <span className={`block h-2 rounded-full bg-current transition-all ${i === current ? "w-6" : "w-2 opacity-50"}`} />
@@ -126,6 +137,45 @@ export default function OfferBanner({ zh, chessFirst = false }: { zh: boolean; c
         </div>
       )}
     </section>
+  );
+}
+
+// A grown-up and a child looking at the same open book, with an idea between them.
+function LearningTogether({ className }: { className: string }) {
+  return (
+    <span className={`relative block ${className}`} aria-hidden="true">
+      <svg viewBox="0 0 200 180" preserveAspectRatio="xMidYMax meet" className="absolute inset-0 h-full w-full">
+        <circle cx="100" cy="150" r="96" fill="#1F3560" />
+        {/* idea */}
+        <path d="M112 20v-9M127 27l7-7M97 27l-7-7M133 42h9" fill="none" stroke="#E7C98A" strokeWidth="4" strokeLinecap="round" />
+        <path d="M112 29a13 13 0 0 1 7 24v5h-14v-5a13 13 0 0 1 7-24z" fill="#E7C98A" />
+        <path d="M107 63h10" stroke="#C49A4A" strokeWidth="4" strokeLinecap="round" />
+        {/* grown-up */}
+        <path d="M22 160v-30a30 30 0 0 1 30-30h12a30 30 0 0 1 30 30v30z" fill="#C49A4A" />
+        <path d="M50 88h16v14a8 8 0 0 1-16 0z" fill="#D9A27C" />
+        <circle cx="59" cy="70" r="23" fill="#EDBB96" />
+        <path d="M35 74C31 46 45 38 60 38c17 0 27 12 23 29-12 0-21-4-27-11-4 8-11 12-17 13z" fill="#3B2A20" />
+        <circle cx="61" cy="73" r="2.6" fill="#13223F" /><circle cx="76" cy="73" r="2.6" fill="#13223F" />
+        <path d="M63 82q6 5 11 0" fill="none" stroke="#13223F" strokeWidth="2.6" strokeLinecap="round" />
+        {/* child */}
+        <path d="M118 160v-16a24 24 0 0 1 24-24h8a24 24 0 0 1 24 24v16z" fill="#F6F4EF" />
+        <circle cx="166" cy="84" r="9" fill="#1A1512" />
+        <circle cx="146" cy="100" r="21" fill="#F3C9A5" />
+        <path d="M168 104c3-20-6-30-22-30s-25 11-22 26c10-1 17-5 21-11 5 7 13 13 23 15z" fill="#1A1512" />
+        <circle cx="132" cy="104" r="2.5" fill="#13223F" /><circle cx="146" cy="104" r="2.5" fill="#13223F" />
+        <path d="M134 111q5 5 10 0" fill="none" stroke="#13223F" strokeWidth="2.5" strokeLinecap="round" />
+        {/* table and book */}
+        <rect x="6" y="160" width="188" height="20" rx="5" fill="#A07C34" />
+        <path d="M106 163c-14-9-32-10-48-6v-27c16-4 34-3 48 6z" fill="#FFFFFF" />
+        <path d="M106 163c14-9 32-10 48-6v-27c-16-4-34-3-48 6z" fill="#E9DCC0" />
+        <path d="M68 139c10-1 20 0 28 4M68 148c10-1 20 0 28 4M144 139c-10-1-20 0-28 4M144 148c-10-1-20 0-28 4" fill="none" stroke="#8F9DBB" strokeWidth="2.6" strokeLinecap="round" />
+        {/* hands on the page */}
+        <path d="M30 132q4 22 26 22" fill="none" stroke="#A9803A" strokeWidth="12" strokeLinecap="round" />
+        <circle cx="60" cy="154" r="7" fill="#EDBB96" />
+        <path d="M170 142q-2 13-14 14" fill="none" stroke="#DCE2EC" strokeWidth="10" strokeLinecap="round" />
+        <circle cx="153" cy="156" r="6" fill="#F3C9A5" />
+      </svg>
+    </span>
   );
 }
 
