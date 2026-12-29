@@ -686,8 +686,8 @@ export default function SessionMarketplace({ sessions, provider: initialProvider
           </p>
         </div>
 
-        {/* ── Membership banner ── */}
-        {providerWithPlans && providerWithPlans.plans.length > 0 && (
+        {/* ── Membership banner: members only. Joining went through Stripe, which Artecks is closing (Dec 2026). ── */}
+        {providerWithPlans && membershipResult?.is_member && (
           <MemberBanner
             provider={providerWithPlans}
             membershipResult={membershipResult}
