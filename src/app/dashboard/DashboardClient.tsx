@@ -27,7 +27,7 @@ interface Kid {
   id: number; first_name: string; display_name: string; age: number;
   xp_total: number; xp_month: number;
   xp_weeks: { week_start: string; xp: number }[];
-  xp_by_source: { lesson: number; bonus: number; chess: number; arena: number; homework?: number; lingo?: number };
+  xp_by_source: { lesson: number; bonus: number; chess: number; arena: number; homework?: number; lingo?: number; board?: number };
   lessons_attended: number; lessons_this_month: number;
   last_lesson: Lesson | null; next_lesson: Lesson | null;
   skills: { tag: string; count: number }[];
@@ -178,6 +178,7 @@ function KidCard({ kid, zh, fmtDay, fmtTime, homework, words, coupon }: { kid: K
     { key: "arena", label: "Arena", xp: kid.xp_by_source.arena },
     { key: "homework", label: zh ? "作業" : "Homework", xp: kid.xp_by_source.homework ?? 0 },
     { key: "lingo", label: zh ? "英文單字" : "English words", xp: kid.xp_by_source.lingo ?? 0 },
+    { key: "board", label: zh ? "桌遊" : "Board games", xp: kid.xp_by_source.board ?? 0 },
     { key: "bonus", label: zh ? "教練加分" : "Coach bonus", xp: kid.xp_by_source.bonus },
   ].filter((s) => s.xp > 0);
   const games = kid.chess ? kid.chess.wins + kid.chess.losses + kid.chess.draws : 0;
